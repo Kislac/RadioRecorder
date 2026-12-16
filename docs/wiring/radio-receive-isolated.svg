@@ -29,7 +29,7 @@
   <path id="rx-radio-winding" class="part" d="M530 236 V255 C555 255 555 278 530 278 C555 278 555 301 530 301 C555 301 555 324 530 324 C555 324 555 347 530 347 C555 347 555 370 530 370 V392"/>
   <path class="wire" d="M530 392 V438 H64"/>
   <text x="57" y="428" class="label">2.5 mm SLEEVE (SPK-?)</text>
-  <text x="478" y="160" class="small">T1 winding A</text>
+  <text x="442" y="160" class="small">T1 Type 1 trial: winding A</text>
 
   <path id="rx-esp-winding" class="part" d="M786 236 V255 C811 255 811 278 786 278 C811 278 811 301 786 301 C811 301 811 324 786 324 C811 324 811 347 786 347 C811 347 811 370 786 370 V392"/>
   <text x="743" y="190" class="small">T1 winding B</text>

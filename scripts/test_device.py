@@ -296,7 +296,7 @@ def test_radio_playback(device, report, path, firmware_version):
     status_lines = read_until(device, lambda line: line.startswith("Playback error:"), report=report)
     if status_lines[-1] != "Playback error:":
         raise AssertionError(status_lines[-1])
-    return result + "; playback stopped; no SD write or PTT"
+    return result + "; playback stopped; PTT released; no SD write"
 
 
 def list_radio_wavs(device, report, firmware_version):

@@ -18,7 +18,7 @@ Fájlokhoz és mappákhoz külön, egyszeri vagy rendszeres szabály rendelhető
 
 ## Jelenlegi alapok és hiányzó láncszemek
 
-- Van 22 050 Hz / 16 bites mono PCM WAV-olvasás és PCM5102A DAC-kimenet; a Fájlkezelő, a soros próba és a DAC-teszthang PTT-vel indul. A `PlaybackStatus` bájtokban jelzi a haladást, van stop/szünet/seek; a DAC-ra írt bájtok nem bizonyítják a rádióban hallható vagy kisugárzott hangot.
+- Van 22 050 Hz / 16 bites mono PCM WAV-olvasás és külön rádiós MAX98357A I2S-kimenet; a Fájlkezelő, a soros próba és az örökölt nevű DAC-teszthang PTT-vel indul. A `PlaybackStatus` bájtokban jelzi a haladást, van stop/szünet/seek; az I2S-re írt bájtok nem bizonyítják a rádióban hallható vagy kisugárzott hangot.
 - A GPIO10 aktív LOW reléjét a PTT-próba és a DAC-lejátszás kizárólagos tulajdonlással használja. Az egy másodperces próbapulzus nem TOT-védelem; a rádió bekötését a firmware nem tudja igazolni.
 - A felvevő, a DAC, a fájlműveletek és az automatikus jelfigyelés erőforrásokon osztoznak. A lejátszás most szünetelteti az automatikus figyelést, de nem kapcsolja ki annak élesítését. Rádióadás alatt az egyetlen rádió nem tudja garantálni a vételi forgalom rögzítését.
 - Automatikus felvétel nélkül ma nincs folyamatos rádiós RMS-figyelés. Az adás előtti csatornaellenőrzéshez külön, csak olvasó mérési mód kell akkor is, ha a felvétel nincs élesítve.

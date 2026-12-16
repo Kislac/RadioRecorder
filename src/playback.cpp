@@ -15,9 +15,9 @@
 static constexpr gpio_num_t kSpeakerBclkGpio = GPIO_NUM_42;
 static constexpr gpio_num_t kSpeakerLrcGpio = GPIO_NUM_41;
 static constexpr gpio_num_t kSpeakerDataGpio = GPIO_NUM_11;
-static constexpr gpio_num_t kDacBclkGpio = GPIO_NUM_18;
-static constexpr gpio_num_t kDacLrcGpio = GPIO_NUM_13;
-static constexpr gpio_num_t kDacDataGpio = GPIO_NUM_15;
+static constexpr gpio_num_t kRadioBclkGpio = GPIO_NUM_18;
+static constexpr gpio_num_t kRadioLrcGpio = GPIO_NUM_13;
+static constexpr gpio_num_t kRadioDataGpio = GPIO_NUM_15;
 static i2s_chan_handle_t speakerHandle = nullptr;
 static DacToneSettings toneSettings = {};
 static std::atomic<bool> toneRequested{false};
@@ -323,9 +323,9 @@ static esp_err_t startDacOutput(i2s_chan_handle_t &outputHandle, i2s_std_config_
   i2s_chan_config_t channel = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_MASTER);
   if (result == ESP_OK) result = i2s_new_channel(&channel, &outputHandle, nullptr);
   config.gpio_cfg.mclk = I2S_GPIO_UNUSED;
-  config.gpio_cfg.bclk = kDacBclkGpio;
-  config.gpio_cfg.ws = kDacLrcGpio;
-  config.gpio_cfg.dout = kDacDataGpio;
+  config.gpio_cfg.bclk = kRadioBclkGpio;
+  config.gpio_cfg.ws = kRadioLrcGpio;
+  config.gpio_cfg.dout = kRadioDataGpio;
   config.gpio_cfg.din = I2S_GPIO_UNUSED;
   if (result == ESP_OK) result = i2s_channel_init_std_mode(outputHandle, &config);
   if (result == ESP_OK) result = i2s_channel_enable(outputHandle);

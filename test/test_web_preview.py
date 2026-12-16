@@ -21,6 +21,24 @@ from scripts.web_assets import AssetReferences, PAGES, WEB_ROOT, generate_header
 
 
 class WebAssetTests(unittest.TestCase):
+    def test_radio_uses_separate_max98357a_i2s_pins_and_16_bit_frames(self):
+        source = (WEB_ROOT.parent / "src" / "playback.cpp").read_text(encoding="utf-8")
+        for gpio in ("kRadioBclkGpio = GPIO_NUM_18", "kRadioLrcGpio = GPIO_NUM_13",
+                     "kRadioDataGpio = GPIO_NUM_15"):
+            self.assertTrue(gpio in source, gpio)
+        self.assertIn("config.gpio_cfg.bclk = kRadioBclkGpio", source)
+        self.assertIn("config.gpio_cfg.ws = kRadioLrcGpio", source)
+        self.assertIn("config.gpio_cfg.dout = kRadioDataGpio", source)
+        self.assertNotIn("kDacBclkGpio", source)
+        self.assertIn("kSpeakerBclkGpio = GPIO_NUM_42", source)
+        self.assertIn("kSpeakerDataGpio = GPIO_NUM_11", source)
+        radio_wav = source.split("bool radio = playbackTarget == PlaybackTarget::radio;", 1)[1]
+        self.assertIn("I2S_STD_CLK_DEFAULT_CONFIG(44100)", radio_wav)
+        self.assertIn("I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)", radio_wav)
+        self.assertIn("radioOutput[index * 4 + 3] = sample", radio_wav)
+        self.assertLess(radio_wav.index("startDacOutput(outputHandle, dacConfig)"),
+                radio_wav.index("startRadioSegment(keyedAt, releasedAt)"))
+
     def test_playback_ptt_cannot_be_released_by_manual_test(self):
         source = (WEB_ROOT.parent / "src" / "ptt_test.cpp").read_text(encoding="utf-8")
         self.assertIn('enum class PttOwner { none, test, playback }', source)
@@ -806,17 +824,17 @@ assert.equal(element.textContent, 'TIME UNSET');
         self.assertIn('id="adcChart"', page)
         self.assertIn('id="pttToggle"', page)
 
-    def test_radio_dac_and_microphone_use_separate_pins_and_serial_status(self):
+    def test_radio_amplifier_and_microphone_use_separate_pins_and_serial_status(self):
         root = WEB_ROOT.parent
         recorder = (root / "src" / "recorder.cpp").read_text(encoding="utf-8")
         playback = (root / "src" / "playback.cpp").read_text(encoding="utf-8")
         main = (root / "src" / "main.cpp").read_text(encoding="utf-8")
         self.assertNotIn('radioHandle', recorder)
         self.assertNotIn('recorderRadioHandle()', playback)
-        self.assertIn('kDacBclkGpio = GPIO_NUM_18;', playback)
-        self.assertIn('config.gpio_cfg.bclk = kDacBclkGpio;', playback)
-        self.assertIn('config.gpio_cfg.ws = kDacLrcGpio;', playback)
-        self.assertIn('config.gpio_cfg.dout = kDacDataGpio;', playback)
+        self.assertIn('kRadioBclkGpio = GPIO_NUM_18;', playback)
+        self.assertIn('config.gpio_cfg.bclk = kRadioBclkGpio;', playback)
+        self.assertIn('config.gpio_cfg.ws = kRadioLrcGpio;', playback)
+        self.assertIn('config.gpio_cfg.dout = kRadioDataGpio;', playback)
         self.assertIn('config.gpio_cfg.din = GPIO_NUM_8;', recorder)
         self.assertIn('config.gpio_cfg.bclk = GPIO_NUM_6;', recorder)
         self.assertIn('config.gpio_cfg.ws = GPIO_NUM_7;', recorder)
@@ -842,6 +860,8 @@ assert.equal(element.textContent, 'TIME UNSET');
         self.assertIn('parser.add_argument("--play-radio"', script)
         self.assertIn('device.write(b"P" + path.encode("utf-8") + b"\\n")', script)
         self.assertIn('device.write(b"Z")', script)
+        self.assertTrue('playback stopped; PTT released; no SD write' in script)
+        self.assertFalse('no SD write or PTT' in script)
         self.assertIn("if (command == 'L')", main)
         self.assertIn('Serial.printf("WAV: %s', main)
         self.assertIn('parser.add_argument("--list-wav"', script)
