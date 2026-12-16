@@ -98,6 +98,25 @@ function renderQueued() {
   });
   document.getElementById("discardChanges").disabled = !queuedChanges.length;
   writeRadio.disabled = busy || !queuedChanges.length || !writeConfirm.checked || !wiring.checked;
+  if (typeof syncMenuChanges === "function") syncMenuChanges();
+}
+function queueMenuChange(change) {
+  const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
+  next.push(change);
+  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next}).length > 4096) {
+    editError.textContent = "Send at most 32 changes and 4096 bytes at once.";
+    return false;
+  }
+  queuedChanges = next;
+  writeConfirm.checked = false;
+  editError.textContent = "";
+  renderQueued();
+  return true;
+}
+function clearMenuChange(group, field) {
+  queuedChanges = queuedChanges.filter(change => change.group !== group || change.field !== field);
+  writeConfirm.checked = false;
+  renderQueued();
 }
 function radioEditorUpdate(state) {
   const available = state.state === "done" && state.writeSupported && fieldSchema.length;
@@ -154,4 +173,5 @@ request("/api/radio/schema").then(schema => {
   if (!Array.isArray(schema.fields)) throw new Error("Invalid field schema");
   fieldSchema = schema.fields;
   if (snapshot) radioEditorUpdate(snapshot);
+  if (snapshot && typeof renderRadioMenu === "function") renderRadioMenu(snapshot, true);
 }).catch(error => { editError.textContent = error.message; });

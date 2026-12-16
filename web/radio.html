@@ -18,13 +18,17 @@
         <dl><dt>ESP TX · GPIO17</dt><dd>3.5 mm sleeve · radio RX</dd><dt>ESP RX · GPIO16</dt><dd>2.5 mm ring · radio TX</dd><dt>ESP GND</dt><dd>2.5 mm sleeve · verified data ground</dd></dl>
         <p class="warning">Use verified 3.3 V-compatible signals only. Disconnect the camera, external PTT and MIC/DAC/audio path. Grounding the 3.5 mm sleeve may trigger transmission.</p>
         <label class="confirmation"><input id="wiring" type="checkbox" /> I verified wiring and signal levels; external PTT/audio is disconnected.</label>
-        <div class="actions"><button id="readRadio" type="button" disabled>Read settings</button><a id="image" href="/api/radio/image" download hidden>Raw backup (.img)</a><button id="export" type="button" hidden>Download JSON</button></div>
+        <div class="actions"><button id="checkRadio" type="button" disabled>Check connection</button><button id="readRadio" type="button" disabled>Read settings</button><a id="image" href="/api/radio/image" download hidden>Raw backup (.img)</a><button id="export" type="button" hidden>Download JSON</button></div>
+        <p id="connectionStatus" role="status" aria-live="polite"></p>
       </section>
       <p id="radioStatus" role="status" aria-live="polite">Loading status...</p>
       <progress id="progress" value="0" max="6464" aria-label="Read progress"></progress>
       <p id="writeAvailability" role="status"></p>
+      <section id="result" hidden>
+        <h2>Radio settings</h2>
+        <div class="table-scroll menu-scroll"><table class="settings-table"><thead><tr><th scope="col">#</th><th scope="col">Setting</th><th scope="col">Description</th><th scope="col">Current value</th><th scope="col">New value</th></tr></thead><tbody id="settingsTable"></tbody></table></div>
       <section id="editor" hidden>
-        <h2>Changes</h2>
+        <h2>Additional field changes</h2>
         <form id="editForm" class="radio-edit-form">
           <label>Group<select id="editGroup"><option value="settings">Global</option><option value="vfoA">VFO A</option><option value="vfoB">VFO B</option><option value="channel">Channel</option><option value="dtmf">DTMF</option></select></label>
           <label id="editChannelLabel" hidden>Channel<select id="editChannel"></select></label>
@@ -39,11 +43,6 @@
         <label class="confirmation"><input id="writeConfirm" type="checkbox" /> I downloaded the original backup, verified wiring, and authorize writing the listed changes.</label>
         <button id="writeRadio" type="button" disabled>Write to radio</button>
       </section>
-      <section id="result" hidden>
-        <h2>Radio settings</h2>
-        <dl id="settings"></dl>
-        <h2>VFO A / B</h2>
-        <div class="table-scroll"><table><thead><tr><th>Menu item</th><th>A</th><th>B</th></tr></thead><tbody id="vfos"></tbody></table></div>
         <details><summary>DTMF codes and startup messages</summary><dl id="codes"></dl></details>
         <h2>Channels <span id="count"></span></h2>
         <div class="table-scroll"><table><thead><tr><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>RX tone</th><th>TX tone</th><th>Bandwidth</th><th>Power</th><th>Scan</th><th>23 BCL</th><th>19 PTT-ID</th><th>17 S-CODE</th></tr></thead><tbody id="channels"></tbody></table></div>
@@ -53,5 +52,6 @@
     <footer>ESP32-S3 / Radio Recorder / UV-5R</footer>
     <script src="/radio.js"></script>
     <script src="/radio_edit.js"></script>
+    <script src="/radio_table.js"></script>
   </body>
 </html>

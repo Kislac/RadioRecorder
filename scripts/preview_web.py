@@ -136,6 +136,7 @@ class PreviewDevice:
         self.ptt_until = 0
         self.ptt_latched = False
         self.radio_started = None
+        self.radio_check_started = None
         self.radio_revision = 1
         self.radio_changes = []
         self.radio_write = False
@@ -308,15 +309,20 @@ class PreviewDevice:
                 return 200, radio_schema()
             if path == "/api/radio":
                 reading = self.radio_started is not None and time.monotonic() - self.radio_started < 2
+                checking = self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6
                 state = {"state": "idle" if self.radio_started is None else "reading" if reading else "done",
                          "error": "", "bytesRead": 0 if self.radio_started is None else 2048 if reading else 6464,
                          "totalBytes": 6464, "rxGpio": 16, "txGpio": 17}
+                state.update(connectionState="idle" if self.radio_check_started is None else "checking" if checking else "connected",
+                             connectionError="")
                 state.update(revision=f"{self.radio_revision:08x}" if state["state"] == "done" else "",
                              writeSupported=state["state"] == "done", writeVerified=self.radio_write and not reading,
                              operation="write" if self.radio_write else "read", stage="preflight" if self.radio_write and reading else "read",
                              bytesWritten=0 if reading else 16 if self.radio_write else 0, writeBytes=16 if self.radio_write else 0)
                 if self.radio_write and reading:
                     state["state"] = "writing"
+                if checking:
+                    state["state"] = "checking"
                 if state["state"] == "done":
                     state.update(firmware="PREVIEW ONLY", droppedByteWorkaround=False,
                                  settings={"squelch": 3, "save": 1, "vox": 0, "backlight": 5,
@@ -364,7 +370,8 @@ class PreviewDevice:
                             target[field] = value
                 return 200, state
             if path == "/api/radio/image":
-                if self.radio_started is None or time.monotonic() - self.radio_started < 2:
+                if (self.radio_started is None or time.monotonic() - self.radio_started < 2 or
+                        self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6):
                     return 409, "No complete radio image"
                 return 200, b"PREVIEW ONLY - NOT A RADIO IMAGE"
             if path == "/api/ptt-test":
@@ -563,10 +570,19 @@ class PreviewDevice:
                 if params.get("confirm") != "1":
                     return 400, "Confirm verified wiring with confirm=1"
                 if (self.ptt_until or self.ptt_latched or
+                        self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6 or
                         self.radio_started is not None and time.monotonic() - self.radio_started < 2):
                     return 409, "Radio read or PTT already active"
                 self.radio_started = time.monotonic()
                 self.radio_write = False
+                return 202, self.api("GET", "/api/radio", {})[1]
+            if path == "/api/radio/check":
+                if params.get("confirm") != "1":
+                    return 400, "Confirm verified wiring with confirm=1"
+                state = self.api("GET", "/api/radio", {})[1]
+                if self.ptt_until or self.ptt_latched or state["state"] in ("reading", "writing", "checking"):
+                    return 409, "Radio or PTT already active"
+                self.radio_check_started = time.monotonic()
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/radio/write":
                 if params.get("confirm") != "WRITE UV5R":
@@ -603,6 +619,8 @@ class PreviewDevice:
                 self.radio_write = True
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/ptt-test/on":
+                if self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6:
+                    return 409, "Radio check active"
                 if self.radio_started is not None and time.monotonic() - self.radio_started < 2:
                     return 409, "Radio read active"
                 if self.ptt_until or self.ptt_latched:
@@ -610,6 +628,8 @@ class PreviewDevice:
                 self.ptt_until = time.monotonic() + 1
                 return 200, "PTT test pulse started"
             if path == "/api/ptt-test/latch":
+                if self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6:
+                    return 409, "Radio check active"
                 if self.radio_started is not None and time.monotonic() - self.radio_started < 2:
                     return 409, "Radio read active"
                 if self.ptt_until or self.ptt_latched:
@@ -888,7 +908,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 name = routes.get(url.path, url.path.lstrip("/"))
                 allowed = {page + extension for page in ("index", "files", "settings", "radio", "dac_test", "automatic_replay")
                            for extension in (".html", ".css", ".js")}
-                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "file_actions.js", "automatic.js"))
+                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "radio_table.js", "file_actions.js", "automatic.js"))
                 allowed.update(("station.css", "logo.svg"))
                 if name in allowed:
                     source = (WEB_ROOT / name).read_text(encoding="utf-8")

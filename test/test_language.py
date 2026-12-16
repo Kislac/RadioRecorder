@@ -16,6 +16,23 @@ from scripts.web_assets import ROOT, PAGES, generate_languages, load_languages, 
 
 
 class LanguageTests(unittest.TestCase):
+    def test_radio_menu_descriptions_and_check_have_translations(self):
+        catalog = load_languages()["hu"]["web"]
+        table = (ROOT / "web/radio_table.js").read_text(encoding="utf-8")
+        definitions = re.findall(r'^  \["[^"]+", "([^"]+)", "([^"]+)"', table, re.MULTILINE)
+        self.assertEqual(len(definitions), 56)
+        for description, details in definitions:
+            with self.subTest(description=description):
+                if description != "Firmware":
+                    self.assertIn(description, catalog)
+                    self.assertNotEqual(catalog[description], description)
+                self.assertIn(details, catalog)
+                self.assertNotEqual(catalog[details], details)
+        for label in ("Check connection", "Checking radio connection...", "Radio responded to identification.",
+                      "Description", "Current value", "Unchanged", "Details", "Not supported"):
+            self.assertIn(label, catalog)
+            self.assertNotEqual(catalog[label], label)
+
     def test_replay_labels_and_statuses_have_hungarian_translations(self):
         class Labels(HTMLParser):
             def __init__(self):

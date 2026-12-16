@@ -1,4 +1,5 @@
 const readRadio = document.getElementById("readRadio");
+const checkRadio = document.getElementById("checkRadio");
 const wiring = document.getElementById("wiring");
 const radioStatus = document.getElementById("radioStatus");
 const progress = document.getElementById("progress");
@@ -44,27 +45,6 @@ function addRow(table, values) {
   }
   table.append(row);
 }
-function renderVfos(state) {
-  const body = document.getElementById("vfos");
-  body.replaceChildren();
-  const version = Number(state.firmware.match(/BFB(\d{3})/)?.[1]);
-  const steps = version && version < 291 ? [2.5, 5, 6.25, 10, 12.5, 25] : [2.5, 5, 6.25, 10, 12.5, 20, 25, 50];
-  const rows = [
-    ["Frequency · MHz", data => mhz(data.frequencyHz)],
-    ["1 STEP · kHz", data => option(data.stepRaw, steps)],
-    ["2 TXP", data => power(data.powerRaw)],
-    ["5 W/N", data => option(data.bandwidthRaw, ["Wide", "Narrow"])],
-    ["10 R-DCS", data => data.rxToneRaw == null ? raw(null) : data.rxToneRaw > 0 && data.rxToneRaw < 600 ? tone(data.rxToneRaw) : "Off"],
-    ["11 R-CTCS", data => data.rxToneRaw == null ? raw(null) : data.rxToneRaw >= 600 && data.rxToneRaw < 65535 ? tone(data.rxToneRaw) : "Off"],
-    ["12 T-DCS", data => data.txToneRaw == null ? raw(null) : data.txToneRaw > 0 && data.txToneRaw < 600 ? tone(data.txToneRaw) : "Off"],
-    ["13 T-CTCS", data => data.txToneRaw == null ? raw(null) : data.txToneRaw >= 600 && data.txToneRaw < 65535 ? tone(data.txToneRaw) : "Off"],
-    ["17 S-CODE", data => bounded(data.signalCodeRaw, 14, value => value + 1)],
-    ["25 SFT-D", data => option(data.shiftRaw, ["OFF", "+", "-"])],
-    ["26 OFFSET · MHz", data => mhz(data.offsetHz)],
-    ["33 BAND", data => option(data.bandRaw, ["VHF", "UHF"])]
-  ];
-  for (const [label, format] of rows) addRow(body, [label, format(state.vfoA || {}), format(state.vfoB || {})]);
-}
 function renderCodes(state) {
   const dtmf = state.dtmf || {};
   const startup = state.startup || {};
@@ -90,9 +70,18 @@ async function request(path, options) {
   return response.json();
 }
 function render(state) {
-  busy = state.state === "reading" || state.state === "writing";
+  busy = state.state === "reading" || state.state === "writing" || state.state === "checking";
   readRadio.disabled = busy || !wiring.checked;
+  checkRadio.disabled = busy || !wiring.checked;
   wiring.disabled = busy;
+  const connectionStatus = document.getElementById("connectionStatus");
+  connectionStatus.textContent = state.connectionState === "checking" ? "Checking radio connection..." : state.connectionState === "connected" ? "Radio responded to identification." : state.connectionState === "error" ? `Connection failed: ${state.connectionError}` : "";
+  if (state.state === "checking") {
+    if (typeof setMenuBusy === "function") setMenuBusy(true);
+    if (typeof renderQueued === "function") renderQueued();
+    return;
+  }
+  if (typeof setMenuBusy === "function") setMenuBusy(busy);
   progress.value = state.stage === "write" ? state.bytesWritten : state.bytesRead;
   progress.max = state.stage === "write" ? state.writeBytes : state.totalBytes;
   radioStatus.classList.toggle("error", state.state === "error");
@@ -102,45 +91,7 @@ function render(state) {
   result.hidden = image.hidden = exportButton.hidden = state.state !== "done";
   if (state.state !== "done") { snapshot = null; return; }
   snapshot = state;
-  const settings = document.getElementById("settings");
-  const data = state.settings;
-  const version = Number(state.firmware.match(/BFB(\d{3})/)?.[1]);
-  const voice = version && version < 251 ? ["Off", "On"] : ["Off", "English", "Chinese"];
-  const values = [
-    ["Firmware", state.firmware], ["0 SQL", data.squelch],
-    ["3 SAVE", option(data.save, ["Off", "1:1", "1:2", "1:3", "1:4"])],
-    ["4 VOX", bounded(data.vox, 10, value => value ? String(value) : "Off")],
-    ["6 ABR", bounded(data.backlight, 24, value => value ? `${value} s` : "Off")],
-    ["7 TDR", onOff(data.dualWatch)], ["8 BEEP", onOff(data.beep)],
-    ["9 TOT", bounded(data.timeoutRaw, 40, value => value === 40 ? "Off" : `${(value + 1) * 15} s`)],
-    ["14 VOICE", option(data.voiceRaw, voice)], ["15 ANI-ID", state.dtmf?.aniCode?.trim() || (state.dtmf ? "Empty" : "Not exported")],
-    ["16 DTMFST", option(data.dtmfSidetoneRaw, ["OFF", "DT-ST", "ANI-ST", "DT+ANI"])],
-    ["18 SC-REV", option(data.scanResumeRaw, ["TO", "CO", "SE"])],
-    ["19 PTT-ID · global", pttId(data.pttIdRaw)], ["20 PTT-LT · code", data.pttDelayRaw],
-    ["21 MDF-A", option(data.displayARaw, ["CH", "NAME", "FREQ"])],
-    ["22 MDF-B", option(data.displayBRaw, ["CH", "NAME", "FREQ"])],
-    ["23 BCL · global", onOff(data.busyLockRaw)], ["24 AUTOLK", onOff(data.autoLockRaw)],
-    ["27 MEM-CH", "Save channel action"], ["28 DEL-CH", "Delete channel action"],
-    ["29 WT-LED", option(data.standbyLedRaw, ["Off", "Blue", "Orange", "Purple"])],
-    ["30 RX-LED", option(data.rxLedRaw, ["Off", "Blue", "Orange", "Purple"])],
-    ["31 TX-LED", option(data.txLedRaw, ["Off", "Blue", "Orange", "Purple"])],
-    ["32 AL-MOD", option(data.alarmModeRaw, ["SITE", "TONE", "CODE"])],
-    ["34 TDR-AB", option(data.txPriorityRaw, ["OFF", "A", "B"])],
-    ["35 STE", onOff(data.tailEliminateRaw)],
-    ["36 RP-STE", bounded(data.repeaterTailRaw, 10, value => value ? String(value) : "Off")],
-    ["37 RPT-RL", bounded(data.repeaterDelayRaw, 10, value => value ? `${value * 100} ms` : "Off")],
-    ["38 PONMSG", option(data.powerOnModeRaw, ["FULL", "MSG"])],
-    ["39 ROGER", onOff(data.rogerRaw)], ["40 RESET", "Reset action"],
-    ["Active display line", option(data.activeLineRaw, ["A", "B"])],
-    ["Operating mode", option(data.workModeRaw, ["VFO", "MR"])],
-    ["Channel A", data.channelA], ["Channel B", data.channelB],
-    ["VFO A · MHz", mhz(data.vfoAHz)], ["VFO B · MHz", mhz(data.vfoBHz)],
-    ["Keypad lock", onOff(data.keypadLockRaw)], ["FM radio enabled", onOff(data.fmRadioEnabledRaw)],
-    ["Alarm enabled", onOff(data.alarmEnabledRaw)], ["RESET menu available", onOff(data.resetMenuEnabledRaw)],
-    ["Menu access", onOff(data.menusEnabledRaw)]
-  ];
-  renderDefinitions(settings, values);
-  renderVfos(state);
+  if (typeof renderRadioMenu === "function") renderRadioMenu(state);
   renderCodes(state);
   const channels = document.getElementById("channels");
   channels.replaceChildren();
@@ -155,12 +106,21 @@ async function poll() {
   catch (error) { showError(error); }
   timer = setTimeout(poll, busy ? 500 : 3000);
 }
-wiring.addEventListener("change", () => { readRadio.disabled = busy || !wiring.checked; });
+wiring.addEventListener("change", () => { readRadio.disabled = checkRadio.disabled = busy || !wiring.checked; });
+checkRadio.addEventListener("click", async () => {
+  if (busy || !wiring.checked) return;
+  clearTimeout(timer);
+  busy = true;
+  readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
+  try { render(await request("/api/radio/check?confirm=1", { method: "POST" })); }
+  catch (error) { busy = false; wiring.disabled = false; readRadio.disabled = checkRadio.disabled = !wiring.checked; document.getElementById("connectionStatus").textContent = error.message; }
+  timer = setTimeout(poll, 500);
+});
 readRadio.addEventListener("click", async () => {
   if (busy || !wiring.checked) return;
   clearTimeout(timer);
   busy = true;
-  readRadio.disabled = wiring.disabled = true;
+  readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
   result.hidden = image.hidden = exportButton.hidden = true;
   snapshot = null;
   try { render(await request("/api/radio/read?confirm=1", { method: "POST" })); }

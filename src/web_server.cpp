@@ -849,6 +849,19 @@ void initWeb() {
     server.sendHeader("Cache-Control", "no-store");
     server.send(200, "application/json", radioProgrammingJson());
   });
+  server.on("/api/radio/check", HTTP_POST, []() {
+    wifiManagerNotifyActivity();
+    if (server.arg("confirm") != "1") {
+      server.send(400, "text/plain", "Confirm verified wiring and disconnected PTT/audio with confirm=1");
+      return;
+    }
+    if (!radioProgrammingCheck()) {
+      server.send(409, "text/plain", "Radio or PTT already active");
+      return;
+    }
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(202, "application/json", radioProgrammingJson(false));
+  });
   server.on("/api/radio/read", HTTP_POST, []() {
     wifiManagerNotifyActivity();
     if (server.arg("confirm") != "1") {

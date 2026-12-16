@@ -131,6 +131,41 @@ bool pttTestActive() { return pttActive; }
 int main(int argc, char **argv) {
   assert(argc == 2 || argc == 3);
   std::string scenario = argv[1];
+  if (scenario == "connection" || scenario == "connection-idle" || scenario == "connection-failure" || scenario == "connection-refused") {
+    memset(image, 0xA5, sizeof(image));
+    phase = scenario == "connection-idle" ? Phase::idle : Phase::done;
+    auxiliary = true;
+    String previous = radioProgrammingRevision();
+    pttActive = true;
+    assert(!radioProgrammingCheck());
+    pttActive = false;
+    assert(radioProgrammingCheck());
+    assert(!radioProgrammingCheck() && !radioProgrammingStart());
+    size_t serviced = 0;
+    std::deque<uint8_t> responses;
+    for (int tick = 0; tick < 1000 && radioProgrammingBusy(); ++tick) {
+      while (!responses.empty()) { radioSerial.incoming.push_back(responses.front()); responses.pop_front(); }
+      radioProgrammingPoll();
+      if (serviced != radioSerial.transmissions.size()) {
+        serviced = radioSerial.transmissions.size();
+        const auto &packet = radioSerial.transmissions.back();
+        assert(packet.size() == 1);
+        if (phase == Phase::magicAck && scenario != "connection-failure") responses.push_back(0x06);
+        else if (phase == Phase::ident) {
+          uint8_t ident[] = {0x50, 0xBB, 0xFF, 0, 0, 0, 0, 0xDD};
+          responses.insert(responses.end(), ident, ident + 8);
+        } else if (phase == Phase::identAck) responses.push_back(scenario == "connection-refused" ? 0x00 : 0x06);
+      }
+      testNow += 10;
+    }
+    assert(!radioProgrammingBusy() && !radioSerial.enabled && phase == (scenario == "connection-idle" ? Phase::idle : Phase::done));
+    assert(radioProgrammingRevision() == previous);
+    bool connected = scenario == "connection" || scenario == "connection-idle";
+    assert(std::string(connectionState) == (connected ? "connected" : "error"));
+    assert(connected || connectionError[0]);
+    std::cout << "PASS " << scenario << std::endl;
+    return 0;
+  }
   if (scenario == "patch") {
     memset(image, 0xA5, sizeof(image));
     memcpy(image + 0x1838, "N5R2407BFB297", 13);
@@ -429,7 +464,7 @@ class RadioProtocolTests(unittest.TestCase):
                 self.assertIn("PASS " + scenario, result.stdout)
 
     def test_patch_encoder_and_serial_quarantine(self):
-        for scenario in ("patch", "serial"):
+      for scenario in ("patch", "serial", "connection", "connection-idle", "connection-failure", "connection-refused"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
                                         timeout=5, env=self.environment)
@@ -467,45 +502,37 @@ class RadioMenuWebTests(unittest.TestCase):
         if not node:
             self.skipTest("Node.js required for browser formatter regression")
         script = r"""
-        const assert = require('node:assert/strict');
-        const fs = require('node:fs');
-        const vm = require('node:vm');
-        const elements = new Map();
-        function element() { return {children: [], classList: {toggle() {}, add() {}}, replaceChildren() { this.children = []; }, append(...items) { this.children.push(...items); }, addEventListener() {}}; }
-        const document = {getElementById(id) { if (!elements.has(id)) elements.set(id, element()); return elements.get(id); }, createElement: element};
-        const context = vm.createContext({document, fetch: () => new Promise(() => {}), AbortSignal, setTimeout: () => 0, clearTimeout() {}});
-        vm.runInContext(fs.readFileSync('web/radio.js', 'utf8'), context);
-        const state = {state: 'done', bytesRead: 6464, totalBytes: 6464, firmware: 'N5R2407BFB297', settings: {squelch: 5, save: 3, vox: 0, backlight: 5, dualWatch: 0, beep: 0, timeoutRaw: 3, voiceRaw: 0, dtmfSidetoneRaw: 3, scanResumeRaw: 0, displayARaw: 2, repeaterTailRaw: 5}, vfoA: {frequencyHz: 420420000, offsetHz: 600000, stepRaw: 5, powerRaw: 1, bandwidthRaw: 1, rxToneRaw: 1, txToneRaw: 885, signalCodeRaw: 4, shiftRaw: 2, bandRaw: 1}, vfoB: {}, dtmf: {aniCode: '12345', code1: '12*#D', toneOnRaw: 3, toneOffRaw: 11}, startup: {line1: 'WELCOME'}, channels: []};
-        context.state = state;
-        vm.runInContext('render(state)', context);
-        function definitions(id) { const children = elements.get(id).children; return Object.fromEntries(children.filter((_, index) => index % 2 === 0).map((child, index) => [child.textContent, children[index * 2 + 1].textContent])); }
-        let settings = definitions('settings');
-        assert.equal(settings['3 SAVE'], '1:3');
-        assert.equal(settings['9 TOT'], '60 s');
-        assert.equal(settings['14 VOICE'], 'Off');
-        assert.equal(settings['16 DTMFST'], 'DT+ANI');
-        assert.equal(settings['18 SC-REV'], 'TO');
-        assert.equal(settings['21 MDF-A'], 'FREQ');
-        assert.equal(settings['27 MEM-CH'], 'Save channel action');
-        const vfos = Object.fromEntries(elements.get('vfos').children.map(row => [row.children[0].textContent, row.children.slice(1).map(cell => cell.textContent)]));
-        assert.equal(vfos['Frequency · MHz'][0], '420.42000');
-        assert.equal(vfos['1 STEP · kHz'][0], 20);
-        assert.equal(vfos['2 TXP'][0], 'LOW');
-        assert.equal(vfos['10 R-DCS'][0], 'D023N');
-        assert.equal(vfos['13 T-CTCS'][0], '88.5 Hz');
-        assert.equal(vfos['26 OFFSET · MHz'][0], '0.60000');
-        assert.equal(definitions('codes')['DTMF tone duration'], '80 ms');
-        const menuLabels = Object.keys(settings).concat(Object.keys(vfos));
-        for (let index = 0; index <= 40; ++index) assert(menuLabels.some(label => label.startsWith(index + ' ')), 'Missing menu ' + index);
-        state.settings.voiceRaw = 255;
-        vm.runInContext('render(state)', context);
-        assert.equal(definitions('settings')['14 VOICE'], 'Nyers: 255');
-        delete state.settings.voiceRaw;
-        delete state.vfoA;
-        delete state.dtmf;
-        vm.runInContext('render(state)', context);
-        assert.equal(definitions('settings')['14 VOICE'], 'Not exported');
-        console.log('PASS menu rendering and old JSON compatibility');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const elements = new Map();
+function element(tag) { return {tag, children:[], dataset:{}, value:'', classList:{add(){}}, events:{}, replaceChildren(){this.children=[];}, append(...items){this.children.push(...items);}, addEventListener(name,fn){this.events[name]=fn;}, setAttribute(){}, reportValidity(){return true;}}; }
+const document = {getElementById(id){if(!elements.has(id))elements.set(id,element('tbody'));return elements.get(id);},createElement:element};
+const context = vm.createContext({document, busy:false, fieldSchema:[{group:'settings',field:'squelch',max:9,kind:'number'},{group:'vfo',field:'stepRaw',max:7,kind:'number'},{group:'vfo',field:'rxToneRaw',max:65535,kind:'tone'}],queuedChanges:[],dtcs:[23], mhz:value=>value==null?'—':(value/1000000).toFixed(5),raw:value=>value==null?'Not exported':`Raw: ${value}`,option:(value,choices)=>Number.isInteger(value)&&value>=0&&value<choices.length?choices[value]:`Raw: ${value}`,onOff:value=>value?'On':'Off',bounded:(value,max,format)=>value>=0&&value<=max?format(value):'Not exported',tone:value=>value===1?'D023N':`${(value/10).toFixed(1)} Hz`, queueMenuChange(change){context.queuedChanges.push(change);context.syncMenuChanges();return true;},clearMenuChange(group,field){context.queuedChanges=context.queuedChanges.filter(item=>item.group!==group||item.field!==field);context.syncMenuChanges();}});
+vm.runInContext(fs.readFileSync('web/radio_table.js','utf8'),context);
+context.state={revision:'12345678',writeSupported:true,firmware:'N5R2407BFB297',settings:{squelch:5},vfoA:{stepRaw:5,rxToneRaw:1},vfoB:{stepRaw:4,rxToneRaw:885}};
+vm.runInContext('renderRadioMenu(state)',context);
+const rows=elements.get('settingsTable').children;
+assert.equal(rows.length,56);
+rows.slice(0,41).forEach((row,index)=>assert.equal(row.dataset.menu,index));
+assert.equal(rows[41].dataset.menu,'—');
+assert.equal(rows[1].children[1].textContent,'STEP');
+assert.equal(rows[1].children[3].children[0].textContent,'A: 20 kHz');
+assert.equal(rows[1].children[3].children[1].textContent,'B: 12.5 kHz');
+assert.equal(rows[27].children[4].textContent,'Not supported');
+const sql=rows[0].children[4].children[0];
+sql.children[0].value='4'; sql.children[0].events.change();
+assert.equal(context.queuedChanges[0].value,4);
+const vfoA=rows[1].children[4].children[1];
+vfoA.children[0].value='2'; vfoA.children[0].events.change();
+assert.equal(context.queuedChanges[1].group,'vfoA');
+sql.children[1].events.click();
+assert.equal(context.queuedChanges.length,1);
+assert.equal(context.queuedChanges[0].group,'vfoA');
+context.state.settings.squelch=255;
+vm.runInContext('renderRadioMenu(state,true)',context);
+assert.equal(elements.get('settingsTable').children[0].children[3].children[0].textContent,'255');
+console.log('PASS unified menu');
         """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
                                 encoding="utf-8", timeout=10)

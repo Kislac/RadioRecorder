@@ -21,6 +21,21 @@ from scripts.web_assets import AssetReferences, PAGES, WEB_ROOT, generate_header
 
 
 class WebAssetTests(unittest.TestCase):
+    def test_radio_warning_defines_high_contrast_foreground(self):
+        css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
+        self.assertIn("background: #fff3e8; color: #382015;", css)
+
+    def test_radio_settings_use_one_editable_table(self):
+        document = (WEB_ROOT / "radio.html").read_text(encoding="utf-8")
+        script = (WEB_ROOT / "radio_table.js").read_text(encoding="utf-8")
+        css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
+        self.assertIn('id="settingsTable"', document)
+        self.assertNotIn('id="vfos"', document)
+        self.assertIn('id="checkRadio"', document)
+        self.assertIn('queueMenuChange({group, field, value})', script)
+        self.assertIn('clearMenuChange(group, field)', script)
+        self.assertNotIn('.setting-current, .setting-edit { display: grid', css)
+
     def test_radio_uses_separate_max98357a_i2s_pins_and_16_bit_frames(self):
         source = (WEB_ROOT.parent / "src" / "playback.cpp").read_text(encoding="utf-8")
         for gpio in ("kRadioBclkGpio = GPIO_NUM_18", "kRadioLrcGpio = GPIO_NUM_13",
@@ -1246,6 +1261,27 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertIn(b'PREVIEW ONLY', payload)
         self.assertIn('preview-only.bin', headers['Content-Disposition'])
         self.assertEqual(self.request('/api/radio/write', 'POST')[0], 400)
+
+    def test_radio_connection_check_requires_confirmation_and_preserves_snapshot(self):
+        self.assertEqual(self.request('/api/radio/check', 'GET')[0], 404)
+        self.assertEqual(self.request('/api/radio/check', 'POST')[0], 400)
+        self.assertEqual(self.request('/api/ptt-test/latch', 'POST')[0], 200)
+        self.assertEqual(self.request('/api/radio/check', 'POST', {"confirm": "1"})[0], 409)
+        self.request('/api/ptt-test/off', 'POST')
+        self.server.device.radio_started = time.monotonic() - 3
+        before = json.loads(self.request('/api/radio')[1])
+        self.assertEqual(self.request('/api/radio/check', 'POST', {"confirm": "1"})[0], 202)
+        self.assertEqual(json.loads(self.request('/api/radio')[1])["state"], "checking")
+        self.assertEqual(self.request('/api/radio/check', 'POST', {"confirm": "1"})[0], 409)
+        self.assertEqual(self.request('/api/radio/read', 'POST', {"confirm": "1"})[0], 409)
+        self.assertEqual(self.request('/api/ptt-test/on', 'POST')[0], 409)
+        self.assertEqual(self.request('/api/radio/image')[0], 409)
+        self.server.device.radio_check_started -= 1
+        after = json.loads(self.request('/api/radio')[1])
+        self.assertEqual(after["connectionState"], "connected")
+        self.assertEqual(after["revision"], before["revision"])
+        self.assertEqual(after["settings"], before["settings"])
+        self.assertEqual(self.request('/api/radio/image')[0], 200)
 
     def test_radio_write_is_revision_bound_and_requires_explicit_confirmation(self):
         device = self.server.device

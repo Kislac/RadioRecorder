@@ -9,6 +9,10 @@ HardwareSerial radioSerial(1);
 enum class Phase { idle, magic, magicAck, ident, identAck, block, pause, retry, writeAck, writePause, done, failed };
 enum class WriteStage { none, preflight, writing, verifying };
 Phase phase = Phase::idle;
+Phase phaseBeforeCheck = Phase::idle;
+bool checkingConnection = false;
+const char *connectionState = "idle";
+const char *connectionError = "";
 WriteStage writeStage = WriteStage::none;
 uint8_t image[0x1948] = {};
 uint8_t baselineImage[sizeof(image)] = {};
@@ -45,6 +49,14 @@ void releaseUart() {
 }
 
 void fail(const char *message) {
+  if (checkingConnection) {
+    connectionState = "error";
+    connectionError = message;
+    checkingConnection = false;
+    phase = phaseBeforeCheck;
+    releaseUart();
+    return;
+  }
   failure = message;
   phase = Phase::failed;
   releaseUart();
@@ -209,6 +221,18 @@ bool radioProgrammingStart() {
   return true;
 }
 
+bool radioProgrammingCheck() {
+  if (radioProgrammingBusy() || pttTestActive()) return false;
+  phaseBeforeCheck = phase;
+  checkingConnection = true;
+  connectionState = "checking";
+  connectionError = "";
+  magicIndex = 0;
+  startedAt = millis();
+  beginAttempt();
+  return true;
+}
+
 String radioProgrammingRevision() {
   size_t length = 0;
   const uint8_t *data = radioProgrammingImage(length);
@@ -311,8 +335,8 @@ void radioProgrammingPoll() {
     if (received && reply[received - 1] == 0xDD) {
       if (received != 8 && received != 12) { fail("Unsupported radio identification"); return; }
       identLength = received;
-      if (identLength == 8) memcpy(image, reply, 8);
-      else {
+      if (!checkingConnection && identLength == 8) memcpy(image, reply, 8);
+      else if (!checkingConnection) {
         image[0] = reply[0]; image[1] = reply[3]; image[2] = reply[5];
         memcpy(image + 3, reply + 7, 5);
       }
@@ -325,6 +349,13 @@ void radioProgrammingPoll() {
   }
   if (phase == Phase::identAck) {
     if (received == 1 && reply[0] == 0x06) {
+      if (checkingConnection) {
+        connectionState = "connected";
+        checkingConnection = false;
+        phase = phaseBeforeCheck;
+        releaseUart();
+        return;
+      }
       auxiliary = magicIndex == 0;
       probe = auxiliary ? 0 : 4;
       requestBlock(auxiliary ? 0x1E80 : 0, 64);
@@ -380,7 +411,9 @@ const uint8_t *radioProgrammingImage(size_t &length) {
 String radioProgrammingJson(bool details) {
   cJSON *root = cJSON_CreateObject();
   if (!root) return "{}";
-  cJSON_AddStringToObject(root, "state", radioProgrammingBusy() ? (writeStage == WriteStage::none ? "reading" : "writing") : phase == Phase::done ? "done" : phase == Phase::failed ? "error" : "idle");
+  cJSON_AddStringToObject(root, "state", radioProgrammingBusy() ? (checkingConnection ? "checking" : writeStage == WriteStage::none ? "reading" : "writing") : phase == Phase::done ? "done" : phase == Phase::failed ? "error" : "idle");
+  cJSON_AddStringToObject(root, "connectionState", connectionState);
+  cJSON_AddStringToObject(root, "connectionError", connectionError);
   cJSON_AddStringToObject(root, "operation", writeStage == WriteStage::none ? "read" : "write");
   cJSON_AddStringToObject(root, "stage", writeStage == WriteStage::preflight ? "preflight" : writeStage == WriteStage::writing ? "write" : writeStage == WriteStage::verifying ? "verify" : "read");
   cJSON_AddStringToObject(root, "revision", radioProgrammingRevision().c_str());

@@ -46,7 +46,9 @@ A kliens nem írja felül a meglévő mentéskönyvtárat, és minden futás PAS
 
 ## Web / PC nélkül
 
-Nyisd meg az ESP `/radio` oldalát. Bekötési megerősítés után olvasd ki a rádiót, töltsd le az eredeti `.img` és JSON mentést. Az engedélyezett rádióváltozatnál megjelenik a **Módosítások** rész. Válassz csoportot, csatornát/mezőt és értéket, majd **Hozzáadás**. A listából elemek eltávolíthatók, vagy az egész lista elvethető. A módosítások nem íródnak ki automatikusan.
+Nyisd meg az ESP `/radio` oldalát. A bekötési megerősítés után a **Kapcsolat ellenőrzése** gomb csak a rádió programozási azonosító kézfogását próbálja ki: nem olvas memóriablokkot és nem ír adatot. Ez aktív soros kommunikáció, nem passzív feszültségmérés; a bekötést és a 3,3 V-os jelszintet továbbra is előzetesen kell igazolni. A korábban kiolvasott mentés és a függőben lévő módosítások megmaradnak. A PTT és más rádióművelet közben a próba nem indítható.
+
+A **Beállítások kiolvasása** a teljes támogatott memóriát olvassa. Töltsd le az eredeti `.img` és JSON mentést. A 0–40 rádiómenü egy számozott, leírásokat és kibontva opciómagyarázatokat tartalmazó táblázatban látható; az A/B VFO-k külön értékei ugyanabban a sorban szerepelnek, a számozás nélküli további állapotok a táblázat végén. Az engedélyezett rádióváltozatnál az **Új érték** mezők módosítást állítanak sorba; az egyes sorok melletti × ikon csak az adott mezőt veszi ki a listából. Az ugyanahhoz az RX- vagy TX-tónushoz tartozó DCS és CTCSS egymást kizárja. A külön **További mezők módosítása** részen globális, VFO-, meglévő csatorna- vagy DTMF-mezőt is lehet választani, majd **Hozzáadás**; az egész lista is elvethető. A MEM-CH/DEL-CH/RESET műveletek és a csak olvasható mezők nem módosíthatók. A módosítások nem íródnak ki automatikusan.
 
 Az eredeti mentés letöltésének és az írás engedélyezésének külön jelölése, a bekötési jelölő és az **Írás a rádióba** megerősítése szükséges. A folyamat előzetes összehasonlítást, írást és visszaellenőrzést jelez. Új snapshot esetén a régi szerkesztési lista elvész. A web és USB nem indíthat egyszerre rádióműveletet; a PTT is tiltott aktív rádióművelet alatt.
 
@@ -64,7 +66,7 @@ A revision egy konzisztenciaazonosító, nem hitelesítés. A nyílt AP-n nincs 
 
 ## API és ellenőrzés
 
-HTTP: `GET /api/radio`, `GET /api/radio/schema`, `GET /api/radio/image`, `POST /api/radio/read?confirm=1`, valamint JSON patch törzzsel `POST /api/radio/write?confirm=WRITE%20UV5R`. A hibás vagy elavult patch nem indít műveletet. Az írási fázisokat a `stage`, `bytesWritten`, `writeBytes`, `writeVerified` jelzi.
+HTTP: `GET /api/radio`, `GET /api/radio/schema`, `GET /api/radio/image`, `POST /api/radio/check?confirm=1` (csak azonosítás), `POST /api/radio/read?confirm=1`, valamint JSON patch törzzsel `POST /api/radio/write?confirm=WRITE%20UV5R`. A kapcsolatellenőrzés eredménye `connectionState` (`checking`, `connected`, `error`) és `connectionError`; egy korábbi mentést nem cserél le. A hibás vagy elavult patch nem indít műveletet. Az írási fázisokat a `stage`, `bytesWritten`, `writeBytes`, `writeVerified` jelzi.
 
 USB-kérés: `@RR {"id":42,"command":"status"}` és newline; válasz: `RR_REPLY 42 <JSON>`. Parancsok: `hello`, `status`, `settings`, `schema`, `image` (`offset`, `count` legfeljebb 128), `read` (`confirm=true`), `write` (`confirm="WRITE UV5R"`, `patch` objektum). A JSON-válaszokat a Python a háttérlogok közül, azonosító szerint választja ki. Legfeljebb 4607 karakteres keret, 5 másodperces bemeneti időtúllépés; hibánál a keret maradékát newline-ig eldobja, nem hajtja végre régi soros parancsként. A korábbi OLED-keret és egybetűs parancsok változatlanok.
 

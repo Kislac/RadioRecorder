@@ -4,6 +4,7 @@
 
 bool radioProgrammingBusy();
 bool radioProgrammingStart();
+bool radioProgrammingCheck();
 void radioProgrammingPoll();
 String radioProgrammingJson(bool details = true);
 const uint8_t *radioProgrammingImage(size_t &length);
