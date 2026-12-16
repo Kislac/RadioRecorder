@@ -127,7 +127,7 @@ async function loadWaveform(item, target, session) {
 function configureDialogVolume(target) {
   const volume = target === "radio" ? radioVolume : target === "speaker" ? speakerVolume : browserAudio;
   const gain = target === "radio" ? radioBoost : speakerBoost;
-  document.querySelector('label[for="dialogVolume"]').textContent = target === "browser" ? "Browser volume" : target === "radio" ? "Radio DAC volume" : "ESP speaker volume";
+  document.querySelector('label[for="dialogVolume"]').textContent = target === "browser" ? "Browser volume" : target === "radio" ? "Radio DAC volume (max 10% digital)" : "ESP speaker volume";
   dialogVolume.value = target === "browser" ? Math.round(volume.volume * 100) : volume.value;
   document.querySelector("#dialogVolumeValue").textContent = dialogVolume.value + "%";
   document.querySelector("#dialogGainLabel").hidden = target === "browser";

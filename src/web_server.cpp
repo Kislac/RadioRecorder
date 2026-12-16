@@ -1090,7 +1090,7 @@ void initWeb() {
     if ((frequency != "400" && frequency != "1000" && frequency != "2000") ||
         (rate != "22050" && rate != "44100" && rate != "48000") ||
         (bits != "16" && bits != "32") || (format != "philips" && format != "msb") ||
-        (level != "20" && level != "50" && level != "90") ||
+        (level != "10" && level != "20" && level != "50" && level != "90" && level != "100") ||
         (duration != "10" && duration != "30" && duration != "60" && duration != "0")) {
       server.send(400, "text/plain", "Invalid DAC tone settings");
       return;

@@ -422,7 +422,7 @@ static void playDacTone() {
       }
       size_t frames = settings.durationSeconds ? min(static_cast<size_t>(framesLeft), kFrames) : kFrames;
       for (size_t index = 0; index < frames; ++index) {
-        int16_t sample = static_cast<int16_t>(sinf(phase) * 32767.0f * settings.level / 100.0f);
+        int16_t sample = static_cast<int16_t>(sinf(phase) * 32767.0f * settings.level / 1000.0f);
         phase += phaseStep;
         if (phase >= 2.0f * PI) phase -= 2.0f * PI;
         output16[index * 2] = output16[index * 2 + 1] = sample;
@@ -542,8 +542,8 @@ static void speakerLoop(void *) {
           float requestedGain = speakerVolume.load() * speakerBoost.load() / 100.0f;
           float limitedGain = peak ? min(requestedGain, 32767.0f / peak) : requestedGain;
           appliedGain = min(limitedGain, appliedGain + 0.1f);
-          float requestedRadioGain = radioVolume.load() * radioBoost.load() / 100.0f;
-          float maxOutput = 32767.0f * radioVolume.load() / 100.0f;
+          float requestedRadioGain = radioVolume.load() * radioBoost.load() / 1000.0f;
+          float maxOutput = 32767.0f * radioVolume.load() / 1000.0f;
           float limitedRadioGain = peak ? fminf(requestedRadioGain, maxOutput / peak) : requestedRadioGain;
           appliedRadioGain = fminf(limitedRadioGain, appliedRadioGain + 0.25f);
           for (size_t index = 0; index < count / 2; ++index) {

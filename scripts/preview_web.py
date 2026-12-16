@@ -754,7 +754,7 @@ class PreviewDevice:
                                                                       ("frequency", "rate", "bits", "format", "level", "duration"))
                 if (frequency not in ("400", "1000", "2000") or rate not in ("22050", "44100", "48000") or
                         bits not in ("16", "32") or format_name not in ("philips", "msb") or
-                        level not in ("20", "50", "90") or duration not in ("10", "30", "60", "0")):
+                        level not in ("10", "20", "50", "90", "100") or duration not in ("10", "30", "60", "0")):
                     return 400, "Invalid DAC tone settings"
                 if self.recording or self.playing or self.mic_signal_enabled:
                     return 409, "Stop recording, playback or live audio first"

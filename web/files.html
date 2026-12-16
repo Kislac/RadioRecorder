@@ -63,8 +63,8 @@
         </select>
       </div>
       <div class="speaker-volume">
-        <label for="radioVolume">Radio DAC volume</label>
-        <input id="radioVolume" type="range" min="0" max="100" step="1" value="5" />
+        <label for="radioVolume">Radio DAC volume (max 10% digital)</label>
+        <input id="radioVolume" type="range" min="0" max="100" step="1" value="5" title="100% = 10% digital output" />
         <div class="speaker-volume-steps">
           <button id="radioDown" type="button" aria-label="Decrease radio volume by 5%" title="5% quieter">−</button>
           <output id="radioVolumeValue" for="radioVolume">5%</output>
