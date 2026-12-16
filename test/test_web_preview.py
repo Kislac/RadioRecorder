@@ -737,7 +737,7 @@ assert.equal(element.textContent, 'TIME UNSET');
         self.assertIn('cuePlaying.load() ? PlaybackTarget::speaker : playbackTarget', playback)
         self.assertIn('playbackStart(selectedFile, PlaybackTarget::radio)', display)
         self.assertIn('esp_err_t result = i2s_channel_write(outputHandle,', playback)
-        self.assertIn('float requestedRadioGain = radioVolume.load() * radioBoost.load() / 1000.0f', playback)
+        self.assertIn('float requestedRadioGain = radioVolume.load() * radioBoost.load() / 2000.0f', playback)
         server = (root / "src" / "web_server.cpp").read_text(encoding="utf-8")
         self.assertIn('targetArg == "radio" ? PlaybackTarget::radio', server)
         self.assertIn('data.radioReady', (root / "web" / "files.js").read_text(encoding="utf-8"))
@@ -804,24 +804,26 @@ assert.equal(element.textContent, 'TIME UNSET');
 
         self.assertIn('/api/play/radio-volume?value=', script)
 
-    def test_radio_output_100_percent_is_ten_percent_of_original_digital_level(self):
+    def test_radio_output_100_percent_is_five_percent_of_original_digital_level(self):
         playback = (WEB_ROOT.parent / "src" / "playback.cpp").read_text(encoding="utf-8")
         server = (WEB_ROOT.parent / "src" / "web_server.cpp").read_text(encoding="utf-8")
         files_page = (WEB_ROOT / "files.html").read_text(encoding="utf-8")
+        files_script = (WEB_ROOT / "files.js").read_text(encoding="utf-8")
         tone_page = (WEB_ROOT / "dac_test.html").read_text(encoding="utf-8")
-        self.assertTrue('float requestedRadioGain = radioVolume.load() * radioBoost.load() / 1000.0f' in playback,
+        self.assertTrue('float requestedRadioGain = radioVolume.load() * radioBoost.load() / 2000.0f' in playback,
                         "Radio WAV gain must use the reduced scale")
-        self.assertTrue('float maxOutput = 32767.0f * radioVolume.load() / 1000.0f' in playback,
-                        "Radio WAV limiter must stay at or below 10% even with boost")
-        self.assertTrue('sinf(phase) * 32767.0f * settings.level / 1000.0f' in playback,
+        self.assertTrue('float maxOutput = 32767.0f * radioVolume.load() / 2000.0f' in playback,
+                "Radio WAV limiter must stay at or below 5% even with boost")
+        self.assertTrue('sinf(phase) * 32767.0f * settings.level / 2000.0f' in playback,
                         "Radio tone must also stay within the reduced scale")
         self.assertIn('level != "10" && level != "20" && level != "50" && level != "90" && level != "100"', server)
         self.assertIn('<option value="10" selected>10%</option>', tone_page)
         self.assertIn('<option value="100">100%</option>', tone_page)
-        self.assertIn('title="100% = 10% digital output"', tone_page)
-        self.assertIn('title="100% = 10% digital output"', files_page)
-        self.assertIn('for="radioVolume">Radio DAC volume (max 10% digital)', files_page)
-        self.assertIn('for="radioVolume">Volume (max 10% digital)', tone_page)
+        self.assertIn('title="100% = 5% digital output"', tone_page)
+        self.assertIn('title="100% = 5% digital output"', files_page)
+        self.assertIn('for="radioVolume">Radio DAC volume (max 5% digital)', files_page)
+        self.assertIn('for="radioVolume">Volume (max 5% digital)', tone_page)
+        self.assertIn('"Radio DAC volume (max 5% digital)"', files_script)
 
     def test_radio_dac_write_failure_reports_driver_result_and_progress(self):
         playback = (WEB_ROOT.parent / "src" / "playback.cpp").read_text(encoding="utf-8")
