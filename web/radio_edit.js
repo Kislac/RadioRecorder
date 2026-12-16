@@ -11,6 +11,10 @@ const radioConfirmMessage = document.getElementById("radioConfirmMessage");
 const radioConfirmList = document.getElementById("radioConfirmList");
 const radioConfirmWarning = document.getElementById("radioConfirmWarning");
 const radioConfirmApply = document.getElementById("radioConfirmApply");
+const radioConfirmChecks = document.getElementById("radioConfirmChecks");
+const radioConfirmRisk = document.getElementById("radioConfirmRisk");
+const skipPreflight = document.getElementById("skipPreflight");
+const verifyAfterWrite = document.getElementById("verifyAfterWrite");
 let pendingConfirmation = null;
 let fieldSchema = [];
 let editSnapshot = null;
@@ -109,7 +113,7 @@ function renderQueued() {
 function queueMenuChange(change) {
   const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
   next.push(change);
-  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next}).length > 4096) {
+  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next,skipPreflight:skipPreflight.checked,verifyAfterWrite:verifyAfterWrite.checked}).length > 4096) {
     editError.textContent = "Send at most 32 changes and 4096 bytes at once.";
     return false;
   }
@@ -123,6 +127,12 @@ function clearMenuChange(group, field) {
   renderQueued();
 }
 function radioEditorUpdate(state) {
+  if (state.state === "unverified") {
+    queuedChanges = [];
+    editorRevision = "";
+    skipPreflight.checked = false;
+    verifyAfterWrite.checked = true;
+  }
   const available = state.state === "done" && state.writeSupported && fieldSchema.length;
   editor.hidden = !available;
   document.getElementById("writeAvailability").textContent = state.state === "done" && !state.writeSupported ? "Writing is permitted only for the verified N5R2407BFB297 radio variant." : "";
@@ -131,6 +141,8 @@ function radioEditorUpdate(state) {
   if (editorRevision !== state.revision) {
     queuedChanges = [];
     editorRevision = state.revision;
+    skipPreflight.checked = false;
+    verifyAfterWrite.checked = true;
     editChannel.replaceChildren();
     for (const channel of state.channels) addOption(editChannel, channel.number, `${channel.number} ${channel.name.trim()}`);
     renderEditFields();
@@ -143,9 +155,19 @@ editChannel.addEventListener("change", renderEditValue);
 wiring.addEventListener("change", renderQueued);
 function showRadioConfirmation(action) {
   if (busy || !queuedChanges.length || (action === "write" && !wiring.checked)) return;
-  pendingConfirmation = {action, revision: editorRevision, changes: JSON.stringify(queuedChanges)};
+  pendingConfirmation = {action, revision: editorRevision, changes: JSON.stringify(queuedChanges),
+                         skipPreflight: skipPreflight.checked, verifyAfterWrite: verifyAfterWrite.checked};
   radioConfirmTitle.textContent = action === "write" ? "Write radio settings?" : "Discard all changes?";
-  radioConfirmMessage.textContent = action === "write" ? "The following changes will be written and verified:" : "The following pending changes will be removed:";
+  radioConfirmMessage.textContent = action === "write" ? "The following changes will be written:" : "The following pending changes will be removed:";
+  radioConfirmChecks.hidden = action !== "write";
+  radioConfirmChecks.textContent = action !== "write" ? "" : skipPreflight.checked ?
+    (verifyAfterWrite.checked ? "Pre-write comparison: skipped. Read-back verification: enabled." : "Pre-write comparison: skipped. Read-back verification: skipped.") :
+    (verifyAfterWrite.checked ? "Pre-write comparison: enabled. Read-back verification: enabled." : "Pre-write comparison: enabled. Read-back verification: skipped.");
+  radioConfirmRisk.hidden = action !== "write" || (!skipPreflight.checked && verifyAfterWrite.checked);
+  radioConfirmRisk.textContent = skipPreflight.checked && !verifyAfterWrite.checked ?
+    "Pre-write comparison and read-back are skipped. A stale snapshot may overwrite other settings; the result will not be verified. Same-model radios may share identifiers." :
+    skipPreflight.checked ? "Pre-write comparison is skipped. A stale snapshot may overwrite other settings in the same block. Same-model radios may share identifiers." :
+    "Read-back is skipped. The result will not be verified; read the radio again before further changes.";
   radioConfirmWarning.hidden = action !== "write";
   radioConfirmApply.textContent = action === "write" ? "Write to radio" : "Discard changes";
   radioConfirmList.replaceChildren();
@@ -158,6 +180,12 @@ function showRadioConfirmation(action) {
 }
 document.getElementById("discardChanges").addEventListener("click", () => showRadioConfirmation("discard"));
 document.getElementById("radioConfirmCancel").addEventListener("click", () => radioConfirmDialog.close());
+radioConfirmDialog.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    radioConfirmDialog.close();
+  }
+});
 radioConfirmDialog.addEventListener("close", () => { pendingConfirmation = null; });
 document.getElementById("editForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -172,7 +200,7 @@ document.getElementById("editForm").addEventListener("submit", event => {
   if (change.group === "channel") change.index = Number(editChannel.value);
   const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
   next.push(change);
-  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next}).length > 4096) { editError.textContent = "Send at most 32 changes and 4096 bytes at once."; return; }
+  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next,skipPreflight:skipPreflight.checked,verifyAfterWrite:verifyAfterWrite.checked}).length > 4096) { editError.textContent = "Send at most 32 changes and 4096 bytes at once."; return; }
   queuedChanges = next;
   editError.textContent = "";
   renderQueued();
@@ -183,6 +211,7 @@ radioConfirmApply.addEventListener("click", async () => {
   radioConfirmDialog.close();
   if (!confirmation) return;
   if (busy || confirmation.revision !== editorRevision || confirmation.changes !== JSON.stringify(queuedChanges) ||
+      (confirmation.action === "write" && (confirmation.skipPreflight !== skipPreflight.checked || confirmation.verifyAfterWrite !== verifyAfterWrite.checked)) ||
       !queuedChanges.length || (confirmation.action === "write" && (!wiring.checked || editor.hidden))) {
     editError.textContent = "Radio state or pending changes changed. Review them and try again.";
     return;
@@ -196,7 +225,7 @@ radioConfirmApply.addEventListener("click", async () => {
   busy = true;
   writeRadio.disabled = readRadio.disabled = true;
   try {
-    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:queuedChanges})}));
+    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:queuedChanges,skipPreflight:confirmation.skipPreflight,verifyAfterWrite:confirmation.verifyAfterWrite})}));
   } catch (error) { editError.textContent = error.message; busy = false; renderQueued(); }
   timer = setTimeout(poll, 500);
 });

@@ -39,6 +39,10 @@
         <p id="editError" role="alert"></p>
         <ul id="pendingChanges"></ul>
         <p class="warning">Writing changes radio memory. Do not disconnect power or cables; interruption may leave partial changes.</p>
+        <div class="radio-write-options">
+          <label class="confirmation"><input id="skipPreflight" type="checkbox" /> Skip the pre-write comparison</label>
+          <label class="confirmation"><input id="verifyAfterWrite" type="checkbox" checked /> Verify by reading back after writing</label>
+        </div>
         <div class="radio-commit-actions"><button id="discardChanges" type="button" disabled>Discard changes</button><button id="writeRadio" type="button" disabled>Write to radio</button></div>
       </section>
         <details><summary>DTMF codes and startup messages</summary><dl id="codes"></dl></details>
@@ -49,6 +53,8 @@
         <h2 id="radioConfirmTitle"></h2>
         <p id="radioConfirmMessage"></p>
         <ul id="radioConfirmList"></ul>
+        <p id="radioConfirmChecks" hidden></p>
+        <p id="radioConfirmRisk" class="warning" hidden></p>
         <p id="radioConfirmWarning" class="warning" hidden>Download the original backup first. Do not disconnect power or cables while writing.</p>
         <div class="radio-dialog-actions"><button id="radioConfirmCancel" type="button" autofocus>Cancel</button><button id="radioConfirmApply" type="button"></button></div>
       </dialog>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">Local MAX98357A and separate speaker connections</title>
+  <desc id="desc">Local amplifier BCLK GPIO42, LRC GPIO41 and DIN GPIO11. Vin receives checked USB 5 V, SD receives ESP 3V3, GND receives ESP GND. SPK+ and SPK- go only to opposite ends of a 4 ohm speaker; neither output is GND.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="780" fill="#fff"/>
+  <text x="52" y="46" class="heading">Local MAX98357A / 4 ohm, 3 W speaker</text>
+  <text x="52" y="80" class="note">Camera disconnected; check GPIO11 on the actual board.</text>
+  <text x="54" y="136" class="heading">SOURCE</text><text x="765" y="136" class="heading">AMPLIFIER PIN / LOAD</text>
+  <text x="54" y="183" class="label">ESP GPIO42</text><path class="wire" d="M330 189 H742"/><text x="765" y="183" class="label">BCLK</text>
+  <text x="54" y="243" class="label">ESP GPIO41</text><path class="wire" d="M330 249 H742"/><text x="765" y="243" class="label">LRC / WS</text>
+  <text x="54" y="303" class="label">ESP GPIO11</text><path class="wire" d="M330 309 H742"/><text x="765" y="303" class="label">DIN</text>
+  <text x="54" y="363" class="label">Verified USB 5 V</text><path class="wire" d="M330 369 H742"/><text x="765" y="363" class="label">Vin</text>
+  <text x="54" y="423" class="label">ESP 3V3</text><path class="wire" d="M330 429 H742"/><text x="765" y="423" class="label">SD (enable)</text>
+  <text x="54" y="483" class="label">ESP GND</text><path class="wire" d="M330 489 H742"/><text x="765" y="483" class="label">GND</text>
+  <text x="54" y="543" class="small">GAIN: open; confirm actual module default</text>
+  <text x="54" y="603" class="label">MAX SPK+</text><path class="wire" d="M330 609 H742"/><text x="765" y="603" class="label">speaker terminal 1</text>
+  <text x="54" y="663" class="label">MAX SPK-</text><path class="wire" d="M330 669 H742"/><text x="765" y="663" class="label">speaker terminal 2</text>
+  <text x="54" y="732" class="note">SPK- is NOT ESP GND; neither speaker terminal goes to GND.</text>
+</svg>

@@ -84,9 +84,9 @@ function render(state) {
   if (typeof setMenuBusy === "function") setMenuBusy(busy);
   progress.value = state.stage === "write" ? state.bytesWritten : state.bytesRead;
   progress.max = state.stage === "write" ? state.writeBytes : state.totalBytes;
-  radioStatus.classList.toggle("error", state.state === "error");
-  const stage = state.stage === "preflight" ? "Preflight" : state.stage === "write" ? "Writing" : state.stage === "verify" ? "Verification" : "Reading";
-  radioStatus.textContent = state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
+  radioStatus.classList.toggle("error", state.state === "error" || state.state === "unverified");
+  const stage = state.stage === "preparing" ? "Preparing radio" : state.stage === "preflight" ? "Preflight" : state.stage === "write" ? "Writing" : state.stage === "verify" ? "Verification" : "Reading";
+  radioStatus.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
   if (typeof radioEditorUpdate === "function") radioEditorUpdate(state);
   result.hidden = image.hidden = exportButton.hidden = state.state !== "done";
   if (state.state !== "done") { snapshot = null; return; }

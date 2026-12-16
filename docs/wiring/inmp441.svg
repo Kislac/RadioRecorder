@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">INMP441 digital microphone wiring</title>
+  <desc id="desc">ESP GPIO6 drives microphone SCK, GPIO7 drives WS, microphone SD feeds ESP GPIO8, VDD receives 3V3, GND and L/R go to ESP GND for the left channel.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="620" fill="#fff"/>
+  <text x="52" y="46" class="heading">INMP441 microphone / I2S0 RX</text>
+  <text x="54" y="137" class="heading">ESP32-S3</text><text x="765" y="137" class="heading">INMP441 PIN</text>
+  <text x="54" y="187" class="label">GPIO6 / clock</text><path class="wire" d="M320 193 H742"/><text x="765" y="187" class="label">SCK / BCLK</text>
+  <text x="54" y="250" class="label">GPIO7 / select</text><path class="wire" d="M320 256 H742"/><text x="765" y="250" class="label">WS</text>
+  <text x="54" y="313" class="label">GPIO8 / input</text><path class="wire" d="M320 319 H742"/><text x="765" y="313" class="label">SD / output</text>
+  <text x="54" y="376" class="label">ESP 3V3</text><path class="wire" d="M320 382 H742"/><text x="765" y="376" class="label">VDD</text>
+  <text x="54" y="439" class="label">ESP GND</text><path class="wire" d="M320 445 H742"/><text x="765" y="439" class="label">GND</text>
+  <text x="54" y="502" class="label">ESP GND</text><path class="wire" d="M320 508 H742"/><text x="765" y="502" class="label">L/R (left channel)</text>
+  <text x="54" y="573" class="small">Local microphone only; radio RX audio uses the separate T1 / GPIO1 ADC path.</text>
+</svg>

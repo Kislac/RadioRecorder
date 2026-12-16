@@ -140,6 +140,8 @@ class PreviewDevice:
         self.radio_revision = 1
         self.radio_changes = []
         self.radio_write = False
+        self.radio_skip_preflight = False
+        self.radio_verify_after_write = True
         self.scan_started = None
         self.pending_network = None
         self.wifi = {"mode": "AP", "ssid": "RadioRecorder", "ip": "192.168.4.1", "apSsid": "RadioRecorder", "apIp": "192.168.4.1", "staSsid": "", "staIp": "",
@@ -316,11 +318,14 @@ class PreviewDevice:
                 state.update(connectionState="idle" if self.radio_check_started is None else "checking" if checking else "connected",
                              connectionError="")
                 state.update(revision=f"{self.radio_revision:08x}" if state["state"] == "done" else "",
-                             writeSupported=state["state"] == "done", writeVerified=self.radio_write and not reading,
-                             operation="write" if self.radio_write else "read", stage="preflight" if self.radio_write and reading else "read",
+                             writeSupported=state["state"] == "done", writeVerified=self.radio_write and not reading and self.radio_verify_after_write,
+                             preflightSkipped=self.radio_skip_preflight, verificationEnabled=self.radio_verify_after_write,
+                             operation="write" if self.radio_write else "read", stage=("write" if self.radio_skip_preflight else "preflight") if self.radio_write and reading else "read",
                              bytesWritten=0 if reading else 16 if self.radio_write else 0, writeBytes=16 if self.radio_write else 0)
                 if self.radio_write and reading:
                     state["state"] = "writing"
+                if self.radio_write and not reading and not self.radio_verify_after_write:
+                    state.update(state="unverified", revision="", writeSupported=False, writeVerified=False)
                 if checking:
                     state["state"] = "checking"
                 if state["state"] == "done":
@@ -371,6 +376,7 @@ class PreviewDevice:
                 return 200, state
             if path == "/api/radio/image":
                 if (self.radio_started is None or time.monotonic() - self.radio_started < 2 or
+                    self.radio_write and not self.radio_verify_after_write or
                         self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6):
                     return 409, "No complete radio image"
                 return 200, b"PREVIEW ONLY - NOT A RADIO IMAGE"
@@ -575,6 +581,8 @@ class PreviewDevice:
                     return 409, "Radio read or PTT already active"
                 self.radio_started = time.monotonic()
                 self.radio_write = False
+                self.radio_skip_preflight = False
+                self.radio_verify_after_write = True
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/radio/check":
                 if params.get("confirm") != "1":
@@ -591,7 +599,10 @@ class PreviewDevice:
                 if state["state"] != "done" or self.ptt_until or self.ptt_latched:
                     return 409, "Read radio first; radio or PTT busy"
                 patch = json.loads(params.get("patch", "{}"))
-                if (not isinstance(patch, dict) or set(patch) != {"revision", "changes"} or
+                if (not isinstance(patch, dict) or not {"revision", "changes"} <= set(patch) or
+                    not set(patch) <= {"revision", "changes", "skipPreflight", "verifyAfterWrite"} or
+                    type(patch.get("skipPreflight", False)) is not bool or
+                    type(patch.get("verifyAfterWrite", True)) is not bool or
                         patch["revision"] != state["revision"] or not isinstance(patch["changes"], list) or
                         not 1 <= len(patch["changes"]) <= 32):
                     return 409, "Invalid patch or stale revision"
@@ -617,6 +628,8 @@ class PreviewDevice:
                 self.radio_revision += 1
                 self.radio_started = time.monotonic()
                 self.radio_write = True
+                self.radio_skip_preflight = patch.get("skipPreflight", False)
+                self.radio_verify_after_write = patch.get("verifyAfterWrite", True)
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/ptt-test/on":
                 if self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6:

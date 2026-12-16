@@ -1309,6 +1309,41 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertNotEqual(state["revision"], revision)
         self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 409)
 
+    def test_radio_write_check_options_are_explicit_and_unverified_result_requires_read(self):
+        for skip in (False, True):
+            for verify in (False, True):
+                with self.subTest(skipPreflight=skip, verifyAfterWrite=verify):
+                    device = PreviewDevice()
+                    device.radio_started = time.monotonic() - 3
+                    revision = device.api("GET", "/api/radio", {})[1]["revision"]
+                    change = {"group": "settings", "field": "squelch", "value": 7}
+                    patch = {"revision": revision, "changes": [change],
+                             "skipPreflight": skip, "verifyAfterWrite": verify}
+                    status, state = device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})
+                    self.assertEqual(status, 202)
+                    self.assertEqual(state["stage"], "write" if skip else "preflight")
+                    self.assertEqual(state["preflightSkipped"], skip)
+                    self.assertEqual(state["verificationEnabled"], verify)
+                    device.radio_started -= 3
+                    state = device.api("GET", "/api/radio", {})[1]
+                    self.assertEqual(state["state"], "done" if verify else "unverified")
+                    self.assertEqual(state["writeVerified"], verify)
+                    if not verify:
+                        self.assertEqual(state["revision"], "")
+                        self.assertFalse(state["writeSupported"])
+                        self.assertEqual(device.api("GET", "/api/radio/image", {})[0], 409)
+                        self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 409)
+                        self.assertEqual(device.api("POST", "/api/radio/read", {"confirm": "1"})[0], 202)
+                        device.radio_started -= 3
+                        self.assertEqual(device.api("GET", "/api/radio", {})[1]["settings"]["squelch"], 7)
+        device = PreviewDevice()
+        device.radio_started = time.monotonic() - 3
+        revision = device.api("GET", "/api/radio", {})[1]["revision"]
+        for key in ("skipPreflight", "verifyAfterWrite"):
+            patch = {"revision": revision, "changes": [{"group": "settings", "field": "squelch", "value": 7}], key: 1}
+            self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 409)
+            self.assertEqual(device.radio_revision, 1)
+
     def test_record_stop_and_audio_range(self):
         status, name, _ = self.request('/api/start', 'POST')
         self.assertEqual(status, 200)

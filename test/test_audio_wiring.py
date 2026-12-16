@@ -71,6 +71,47 @@ class IsolatedAudioWiringTests(unittest.TestCase):
         self.assertIn("| LRC | GPIO41 | GPIO13 |", gpio_map)
         self.assertIn("| DIN | GPIO11 | GPIO15 |", gpio_map)
 
+    def test_component_diagrams_cover_each_module_and_isolated_audio(self):
+        path = WIRING / "connection-diagrams.md"
+        self.assertTrue(path.is_file(), "The shared component wiring diagrams are missing")
+        diagrams = path.read_text(encoding="utf-8")
+        modules = {
+            "ESP32-S3 és microSD": ("esp32-sd.svg", ("GPIO38", "GPIO39", "GPIO40", "GPIO43", "GPIO44")),
+            "Helyi MAX98357A és hangszóró": ("local-max98357a.svg", ("GPIO42", "GPIO41", "GPIO11", "SPK+", "SPK-", "3V3", "5 V")),
+            "4 ohmos hangszóró": ("local-speaker.svg", ("4 ohm", "SPK+", "SPK-")),
+            "Rádiós MAX98357A és TX trafó": ("radio-max98357a.svg", ("GPIO18", "GPIO13", "GPIO15", "470 ohm", "C_TX", "SPK-")),
+            "Rádió RX trafó és ADC": ("radio-receive-isolated.svg", ("GPIO1", "C3", "ESP GND ONLY")),
+            "INMP441 mikrofon": ("inmp441.svg", ("GPIO6", "GPIO7", "GPIO8", "L/R", "3V3")),
+            "OLED kijelző": ("oled.svg", ("GPIO4", "GPIO5", "3V3")),
+            "DS3231 RTC": ("ds3231.svg", ("GPIO4", "GPIO5", "VBAT", "3V3")),
+            "ROT-1AB enkóder": ("rot-1ab.svg", ("GPIO21", "GPIO47", "GPIO14", "3V3")),
+            "PTT relé": ("ptt-relay.svg", ("GPIO10", "COM", "NO", "LOW")),
+            "Rádióprogramozási UART": ("radio-uart.svg", ("GPIO17", "GPIO16", "2.5 mm sleeve", "3.5 mm sleeve", "GND")),
+            "Összesített bekötés": ("system-overview.svg", ("GPIO1", "GPIO10", "GPIO16", "GPIO17", "GPIO18", "GPIO42", "C3", "C_TX")),
+        }
+        self.assertNotIn("```mermaid", diagrams)
+        for heading, (filename, required) in modules.items():
+            with self.subTest(heading=heading):
+                self.assertIn(f"## {heading}", diagrams)
+                self.assertIn(f"![{heading}]({filename})", diagrams)
+                root, parts, labels = self.diagram(filename)
+                self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+                self.assertIn("title", parts)
+                self.assertIn("desc", parts)
+                self.assertTrue(any(element.tag.endswith("path") for element in root.iter()))
+                for label in required:
+                    self.assertIn(label, labels)
+        self.assertIn("radio-transmit-isolated.svg", diagrams)
+        self.assertIn("NOT APPROVED", self.diagram("radio-max98357a.svg")[2])
+        self.assertIn("NOT PERMANENT", self.diagram("radio-uart.svg")[2])
+        _, speaker_parts, _ = self.diagram("local-speaker.svg")
+        self.assertIn("voice-coil", speaker_parts)
+        self.assertIn("cone", speaker_parts)
+        self.assertIn("(wiring/connection-diagrams.md)",
+                      (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8"))
+        self.assertIn("(docs/wiring/connection-diagrams.md)",
+                  (WIRING.parent.parent / "README.md").read_text(encoding="utf-8"))
+
     def test_esp32_pinout_lists_physical_header_order(self):
         pinout = WIRING.parent / "ESP32-S3-N16R8 CAM – Pinout Documentation.md"
         docs = pinout.read_text(encoding="utf-8")

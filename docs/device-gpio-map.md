@@ -2,6 +2,8 @@
 
 Ez a jegyzék a jelenlegi firmware ([src/main.cpp](../src/main.cpp)) lábkiosztását és a tervezett modulokat különíti el. A firmware-ben használt GPIO nem minden esetben jelent igazolt, fizikailag bekötött eszközt. A panel pontos revízióját és a kivezetéseket bekötés előtt ellenőrizni kell; a rádió most nincs az ESP-hez csatlakoztatva. **A lent tervezettként jelölt lábak bekötése nem jelenti azt, hogy a firmware már kezeli a modulokat.**
 
+Az alkatrészenkénti és összesített [bekötési ábrák](wiring/connection-diagrams.md) a táblázat mellett olvashatók; a rádióoldali szaggatott ágak csak mérés után véglegesíthetők.
+
 ## Jelenlegi kiosztás
 
 | Eszköz / jel | ESP32-S3 GPIO | Másik oldal, táp / állapot |

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Temporary UV-5R radio programming UART cable</title>
+  <desc id="desc">Only when programming: ESP GPIO17 UART1 TX to radio RX on 3.5 mm sleeve, radio TX on 2.5 mm ring to ESP GPIO16 UART1 RX, and temporary verified ESP GND to radio data GND on 2.5 mm sleeve. Disconnect all three wires during isolated audio tests. 3.5 mm sleeve is not GND and may key PTT if grounded.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="660" fill="#fff"/>
+  <text x="52" y="46" class="heading">UV-5R UART - detachable programming cable</text>
+  <text x="52" y="82" class="note">NOT PERMANENT: unplug all leads during transformer-isolated audio testing.</text>
+  <text x="54" y="137" class="heading">ESP SIDE</text><text x="765" y="137" class="heading">RADIO JACK / DIRECTION</text>
+  <text x="54" y="199" class="label">GPIO17 UART1 TX</text><path class="boundary" d="M340 205 H742"/><text x="765" y="199" class="label">3.5 mm sleeve / radio RX</text>
+  <text x="54" y="277" class="label">GPIO16 UART1 RX</text><path class="boundary" d="M340 283 H742"/><text x="765" y="277" class="label">2.5 mm ring / radio TX</text>
+  <text x="54" y="355" class="label">ESP GND (temporary)</text><path class="boundary" d="M340 361 H742"/><text x="765" y="355" class="label">2.5 mm sleeve / data GND</text>
+  <text x="54" y="440" class="note">3.5 mm sleeve is NOT GND: grounding it may activate PTT.</text>
+  <text x="54" y="490" class="small">Measure radio UART levels relative to data GND before connecting ESP GPIOs.</text>
+  <text x="54" y="526" class="small">Use a verified TRS jack; 3.3 V GPIOs are not 5 V or RS-232 tolerant.</text>
+  <text x="54" y="582" class="note">A single GND relay with permanently wired data lines is not isolation.</text>
+  <text x="54" y="617" class="small">If fixed installation is desired, switch all three signals with verified fail-safe hardware.</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" role="img" aria-labelledby="title desc">
+  <title id="title">ROT-1AB rotary encoder connections</title>
+  <desc id="desc">Encoder CLK to ESP GPIO21, DT to GPIO47, SW to GPIO14, plus to ESP 3V3 and GND to ESP GND. Do not supply the encoder with USB 5 V.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="580" fill="#fff"/>
+  <text x="52" y="46" class="heading">ROT-1AB rotary encoder</text>
+  <text x="54" y="138" class="heading">ENCODER PIN</text><text x="765" y="138" class="heading">ESP32-S3</text>
+  <text x="54" y="190" class="label">CLK</text><path class="wire" d="M315 196 H742"/><text x="765" y="190" class="label">GPIO21</text>
+  <text x="54" y="256" class="label">DT</text><path class="wire" d="M315 262 H742"/><text x="765" y="256" class="label">GPIO47</text>
+  <text x="54" y="322" class="label">SW / pushbutton</text><path class="wire" d="M315 328 H742"/><text x="765" y="322" class="label">GPIO14</text>
+  <text x="54" y="388" class="label">+ (supply)</text><path class="wire" d="M315 394 H742"/><text x="765" y="388" class="label">ESP 3V3</text>
+  <text x="54" y="454" class="label">GND</text><path class="wire" d="M315 460 H742"/><text x="765" y="454" class="label">ESP GND</text>
+  <text x="54" y="528" class="note">Do not connect + to USB 5 V. Check rotation direction after wiring.</text>
+</svg>

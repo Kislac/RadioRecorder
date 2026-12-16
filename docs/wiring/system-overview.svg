@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">RadioRecorder complete module and isolated radio wiring overview</title>
+  <desc id="desc">The ESP32-S3 connects to on-board SD, shared I2C OLED and RTC, rotary encoder, microphone, two independent MAX98357A amplifiers, ADC through an isolated RX transformer, PTT relay and removable radio UART cable. Dashed radio-side connections are conditional and not approved permanent wiring. No wire crosses either audio transformer. UART data and ground must be disconnected during isolated audio operation.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
+    .label { fill: #25353a; font: 18px sans-serif; }
+    .small { fill: #41525b; font: 15px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1600" height="1080" fill="#fff"/>
+  <text x="52" y="46" class="heading">RadioRecorder / module overview</text>
+  <text x="52" y="79" class="note">Radio audio, PTT and UART paths are conditional: not a fabrication-ready circuit.</text>
+  <text x="55" y="129" class="heading">ESP32-S3 CAM</text>
+  <text x="844" y="129" class="heading">MODULE / ESP-SIDE CIRCUIT</text>
+  <text x="1324" y="129" class="heading">RADIO SIDE</text>
+  <path class="boundary" d="M1280 156 V938"/>
+
+  <text x="56" y="188" class="label">GPIO38 / 39 / 40</text><path class="wire" d="M290 194 H815"/><text x="840" y="188" class="label">Built-in microSD / CMD CLK DATA0</text>
+  <text x="56" y="263" class="label">GPIO4 SDA / GPIO5 SCL</text><path class="wire" d="M290 269 H815"/><text x="840" y="263" class="label">OLED / shared I2C</text>
+  <text x="56" y="338" class="label">GPIO4 SDA / GPIO5 SCL</text><path class="wire" d="M290 344 H815"/><text x="840" y="338" class="label">DS3231 RTC / shared I2C</text>
+  <text x="56" y="413" class="label">GPIO21 / 47 / 14</text><path class="wire" d="M290 419 H815"/><text x="840" y="413" class="label">ROT-1AB / CLK DT SW</text>
+  <text x="56" y="488" class="label">GPIO6 / 7 / 8</text><path class="wire" d="M290 494 H815"/><text x="840" y="488" class="label">INMP441 / BCLK WS SD</text>
+  <text x="56" y="563" class="label">GPIO42 / 41 / 11</text><path class="wire" d="M290 569 H815"/><text x="840" y="563" class="label">Local MAX / SPK+ and SPK-</text>
+  <path class="wire" d="M1150 569 H1305"/><text x="1324" y="563" class="label">4 ohm speaker (local)</text>
+  <text x="56" y="638" class="label">GPIO18 / 13 / 15</text><path class="wire" d="M290 644 H815"/><text x="840" y="638" class="label">Radio MAX / 470 ohm / T2</text>
+  <path class="boundary" d="M1180 644 H1305"/><text x="1324" y="638" class="label">MIC / C_TX trial</text>
+  <text x="56" y="713" class="label">GPIO1 ADC / C1 R1</text><path class="wire" d="M290 719 H815"/><text x="840" y="713" class="label">T1 ESP winding</text>
+  <path class="boundary" d="M1120 719 H1305"/><text x="1324" y="713" class="label">RX / C3 trial</text>
+  <text x="56" y="788" class="label">GPIO10</text><path class="wire" d="M290 794 H815"/><text x="840" y="788" class="label">PTT relay / COM NO</text>
+  <path class="boundary" d="M1130 794 H1305"/><text x="1324" y="788" class="label">PTT unverified</text>
+  <text x="56" y="863" class="label">GPIO17 TX / GPIO16 RX / GND</text><path class="boundary" d="M365 869 H815"/><text x="840" y="863" class="label">Removable UART cable</text>
+  <path class="boundary" d="M1120 869 H1305"/><text x="1324" y="863" class="label">Data + data-GND</text>
+
+  <text x="55" y="962" class="small">External modules: use verified USB 5 V or ESP 3V3 as shown on each component drawing, with ESP GND.</text>
+  <text x="55" y="998" class="note">No wire across T1 or T2. Neither MAX SPK- is GND. Do not leave UART wires connected during audio tests.</text>
+  <text x="55" y="1035" class="small">The radio jack, microphone bias, transformer loading, relay boot state and board pinout all require measurement.</text>
+</svg>

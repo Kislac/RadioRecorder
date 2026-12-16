@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" role="img" aria-labelledby="title desc">
+  <title id="title">ESP32-S3 CAM board and built-in microSD wiring</title>
+  <desc id="desc">The SD socket is on the board: GPIO38 CMD, GPIO39 CLK, GPIO40 DATA0. GPIO43 and GPIO44 are the built-in USB serial UART. Power rails require physical verification.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="570" fill="#fff"/>
+  <text x="52" y="46" class="heading">ESP32-S3 CAM / built-in microSD</text>
+  <text x="52" y="79" class="note">Verify the actual board pinout with the camera ribbon disconnected.</text>
+  <text x="54" y="137" class="heading">BOARD SIGNAL</text>
+  <text x="810" y="137" class="heading">DESTINATION</text>
+  <text x="54" y="186" class="label">GPIO38 / SD CMD</text><path class="wire" d="M320 192 H790"/><text x="810" y="186" class="label">microSD CMD</text>
+  <text x="54" y="247" class="label">GPIO39 / SD CLK</text><path class="wire" d="M320 253 H790"/><text x="810" y="247" class="label">microSD CLK</text>
+  <text x="54" y="308" class="label">GPIO40 / SD DATA0</text><path class="wire" d="M320 314 H790"/><text x="810" y="308" class="label">microSD DAT0 (1-bit)</text>
+  <text x="54" y="369" class="label">GPIO43 / UART0 TX</text><path class="wire" d="M320 375 H790"/><text x="810" y="369" class="label">built-in USB serial</text>
+  <text x="54" y="430" class="label">GPIO44 / UART0 RX</text><path class="wire" d="M320 436 H790"/><text x="810" y="430" class="label">built-in USB serial</text>
+  <text x="54" y="499" class="small">USB 5 V powers the board; 3V3 and GND are separate rails for external modules.</text>
+  <text x="54" y="531" class="note">Do not add a second SD module in parallel or apply 5 V to a GPIO.</text>
+</svg>

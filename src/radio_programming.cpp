@@ -7,8 +7,8 @@
 namespace {
 constexpr uint32_t kReadBlockPauseMs = 40;
 HardwareSerial radioSerial(1);
-enum class Phase { idle, magic, magicAck, ident, identAck, block, pause, retry, writeAck, writePause, done, failed };
-enum class WriteStage { none, preflight, writing, verifying };
+enum class Phase { idle, magic, magicAck, ident, identAck, block, pause, retry, writeAck, writePause, done, unverified, failed };
+enum class WriteStage { none, preparing, preflight, writing, verifying };
 Phase phase = Phase::idle;
 Phase phaseBeforeCheck = Phase::idle;
 bool checkingConnection = false;
@@ -23,6 +23,8 @@ uint16_t writeCursor = 8;
 uint16_t bytesWritten = 0;
 uint16_t writeBytes = 0;
 bool writeVerified = false;
+bool preflightSkipped = false;
+bool verificationEnabled = true;
 uint8_t reply[80] = {};
 size_t received = 0;
 size_t identLength = 0;
@@ -88,6 +90,11 @@ void beginAttempt() {
 void nextWriteBlock() {
   while (writeCursor < 0x1808 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor += 16;
   if (writeCursor == 0x1808) {
+    if (!verificationEnabled) {
+      phase = Phase::unverified;
+      releaseUart();
+      return;
+    }
     writeStage = WriteStage::verifying;
     completed = 0;
     probe = 4;
@@ -204,13 +211,15 @@ void addDtmfCode(cJSON *object, const char *name, size_t offset, size_t length) 
 }
 
 bool radioProgrammingBusy() {
-  return phase != Phase::idle && phase != Phase::done && phase != Phase::failed;
+  return phase != Phase::idle && phase != Phase::done && phase != Phase::unverified && phase != Phase::failed;
 }
 
 bool radioProgrammingStart() {
   if (radioProgrammingBusy() || pttTestActive()) return false;
   writeStage = WriteStage::none;
   writeVerified = false;
+  preflightSkipped = false;
+  verificationEnabled = true;
   bytesWritten = writeBytes = 0;
   memset(image, 0, sizeof(image));
   failure = "";
@@ -249,7 +258,8 @@ bool radioProgrammingCanWrite() {
   return phase == Phase::done && auxiliary && !memcmp(image + 0x1838, "N5R2407BFB297", 13);
 }
 
-bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const char *revision, String &error) {
+bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const char *revision, String &error,
+                                bool skipPreflight, bool verifyAfterWrite) {
   if (!radioProgrammingCanWrite() || pttTestActive()) { error = "Read supported radio first; radio/PTT may be busy"; return false; }
   if (!revision || radioProgrammingRevision() != revision) { error = "Stale radio revision; read again"; return false; }
   if (!desired || length != sizeof(image) || memcmp(desired, image, 8) ||
@@ -264,8 +274,12 @@ bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const cha
   memcpy(baselineImage, image, length);
   memcpy(desiredImage, desired, length);
   writeLength = length;
+  bool originalDroppedByte = droppedByte;
   if (!radioProgrammingStart()) { error = "Radio busy"; return false; }
-  writeStage = WriteStage::preflight;
+  if (skipPreflight) droppedByte = originalDroppedByte;
+  preflightSkipped = skipPreflight;
+  verificationEnabled = verifyAfterWrite;
+  writeStage = skipPreflight ? WriteStage::preparing : WriteStage::preflight;
   writeBytes = changed;
   return true;
 }
@@ -341,6 +355,10 @@ void radioProgrammingPoll() {
         image[0] = reply[0]; image[1] = reply[3]; image[2] = reply[5];
         memcpy(image + 3, reply + 7, 5);
       }
+      if (writeStage == WriteStage::preparing && memcmp(image, baselineImage, 8)) {
+        fail("Radio identification changed; no writes sent. Read again");
+        return;
+      }
       radioSerial.write(static_cast<uint8_t>(0x06));
       received = 0;
       phase = Phase::identAck;
@@ -355,6 +373,13 @@ void radioProgrammingPoll() {
         checkingConnection = false;
         phase = phaseBeforeCheck;
         releaseUart();
+        return;
+      }
+      if (writeStage == WriteStage::preparing) {
+        if (magicIndex != 0) { fail("Radio protocol changed; no writes sent. Read again"); return; }
+        writeStage = WriteStage::writing;
+        writeCursor = 8;
+        nextWriteBlock();
         return;
       }
       auxiliary = magicIndex == 0;
@@ -412,14 +437,16 @@ const uint8_t *radioProgrammingImage(size_t &length) {
 String radioProgrammingJson(bool details) {
   cJSON *root = cJSON_CreateObject();
   if (!root) return "{}";
-  cJSON_AddStringToObject(root, "state", radioProgrammingBusy() ? (checkingConnection ? "checking" : writeStage == WriteStage::none ? "reading" : "writing") : phase == Phase::done ? "done" : phase == Phase::failed ? "error" : "idle");
+  cJSON_AddStringToObject(root, "state", radioProgrammingBusy() ? (checkingConnection ? "checking" : writeStage == WriteStage::none ? "reading" : "writing") : phase == Phase::done ? "done" : phase == Phase::unverified ? "unverified" : phase == Phase::failed ? "error" : "idle");
   cJSON_AddStringToObject(root, "connectionState", connectionState);
   cJSON_AddStringToObject(root, "connectionError", connectionError);
   cJSON_AddStringToObject(root, "operation", writeStage == WriteStage::none ? "read" : "write");
-  cJSON_AddStringToObject(root, "stage", writeStage == WriteStage::preflight ? "preflight" : writeStage == WriteStage::writing ? "write" : writeStage == WriteStage::verifying ? "verify" : "read");
+  cJSON_AddStringToObject(root, "stage", writeStage == WriteStage::preparing ? "preparing" : writeStage == WriteStage::preflight ? "preflight" : writeStage == WriteStage::writing ? "write" : writeStage == WriteStage::verifying ? "verify" : "read");
   cJSON_AddStringToObject(root, "revision", radioProgrammingRevision().c_str());
   cJSON_AddBoolToObject(root, "writeSupported", radioProgrammingCanWrite());
   cJSON_AddBoolToObject(root, "writeVerified", writeVerified);
+  cJSON_AddBoolToObject(root, "preflightSkipped", preflightSkipped);
+  cJSON_AddBoolToObject(root, "verificationEnabled", verificationEnabled);
   addNumber(root, "bytesWritten", bytesWritten);
   addNumber(root, "writeBytes", writeBytes);
   cJSON_AddStringToObject(root, "error", failure);

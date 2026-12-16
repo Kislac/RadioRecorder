@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">Separate local 4 ohm speaker across MAX98357A bridge outputs</title>
+  <desc id="desc">The dedicated 4 ohm 3 watt speaker connects between local amplifier SPK+ and SPK-. Neither speaker wire is connected to GND or the radio amplifier.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .part { fill: none; stroke: #25353a; stroke-width: 3; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="460" fill="#fff"/>
+  <text x="52" y="46" class="heading">Local 4 ohm / 3 W loudspeaker</text>
+  <text x="52" y="82" class="note">Only the local MAX bridge outputs drive this speaker.</text>
+  <text x="54" y="190" class="label">Local MAX SPK+</text>
+  <path class="wire" d="M270 196 H495 L540 226"/>
+  <path id="voice-coil" class="part" d="M540 226 C565 226 565 246 540 246 C565 246 565 266 540 266 C565 266 565 286 540 286 C565 286 565 306 540 306"/>
+  <path id="cone" class="part" d="M585 226 L645 191 V341 L585 306"/>
+  <text x="688" y="274" class="label">4 ohm speaker</text>
+  <path class="wire" d="M540 306 L495 336 H270"/>
+  <text x="54" y="330" class="label">Local MAX SPK-</text>
+  <text x="54" y="416" class="note">SPK- is not GND. Do not share either lead with the radio amplifier.</text>
+</svg>

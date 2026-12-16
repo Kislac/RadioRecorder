@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">I2C OLED display wiring</title>
+  <desc id="desc">OLED SDA on ESP GPIO4, SCL on GPIO5, VCC on ESP 3V3 and GND on ESP GND. The I2C bus is shared with the DS3231 RTC; check pull-ups and display controller.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="540" fill="#fff"/>
+  <text x="52" y="46" class="heading">I2C OLED display (SH1106 in firmware)</text>
+  <text x="54" y="138" class="heading">ESP32-S3</text><text x="765" y="138" class="heading">OLED PIN</text>
+  <text x="54" y="190" class="label">GPIO4 / I2C SDA</text><path class="wire" d="M340 196 H742"/><text x="765" y="190" class="label">SDA</text>
+  <text x="54" y="257" class="label">GPIO5 / I2C SCL</text><path class="wire" d="M340 263 H742"/><text x="765" y="257" class="label">SCL</text>
+  <text x="54" y="324" class="label">ESP 3V3</text><path class="wire" d="M340 330 H742"/><text x="765" y="324" class="label">VCC</text>
+  <text x="54" y="391" class="label">ESP GND</text><path class="wire" d="M340 397 H742"/><text x="765" y="391" class="label">GND</text>
+  <text x="54" y="459" class="small">SDA / SCL also connect to the DS3231 module; use one 3.3 V I2C bus.</text>
+  <text x="54" y="495" class="note">Verify pull-up voltage and actual display controller before wiring.</text>
+</svg>

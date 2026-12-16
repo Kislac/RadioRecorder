@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">PTT relay input and separate dry contact trial</title>
+  <desc id="desc">ESP GPIO10 drives active LOW relay IN, 5 V powers VCC and ESP GND powers the relay module input side. The NO and COM contacts are dry and open at rest; they are only connected to a meter trial load, not an unverified radio PTT jack.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="650" fill="#fff"/>
+  <text x="52" y="46" class="heading">PTT relay - isolated dry contact trial</text>
+  <text x="52" y="81" class="note">Verify contact release through power-up, reset and loss of power.</text>
+  <text x="54" y="138" class="heading">ESP SIDE</text><text x="765" y="138" class="heading">RELAY MODULE</text>
+  <text x="54" y="190" class="label">GPIO10 / LOW active</text><path class="wire" d="M355 196 H742"/><text x="765" y="190" class="label">IN (HIGH at rest)</text>
+  <text x="54" y="260" class="label">Verified USB 5 V</text><path class="wire" d="M355 266 H742"/><text x="765" y="260" class="label">VCC</text>
+  <text x="54" y="330" class="label">ESP GND</text><path class="wire" d="M355 336 H742"/><text x="765" y="330" class="label">GND (input side only)</text>
+  <path class="boundary" d="M52 371 H1140"/>
+  <text x="54" y="413" class="heading">DRY CONTACT / RADIO SIDE (SEPARATE)</text>
+  <text x="54" y="473" class="label">COM</text><path class="wire" d="M155 479 H440 M440 479 L512 441 M557 479 H940"/><circle cx="440" cy="479" r="5" fill="#25353a"/><circle cx="557" cy="479" r="5" fill="#25353a"/><text x="962" y="473" class="label">NO</text>
+  <text x="54" y="528" class="small">Open at rest: meter / trial load only. COM/NO are not ESP GND.</text>
+  <text x="54" y="579" class="note">Radio PTT only after verifying jack assignment and fail-safe reset behavior.</text>
+  <text x="54" y="614" class="small">The relay input may pull in before firmware starts; software cannot prevent this.</text>
+</svg>

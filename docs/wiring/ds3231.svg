@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+  <title id="title">DS3231 RTC and AT24C32 module wiring</title>
+  <desc id="desc">DS3231 SDA on GPIO4, SCL on GPIO5, VCC on ESP 3V3 and GND on ESP GND. Optional VBAT cell depends on checking the module charging circuit. SQW and 32K are unconnected.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
+    .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="610" fill="#fff"/>
+  <text x="52" y="46" class="heading">DS3231 RTC + AT24C32 module</text>
+  <text x="54" y="138" class="heading">ESP32-S3</text><text x="765" y="138" class="heading">RTC PIN</text>
+  <text x="54" y="190" class="label">GPIO4 / shared SDA</text><path class="wire" d="M345 196 H742"/><text x="765" y="190" class="label">SDA</text>
+  <text x="54" y="257" class="label">GPIO5 / shared SCL</text><path class="wire" d="M345 263 H742"/><text x="765" y="257" class="label">SCL</text>
+  <text x="54" y="324" class="label">ESP 3V3</text><path class="wire" d="M345 330 H742"/><text x="765" y="324" class="label">VCC</text>
+  <text x="54" y="391" class="label">ESP GND</text><path class="wire" d="M345 397 H742"/><text x="765" y="391" class="label">GND</text>
+  <text x="54" y="458" class="label">Optional backup cell</text><path class="boundary" d="M345 464 H742"/><text x="765" y="458" class="label">VBAT (conditional)</text>
+  <text x="54" y="527" class="small">SQW and 32K unconnected; AT24C32 EEPROM is not used.</text>
+  <text x="54" y="567" class="note">Check charging circuit before fitting a non-rechargeable CR2032.</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" role="img" aria-labelledby="title desc">
+  <title id="title">Radio MAX98357A module pins and proposed isolated transmit load</title>
+  <desc id="desc">Radio amplifier BCLK GPIO18, LRC GPIO13, DIN GPIO15, Vin checked USB 5 V, SD ESP 3V3, GND ESP GND. SPK+ through trial 470 ohm resistor and one full T2 winding back to SPK-. Separate radio winding and MIC interface need measurement; no direct wire across transformer barrier.</desc>
+  <defs><style>
+    .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
+    .label { fill: #25353a; font: 19px sans-serif; }
+    .small { fill: #41525b; font: 16px sans-serif; }
+    .heading { fill: #173c46; font: bold 26px sans-serif; }
+    .note { fill: #963b29; font: 17px sans-serif; }
+  </style></defs>
+  <rect width="1200" height="810" fill="#fff"/>
+  <text x="52" y="46" class="heading">Radio MAX98357A / T2 Type 3 TX trial</text>
+  <text x="52" y="80" class="note">NOT APPROVED for permanent radio connection: check MIC bias and class-D loading.</text>
+  <text x="54" y="135" class="heading">ESP SIDE</text><text x="765" y="135" class="heading">AMPLIFIER PIN</text>
+  <text x="54" y="184" class="label">ESP GPIO18</text><path class="wire" d="M330 190 H742"/><text x="765" y="184" class="label">BCLK</text>
+  <text x="54" y="242" class="label">ESP GPIO13</text><path class="wire" d="M330 248 H742"/><text x="765" y="242" class="label">LRC / WS</text>
+  <text x="54" y="300" class="label">ESP GPIO15</text><path class="wire" d="M330 306 H742"/><text x="765" y="300" class="label">DIN</text>
+  <text x="54" y="358" class="label">Verified USB 5 V</text><path class="wire" d="M330 364 H742"/><text x="765" y="358" class="label">Vin</text>
+  <text x="54" y="416" class="label">ESP 3V3</text><path class="wire" d="M330 422 H742"/><text x="765" y="416" class="label">SD (enable)</text>
+  <text x="54" y="474" class="label">ESP GND</text><path class="wire" d="M330 480 H742"/><text x="765" y="474" class="label">GND</text>
+  <text x="54" y="528" class="small">GAIN: open; verify module default</text>
+  <text x="54" y="590" class="label">MAX SPK+</text><path class="wire" d="M260 596 H340"/><rect x="340" y="579" width="155" height="34" fill="#fff" stroke="#25353a" stroke-width="3"/><text x="354" y="603" class="small">470 ohm trial</text><path class="wire" d="M495 596 H648"/><text x="660" y="590" class="label">T2 full A1/A2 winding</text>
+  <path class="wire" d="M260 654 H648"/><text x="54" y="648" class="label">MAX SPK-</text><text x="660" y="648" class="label">T2 return (not GND)</text>
+  <path class="boundary" d="M650 680 H1140"/>
+  <text x="54" y="713" class="note">No wire across T2 windings. C_TX and radio MIC ring/sleeve: measure first.</text>
+  <text x="54" y="755" class="small">See radio-transmit-isolated.svg for both windings, the radio jack and PTT.</text>
+</svg>

@@ -214,20 +214,24 @@ String radioPatchSchemaJson() {
 bool radioProgrammingWriteJson(const String &payload, String &error) {
   if (payload.length() > 4096) { error = "Patch exceeds 4096 bytes"; return false; }
   cJSON *root = cJSON_ParseWithOpts(payload.c_str(), nullptr, true);
-  const char *const keys[] = {"revision", "changes"};
+  const char *const keys[] = {"revision", "changes", "skipPreflight", "verifyAfterWrite"};
   cJSON *revision = cJSON_GetObjectItemCaseSensitive(root, "revision");
   cJSON *changes = cJSON_GetObjectItemCaseSensitive(root, "changes");
+  cJSON *skip = cJSON_GetObjectItemCaseSensitive(root, "skipPreflight");
+  cJSON *verify = cJSON_GetObjectItemCaseSensitive(root, "verifyAfterWrite");
   size_t length = 0;
   const uint8_t *source = radioProgrammingImage(length);
   static uint8_t prepared[0x1948];
-  bool valid = source && length == sizeof(prepared) && knownKeys(root, keys, 2) && cJSON_IsString(revision) &&
+  bool valid = source && length == sizeof(prepared) && knownKeys(root, keys, 4) && cJSON_IsString(revision) &&
+               (!skip || cJSON_IsBool(skip)) && (!verify || cJSON_IsBool(verify)) &&
                cJSON_IsArray(changes) && cJSON_GetArraySize(changes) > 0 && cJSON_GetArraySize(changes) <= 32;
   if (valid) {
     memcpy(prepared, source, length);
     for (cJSON *change = changes->child; change && valid; change = change->next) valid = encodeChange(prepared, change);
   }
   if (!valid) { error = "Invalid patch, unknown field, value or missing complete backup"; cJSON_Delete(root); return false; }
-  bool started = radioProgrammingWriteImage(prepared, length, revision->valuestring, error);
+  bool started = radioProgrammingWriteImage(prepared, length, revision->valuestring, error,
+                                            skip && cJSON_IsTrue(skip), !verify || cJSON_IsTrue(verify));
   cJSON_Delete(root);
   return started;
 }
