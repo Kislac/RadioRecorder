@@ -4,8 +4,14 @@ const editChannel = document.getElementById("editChannel");
 const editField = document.getElementById("editField");
 const editValue = document.getElementById("editValue");
 const editError = document.getElementById("editError");
-const writeConfirm = document.getElementById("writeConfirm");
 const writeRadio = document.getElementById("writeRadio");
+const radioConfirmDialog = document.getElementById("radioConfirmDialog");
+const radioConfirmTitle = document.getElementById("radioConfirmTitle");
+const radioConfirmMessage = document.getElementById("radioConfirmMessage");
+const radioConfirmList = document.getElementById("radioConfirmList");
+const radioConfirmWarning = document.getElementById("radioConfirmWarning");
+const radioConfirmApply = document.getElementById("radioConfirmApply");
+let pendingConfirmation = null;
 let fieldSchema = [];
 let editSnapshot = null;
 let queuedChanges = [];
@@ -92,12 +98,12 @@ function renderQueued() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => { queuedChanges.splice(index, 1); writeConfirm.checked = false; renderQueued(); });
+    remove.addEventListener("click", () => { queuedChanges.splice(index, 1); renderQueued(); });
     item.append(remove);
     list.append(item);
   });
   document.getElementById("discardChanges").disabled = !queuedChanges.length;
-  writeRadio.disabled = busy || !queuedChanges.length || !writeConfirm.checked || !wiring.checked;
+  writeRadio.disabled = busy || !queuedChanges.length || !wiring.checked;
   if (typeof syncMenuChanges === "function") syncMenuChanges();
 }
 function queueMenuChange(change) {
@@ -108,14 +114,12 @@ function queueMenuChange(change) {
     return false;
   }
   queuedChanges = next;
-  writeConfirm.checked = false;
   editError.textContent = "";
   renderQueued();
   return true;
 }
 function clearMenuChange(group, field) {
   queuedChanges = queuedChanges.filter(change => change.group !== group || change.field !== field);
-  writeConfirm.checked = false;
   renderQueued();
 }
 function radioEditorUpdate(state) {
@@ -127,7 +131,6 @@ function radioEditorUpdate(state) {
   if (editorRevision !== state.revision) {
     queuedChanges = [];
     editorRevision = state.revision;
-    writeConfirm.checked = false;
     editChannel.replaceChildren();
     for (const channel of state.channels) addOption(editChannel, channel.number, `${channel.number} ${channel.name.trim()}`);
     renderEditFields();
@@ -137,9 +140,25 @@ function radioEditorUpdate(state) {
 editGroup.addEventListener("change", renderEditFields);
 editField.addEventListener("change", renderEditValue);
 editChannel.addEventListener("change", renderEditValue);
-writeConfirm.addEventListener("change", renderQueued);
 wiring.addEventListener("change", renderQueued);
-document.getElementById("discardChanges").addEventListener("click", () => { queuedChanges = []; writeConfirm.checked = false; renderQueued(); });
+function showRadioConfirmation(action) {
+  if (busy || !queuedChanges.length || (action === "write" && !wiring.checked)) return;
+  pendingConfirmation = {action, revision: editorRevision, changes: JSON.stringify(queuedChanges)};
+  radioConfirmTitle.textContent = action === "write" ? "Write radio settings?" : "Discard all changes?";
+  radioConfirmMessage.textContent = action === "write" ? "The following changes will be written and verified:" : "The following pending changes will be removed:";
+  radioConfirmWarning.hidden = action !== "write";
+  radioConfirmApply.textContent = action === "write" ? "Write to radio" : "Discard changes";
+  radioConfirmList.replaceChildren();
+  for (const change of queuedChanges) {
+    const item = document.createElement("li");
+    item.textContent = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${change.value === null ? "TX OFF" : change.value}`;
+    radioConfirmList.append(item);
+  }
+  radioConfirmDialog.showModal();
+}
+document.getElementById("discardChanges").addEventListener("click", () => showRadioConfirmation("discard"));
+document.getElementById("radioConfirmCancel").addEventListener("click", () => radioConfirmDialog.close());
+radioConfirmDialog.addEventListener("close", () => { pendingConfirmation = null; });
 document.getElementById("editForm").addEventListener("submit", event => {
   event.preventDefault();
   const field = selectedField();
@@ -155,12 +174,24 @@ document.getElementById("editForm").addEventListener("submit", event => {
   next.push(change);
   if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next}).length > 4096) { editError.textContent = "Send at most 32 changes and 4096 bytes at once."; return; }
   queuedChanges = next;
-  writeConfirm.checked = false;
   editError.textContent = "";
   renderQueued();
 });
-writeRadio.addEventListener("click", async () => {
-  if (writeRadio.disabled || !confirm(`${queuedChanges.length} changes to the radio?`)) return;
+writeRadio.addEventListener("click", () => showRadioConfirmation("write"));
+radioConfirmApply.addEventListener("click", async () => {
+  const confirmation = pendingConfirmation;
+  radioConfirmDialog.close();
+  if (!confirmation) return;
+  if (busy || confirmation.revision !== editorRevision || confirmation.changes !== JSON.stringify(queuedChanges) ||
+      !queuedChanges.length || (confirmation.action === "write" && (!wiring.checked || editor.hidden))) {
+    editError.textContent = "Radio state or pending changes changed. Review them and try again.";
+    return;
+  }
+  if (confirmation.action === "discard") {
+    queuedChanges = [];
+    renderQueued();
+    return;
+  }
   clearTimeout(timer);
   busy = true;
   writeRadio.disabled = readRadio.disabled = true;

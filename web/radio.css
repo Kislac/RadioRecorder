@@ -30,6 +30,15 @@ tbody tr:nth-child(even) { background: #1c373a; }
 #pendingChanges { padding-left: 20px; }
 #pendingChanges li { overflow-wrap: anywhere; padding: 8px 0; }
 #pendingChanges button { margin: 0 0 0 10px; padding: 4px 8px; background: transparent; color: var(--ink); }
+.radio-commit-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.radio-commit-actions button { margin-top: 0; }
+#discardChanges, #radioConfirmCancel { background: transparent; color: var(--text); border-color: var(--border); }
+#radioConfirmDialog { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 650px); overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+#radioConfirmDialog::backdrop { background: #000a; }
+#radioConfirmDialog h2 { margin: 0 0 14px; font-size: 22px; }
+#radioConfirmList { padding-left: 20px; overflow-wrap: anywhere; }
+.radio-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.radio-dialog-actions button { margin: 0; }
 #editError { min-height: 1.5em; color: #9c3025; }
 summary { cursor: pointer; margin-top: 24px; }
 .menu-scroll { overflow-x: auto; }

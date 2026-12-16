@@ -5,6 +5,7 @@
 #include <driver/gpio.h>
 
 namespace {
+constexpr uint32_t kReadBlockPauseMs = 40;
 HardwareSerial radioSerial(1);
 enum class Phase { idle, magic, magicAck, ident, identAck, block, pause, retry, writeAck, writePause, done, failed };
 enum class WriteStage { none, preflight, writing, verifying };
@@ -399,7 +400,7 @@ void radioProgrammingPoll() {
     firstBlock = false;
     radioSerial.write(static_cast<uint8_t>(0x06));
     phase = Phase::pause;
-    deadline = now + 50;
+    deadline = now + kReadBlockPauseMs;
   }
 }
 

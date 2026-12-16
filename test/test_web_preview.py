@@ -21,6 +21,17 @@ from scripts.web_assets import AssetReferences, PAGES, WEB_ROOT, generate_header
 
 
 class WebAssetTests(unittest.TestCase):
+    def test_radio_write_and_discard_use_app_confirmation(self):
+        document = (WEB_ROOT / "radio.html").read_text(encoding="utf-8")
+        script = (WEB_ROOT / "radio_edit.js").read_text(encoding="utf-8")
+        self.assertIn('<dialog id="radioConfirmDialog"', document)
+        self.assertIn('class="radio-commit-actions"', document)
+        self.assertNotIn('id="writeConfirm"', document)
+        self.assertNotIn('confirm(', script)
+        self.assertIn('radioConfirmDialog.showModal()', script)
+        self.assertIn('confirmation.changes !== JSON.stringify(queuedChanges)', script)
+        self.assertIn('confirmation.revision !== editorRevision', script)
+
     def test_radio_warning_defines_high_contrast_foreground(self):
         css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
         self.assertIn("background: #fff3e8; color: #382015;", css)

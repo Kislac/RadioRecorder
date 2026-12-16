@@ -299,7 +299,10 @@ int main(int argc, char **argv) {
       radioSerial.incoming.push_back(pending.front());
       pending.pop_front();
     }
+    Phase previousPhase = phase;
     radioProgrammingPoll();
+    if (previousPhase == Phase::block && phase == Phase::pause) assert(deadline - testNow == 40);
+    if (previousPhase == Phase::writeAck && phase == Phase::writePause) assert(deadline - testNow == 50);
     if (serviced != radioSerial.transmissions.size()) {
       serviced = radioSerial.transmissions.size();
       if (phase == Phase::magicAck) {
@@ -497,6 +500,83 @@ class RadioProtocolTests(unittest.TestCase):
 
 
 class RadioMenuWebTests(unittest.TestCase):
+    def test_write_and_discard_confirmation_guards(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required for browser confirmation regression")
+        script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const elements = new Map();
+function element(tag) {
+  return {tag, children:[], events:{}, checked:false, disabled:false, hidden:false, textContent:'', value:'',
+    append(...items){this.children.push(...items);}, replaceChildren(){this.children=[];},
+    addEventListener(name,fn){this.events[name]=fn;}, setAttribute(){},
+    showModal(){this.open=true;}, close(){this.open=false;this.events.close?.();},
+    reportValidity(){return true;}};
+}
+const document={getElementById(id){if(!elements.has(id))elements.set(id,element(id));return elements.get(id);},
+  createElement:element,createTextNode:text=>({textContent:text})};
+const calls=[];
+const wiring=element('wiring');wiring.checked=true;
+const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,readRadio:element('readRadio'),
+  clearTimeout(){},setTimeout(){return 1;},poll(){},render(){},dtcs:[],
+  request(path,options){if(path==='/api/radio/schema')return new Promise(()=>{});calls.push({path,options});return Promise.resolve({state:'writing'});}});
+vm.runInContext(fs.readFileSync('web/radio_edit.js','utf8'),context);
+const evaluate=code=>vm.runInContext(code,context);
+const dialog=elements.get('radioConfirmDialog');
+const apply=elements.get('radioConfirmApply');
+const cancel=elements.get('radioConfirmCancel');
+const write=elements.get('writeRadio');
+const discard=elements.get('discardChanges');
+evaluate("editorRevision='abc12345'; editor.hidden=false; queueMenuChange({group:'settings',field:'squelch',value:4})");
+assert.equal(write.disabled,false);
+discard.events.click();
+assert.equal(dialog.open,true);
+assert.equal(elements.get('radioConfirmTitle').textContent,'Discard all changes?');
+cancel.events.click();
+assert.equal(evaluate('queuedChanges.length'),1);
+discard.events.click();
+apply.events.click();
+assert.equal(evaluate('queuedChanges.length'),0);
+assert.equal(calls.length,0);
+evaluate("queueMenuChange({group:'settings',field:'squelch',value:4})");
+write.events.click();
+assert.equal(dialog.open,true);
+assert.equal(elements.get('radioConfirmList').children.length,1);
+assert.equal(elements.get('radioConfirmWarning').hidden,false);
+cancel.events.click();
+assert.equal(calls.length,0);
+write.events.click();
+wiring.checked=false;
+apply.events.click();
+assert.equal(calls.length,0);
+assert.match(elements.get('editError').textContent,/changed/);
+wiring.checked=true;
+write.events.click();
+evaluate("editorRevision='changed'");
+apply.events.click();
+assert.equal(calls.length,0);
+evaluate("editorRevision='abc12345'");
+write.events.click();
+evaluate("queuedChanges.push({group:'settings',field:'vox',value:0})");
+apply.events.click();
+assert.equal(calls.length,0);
+evaluate("queuedChanges.pop()");
+write.events.click();
+apply.events.click();
+assert.equal(calls.length,1);
+assert.equal(calls[0].path,'/api/radio/write?confirm=WRITE%20UV5R');
+assert.equal(calls[0].options.method,'POST');
+assert.deepEqual(JSON.parse(calls[0].options.body),{revision:'abc12345',changes:[{group:'settings',field:'squelch',value:4}]});
+console.log('PASS dialog cancellation, stale guards and confirmed write');
+"""
+        result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                                encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS dialog", result.stdout)
+
     def test_numbered_menu_values_vfos_and_unknown_values(self):
         node = shutil.which("node")
         if not node:
