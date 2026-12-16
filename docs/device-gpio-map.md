@@ -20,6 +20,20 @@ Ez a jegyzék a jelenlegi firmware ([src/main.cpp](../src/main.cpp)) lábkioszt�
 | [D096-12864-I2C-GV-WH OLED](https://www.hestore.hu/prod_10048304.html) | SDA = GPIO4, SCL = GPIO5 | Bekötve, 3V3 és közös GND; SH1106-ként inicializálva, az RTC-vel közös I2C-buszon. A konkrét vezérlőtípus hardveres igazolása még szükséges. |
 | [DS3231+AT24C32 RTCM](https://www.hestore.hu/prod_10038042.html) | SDA = GPIO4, SCL = GPIO5 | Bekötve, 3V3 és közös GND; DS3231 (0x68) UTC-óra támogatott, az AT24C32 EEPROM nincs használatban. A SQW és a 32K órajelkimenet nincs bekötve: egyik sem az elem feszültsége. A tartalék elem és töltőáramkör ellenőrzése szükséges. |
 
+A MAX98357A modulon olvasható fizikai feliratok szerinti bekötés (az `LRC` az I2S `WS` jele):
+
+| MAX98357A felirat | Helyi hangszóró MAX | Rádiós MAX |
+| --- | --- | --- |
+| LRC | GPIO41 | GPIO13 |
+| BCLK | GPIO42 | GPIO18 |
+| DIN | GPIO11 | GPIO15 |
+| GAIN | javasolt: szabadon; panel ellenőrzendő | javasolt: szabadon; panel ellenőrzendő |
+| SD | ESP 3V3 | ESP 3V3 |
+| GND | ESP GND | ESP GND |
+| Vin | ellenőrzött USB 5 V | ellenőrzött USB 5 V |
+
+Az `SD` 3,3 V-os bekötése mindkét modult engedélyezve tartja; ez nem külön némítás, a firmware csak az I2S órajelet/adatot váltja. A `GAIN` tényleges bekötése nem ismert: a nyitva hagyott láb hatását a konkrét modulon ellenőrizd. Mindkét `SPK+`/`SPK-` hídkimenet külön marad: a helyi a 4 Ω-os hangszóróé, a rádiós csak a külön mérendő trafós próbáé; egyik `SPK-` sem GND. A BCLK/LRC/DIN lábakat ne közösítsd a két modul között.
+
 A `/test` oldali nyers ADC-próba a GPIO1 (rádióhang, előfeszítve), GPIO2 (szabad), GPIO3 (bootstrapping) és GPIO9 (kamera leválasztva) ADC1-bemeneteket engedi. A GPIO1 hangfelvételi driverét használja; GPIO1-en nem konfigurálja át, másik lábról visszatérve helyreállítja a GPIO1 csatornát. Nem ad kalibrált feszültséget, és nem mér aktív hangrögzítés/jelmonitorozás közben. A GPIO4/5 az I2C, GPIO6/7/8 a mikrofon, GPIO10 a PTT lába; ezek nem választhatók.
 
 ## Hardveres ellenőrzés alatt álló modul

@@ -6,13 +6,42 @@
 **Microcontroller:** ESP32-S3  
 **Flash:** 16 MB  
 **PSRAM:** 8 MB  
-**Camera:** OV2640  
+**Camera:** sensor type not identified by this pinout image; verify the purchased board
 **Wireless:** Wi-Fi 2.4 GHz, Bluetooth LE  
 **Logic voltage:** 3.3 V
 
 This document describes the GPIO pin assignments and peripheral connections based on the supplied ESP32-S3 pinout diagram.
 
 > **Important:** ESP32-S3 CAM boards may differ in PCB layout and peripheral wiring. Verify the actual board revision before connecting external hardware.
+
+## Physical header order
+
+Source: [ESP32-S3 pinout image](wiring/2026-10-24_11h20_03_Dac_Demo.png). View the **component side shown in the image**, with the antenna/module at the top and the **two USB-C sockets at the bottom**. Left and right mean the two outer header rows **as viewed from this side**. Position 1 is the topmost hole on each side; position 20 is nearest the USB sockets. Rows at the same height are not electrically connected. From the back of the PCB, left and right are reversed.
+
+| Top-to-bottom position | Left header label | Right header label |
+| --- | --- | --- |
+| 1 | 3V3 | GPIO43 |
+| 2 | RST | GPIO44 |
+| 3 | GPIO4 | GPIO1 |
+| 4 | GPIO5 | GPIO2 |
+| 5 | GPIO6 | GPIO42 |
+| 6 | GPIO7 | GPIO41 |
+| 7 | GPIO15 | GPIO40 |
+| 8 | GPIO16 | GPIO39 |
+| 9 | GPIO17 | GPIO38 |
+| 10 | GPIO18 | GPIO37 |
+| 11 | GPIO8 | GPIO36 |
+| 12 | GPIO3 | GPIO35 |
+| 13 | GPIO46 | GPIO0 |
+| 14 | GPIO9 | GPIO45 |
+| 15 | GPIO10 | GPIO48 |
+| 16 | GPIO11 | GPIO47 |
+| 17 | GPIO12 | GPIO21 |
+| 18 | GPIO13 | GPIO20 |
+| 19 | GPIO14 | GPIO19 |
+| 20 | 5V | GND |
+
+This is the **order of the header labels in the supplied drawing**, not a verified continuity map of the purchased board. Before wiring, compare the silkscreen and board revision; do not treat camera, SD, PSRAM, USB, boot or LED GPIOs as free just because they appear on a header. The firmware's currently assigned GPIOs are listed separately in the [device GPIO map](device-gpio-map.md).
 
 ## 2. Power and Control Pins
 
@@ -30,7 +59,7 @@ This document describes the GPIO pin assignments and peripheral connections base
 - Connect the grounds of the ESP32 and external peripherals.
 - Use an appropriate regulated power supply.
 
-## 3. OV2640 Camera Pin Mapping
+## 3. Camera Signal Labels
 
 The following mapping is taken from the supplied pinout diagram.
 
@@ -97,8 +126,8 @@ GPIO48 can be used with a WS2812-compatible library if the onboard LED is wired 
 
 | Signal | ESP32-S3 GPIO | Description |
 |---|---:|---|
-| USB D− | GPIO19 | Native USB data minus |
-| USB D+ | GPIO20 | Native USB data plus |
+| USB D− | GPIO20 | Native USB data minus |
+| USB D+ | GPIO19 | Native USB data plus |
 
 Avoid using GPIO19 and GPIO20 for other functions when the native USB interface is required.
 
@@ -172,10 +201,10 @@ External circuits must not force these pins to inappropriate levels during start
 
 ## 11. Arduino Configuration Example
 
-The following definitions provide a starting point for an OV2640 camera configuration based on the supplied diagram.
+The following definitions illustrate the camera signal labels in the supplied diagram; they do not establish the camera sensor model or the purchased board's actual wiring.
 
 ```cpp
-// OV2640 camera pin mapping
+// Camera signal labels from the pinout image; verify board wiring
 #define CAM_PIN_SIOD   4
 #define CAM_PIN_SIOC   5
 

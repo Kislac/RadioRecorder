@@ -4,7 +4,7 @@ Ez a dokumentum a lehetséges irányok értékelését gyűjti össze. A követe
 
 ## Első ellenőrizendő eltérés: a meglévő panel
 
-A [megvásárolt ESP32-S3 panel termékoldala](https://www.hestore.eu/prod_10048970.html) **ESP32-S3-N16R8-M-OV5640** modellt, OV5640 kamerát, 16 MB flash-t, 8 MB PSRAM-ot és microSD-foglalatot ír. A helyi [pinout-jegyzet](pinout.md) ezzel szemben OV2640 kamerát és arra alapozott GPIO-hozzárendelést tartalmaz. A pinoutot ezért a tényleges panel revíziójával és kapcsolási rajzával kell összevetni, mielőtt bármely GPIO-t, audio- vagy SD-buszt véglegesítünk.
+A [megvásárolt ESP32-S3 panel termékoldala](https://www.hestore.eu/prod_10048970.html) **ESP32-S3-N16R8-M-OV5640** modellt, OV5640 kamerát, 16 MB flash-t, 8 MB PSRAM-ot és microSD-foglalatot ír. A helyi [pinout-jegyzet](ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) kamerajeleket ábrázol, de a szenzor típusa és a pontos panelrevízió nem derül ki belőle. A pinoutot ezért a tényleges panel revíziójával és kapcsolási rajzával kell összevetni, mielőtt bármely GPIO-t, audio- vagy SD-buszt véglegesítünk.
 
 ## Először a teljes rendszer energiaigénye
 

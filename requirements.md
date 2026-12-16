@@ -128,6 +128,6 @@ Az alábbi lista készlet- és ötletjegyzék, nem kötelező alkatrészlista.
 | HW-711 / TPA3116D2 audioerősítő | [Termékoldal](https://electronicsforyou.com/product/hw-711-mini-audio-amplifier-2x25w-tpa3116d2/) |
 | 18650 shield v9, négy cellához | [Termékoldal](https://www.aliexpress.com/item/1005005704037349.html) |
 
-Általános elektronikai alkatrészek is rendelkezésre állnak. A kapcsolódó [pinout-jegyzet](docs/pinout.md) és [UV-5R audiointerfész-vázlat](docs/UV5R%20audio%20interface.md) később segíthet a megvalósíthatóság ellenőrzésében.
+Általános elektronikai alkatrészek is rendelkezésre állnak. A kapcsolódó [pinout-jegyzet](docs/ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) és [UV-5R audiointerfész-vázlat](docs/UV5R%20audio%20interface.md) később segíthet a megvalósíthatóság ellenőrzésében.
 
 

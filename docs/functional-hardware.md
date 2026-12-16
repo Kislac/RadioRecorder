@@ -16,7 +16,7 @@ A megvett panel [pinout-képén](2026-10-24_11h20_03.png) **GPIO1 = ADC1_CH0**; 
 
 ## Választott kiindulópont
 
-A már meglévő **ESP32-S3-N16R8 CAM + microSD** panel az első prototípus vezérlője, nem végleges panelválasztás. A termékoldal OV5640 kamerát ír, míg a [pinout-jegyzet](pinout.md) OV2640-hez készült; **egyetlen GPIO-kiosztás sem tekinthető még jóváhagyottnak**. A kamerát a funkciók nem igénylik. Az alaplapnak az SD-írás, a hang folyamatos feldolgozása és a Wi-Fi webkiszolgálás közbeni egyidejűséget kell bizonyítania.
+A már meglévő **ESP32-S3-N16R8 CAM + microSD** panel az első prototípus vezérlője, nem végleges panelválasztás. A termékoldal OV5640 kamerát ír, de a [pinout-jegyzet](ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) képe nem igazolja a konkrét kameraszenzort vagy panelrevíziót; **egyetlen GPIO-kiosztás sem tekinthető még jóváhagyottnak**. A kamerát a funkciók nem igénylik. Az alaplapnak az SD-írás, a hang folyamatos feldolgozása és a Wi-Fi webkiszolgálás közbeni egyidejűséget kell bizonyítania.
 
 | Funkció | Szükséges hardver | Állapot / nyitott pont |
 | --- | --- | --- |

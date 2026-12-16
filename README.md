@@ -59,7 +59,7 @@ A jelenlegi Arduino-panelprofilban a `Serial` az **UART0** kimenete (GPIO43 TX, 
 
 ### ROT-1AB enkóder próba
 
-A [panel pinoutja](docs/pinout.md) alapján, **áramtalanítva**, a ROT-1AB feliratait a panelen lévő szitázással egyeztesd:
+A [panel pinoutja és fizikai tüskesorrendje](docs/ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) alapján, **áramtalanítva**, a ROT-1AB feliratait a panelen lévő szitázással egyeztesd:
 
 | ROT-1AB | ESP32-S3 panel |
 | --- | --- |
@@ -86,9 +86,13 @@ A második MAX bekötése és a rádiótól leválasztott első hangpróba: [GPI
 | BCLK | GPIO42 |
 | LRC / LRCLK | GPIO41 |
 | DIN | GPIO11 |
+| GAIN | javasolt: szabadon, a modul alapállapotának ellenőrzéséig |
+| SD | ESP 3V3 (engedélyezve) |
 | VIN | ellenőrzött USB 5 V |
 | GND | ESP GND |
 | SPK+ / SPK- | kizárólag a külön hangszóró két kivezetése |
+
+A rádiós második MAX98357A `LRC/BCLK/DIN/GAIN/SD/GND/Vin` feliratainak külön bekötése a [kétmodulos GPIO-táblában](docs/device-gpio-map.md#jelenlegi-kiosztás) szerepel. A két I2S-jelcsoportot ne közösítsd; a rádiós modul `SD` lába a próba alatt szintén ESP 3V3-on van, tehát nincs önálló hardveres némítás.
 
 A helyi MAX98357A DIN vezetékét a korábbi GPIO48-ról **áramtalanítva át kell helyezni GPIO11-re**: a GPIO48 a panel beépített RGB LED-jéhez tartozik, az új firmware már nem ad oda hangot. A [panelképen](docs/2026-10-24_11h20_03.png) a GPIO11 kamerajelként is szerepel: a kamera szalagkábelét előbb áramtalanítva válaszd le, majd ellenőrizd a tényleges panel kivezetését és a lábon esetleg fennmaradó terhelést. A hangszóró egyik vezetékét se kösd GND-re. A helyi hangszóró MAX SPK+/SPK− kimenetét ne kösd párhuzamosan a rádiós trafóhoz; a második MAX kimenetét csak a külön ellenőrizendő trafós próbához használd. Alacsony hangerővel kezdd a próbát: első induláskor a WAV mintái 25%-os hangerővel szólnak, később a mentett érték töltődik be. A 100% a teljes digitális jelszint, nem az erősítő vagy a hangszóró névleges teljesítményének százaléka.
 

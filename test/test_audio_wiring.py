@@ -62,6 +62,37 @@ class IsolatedAudioWiringTests(unittest.TestCase):
         self.assertIn("középleágazás", docs)
         self.assertIn("multiméterrel", docs)
 
+    def test_both_max98357a_modules_list_physical_pin_labels(self):
+        gpio_map = (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8")
+        for label in ("| LRC |", "| BCLK |", "| DIN |", "| GAIN |", "| SD |", "| GND |", "| Vin |"):
+            self.assertTrue(label in gpio_map, label)
+        self.assertIn("| SD | ESP 3V3 | ESP 3V3 |", gpio_map)
+        self.assertIn("| BCLK | GPIO42 | GPIO18 |", gpio_map)
+        self.assertIn("| LRC | GPIO41 | GPIO13 |", gpio_map)
+        self.assertIn("| DIN | GPIO11 | GPIO15 |", gpio_map)
+
+    def test_esp32_pinout_lists_physical_header_order(self):
+        pinout = WIRING.parent / "ESP32-S3-N16R8 CAM – Pinout Documentation.md"
+        docs = pinout.read_text(encoding="utf-8")
+        self.assertIn("(wiring/2026-10-24_11h20_03_Dac_Demo.png)", docs)
+        table = docs.split("## Physical header order", 1)[1].split("\n## ", 1)[0]
+        rows = [line.split("|")[1:-1] for line in table.splitlines() if line.startswith("| ")]
+        self.assertEqual([[cell.strip() for cell in row] for row in rows[2:]], [
+            [str(index), left, right] for index, (left, right) in enumerate(zip(
+                ("3V3", "RST", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15", "GPIO16", "GPIO17", "GPIO18",
+                 "GPIO8", "GPIO3", "GPIO46", "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "5V"),
+                ("GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41", "GPIO40", "GPIO39", "GPIO38", "GPIO37",
+                 "GPIO36", "GPIO35", "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20", "GPIO19", "GND")), 1)
+        ])
+        self.assertIn("(docs/ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md)",
+                      (WIRING.parent.parent / "README.md").read_text(encoding="utf-8"))
+        for document in (WIRING.parent / "functional-hardware.md", WIRING.parent / "hardware-options.md",
+                 WIRING.parent.parent / "requirements.md"):
+            self.assertTrue("ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md" in
+                    document.read_text(encoding="utf-8"), document.name)
+        self.assertIn("| USB D− | GPIO20 |", docs)
+        self.assertIn("| USB D+ | GPIO19 |", docs)
+
     def test_retired_wiring_diagrams_are_not_published(self):
         documents = [WIRING.parent.parent / "README.md", WIRING.parent / "functional-hardware.md",
                      WIRING.parent / "UV5R audio interface.md"]
