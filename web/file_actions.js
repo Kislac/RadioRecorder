@@ -57,6 +57,7 @@ function render(item) {
     const download = document.createElement("a"); download.href = "/file?path=" + encodeURIComponent(item.path) + "&download=1";
     download.textContent = "Download"; download.download = item.name; options.append(download);
     download.addEventListener("click", event => { if (operationActive) { event.preventDefault(); message.textContent = "File operation busy"; } });
+    if (/^\/radio-backups\/[^/]+\.json$/i.test(item.path)) options.append(actionButton("View / edit JSON", () => openTextEditor(item)));
     if (sound(item.name)) {
       const browserButton = actionButton("Play in browser", () => openPlayback(item, "browser"));
       browserButton.dataset.browserPlay = "";
@@ -176,6 +177,72 @@ document.querySelector("#fileDialogForm").addEventListener("submit", async event
 });
 document.querySelector("#dialogCancel").addEventListener("click", () => fileDialog.close());
 document.querySelector("#destinationParent").addEventListener("click", () => browseDestination(destinationFolder.slice(0, destinationFolder.lastIndexOf('/')) || "/").catch(showDialogError));
+
+const textEditorDialog = document.querySelector("#textEditorDialog"), textEditorContent = document.querySelector("#textEditorContent");
+let textEditorPath = "", textEditorRevision = "", textEditorOriginal = "", textEditorBusy = false;
+async function openTextEditor(item) {
+  if (operationActive || textEditorBusy) return;
+  textEditorPath = item.path; textEditorRevision = ""; textEditorOriginal = ""; textEditorContent.value = "";
+  document.querySelector("#textEditorTitle").textContent = item.name;
+  document.querySelector("#textEditorDefaultWarning").hidden = item.path.toLowerCase() !== "/radio-backups/default-pmr446.json";
+  document.querySelector("#textEditorStatus").textContent = "Loading file...";
+  document.querySelector("#textEditorSave").disabled = true; document.querySelector("#textEditorCopy").disabled = true;
+  textEditorContent.disabled = true; textEditorBusy = true; textEditorDialog.showModal();
+  try {
+    const response = await fetch("/api/files/text?" + new URLSearchParams({path:item.path}), {cache:"no-store", signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw Error(await response.text());
+    const content = await response.text();
+    const revision = response.headers.get("X-RR-Revision");
+    if (!revision) throw Error("Missing file revision.");
+    textEditorRevision = revision; textEditorOriginal = content; textEditorContent.value = content;
+    document.querySelector("#textEditorStatus").textContent = "";
+    document.querySelector("#textEditorSave").disabled = false; document.querySelector("#textEditorCopy").disabled = false; textEditorContent.disabled = false;
+  } catch (error) { document.querySelector("#textEditorStatus").textContent = error.message; }
+  finally { textEditorBusy = false; }
+}
+function closeTextEditor() {
+  if (textEditorBusy) return;
+  const question = window.RR_I18N ? window.RR_I18N.translate("Discard unsaved changes?") : "Discard unsaved changes?";
+  if (textEditorRevision && textEditorContent.value !== textEditorOriginal && !confirm(question)) return;
+  textEditorDialog.close();
+}
+document.querySelector("#textEditorCancel").addEventListener("click", closeTextEditor);
+textEditorDialog.addEventListener("cancel", event => { event.preventDefault(); closeTextEditor(); });
+async function saveTextEditor(copy) {
+  if (textEditorBusy || !textEditorRevision) return;
+  try { JSON.parse(textEditorContent.value); }
+  catch { document.querySelector("#textEditorStatus").textContent = "Invalid JSON."; return; }
+  const payload = new Blob([textEditorContent.value], {type:"application/octet-stream"});
+  if (!payload.size || payload.size > 262144) { document.querySelector("#textEditorStatus").textContent = "File exceeds 256 KiB."; return; }
+  let destination = textEditorPath;
+  const translate = text => window.RR_I18N ? window.RR_I18N.translate(text) : text;
+  if (copy) {
+    const name = prompt(translate("Copy filename:"), "Copy-" + textEditorPath.split("/").pop());
+    if (name === null) return;
+    if (!name || /[\\/]/.test(name) || !/\.json$/i.test(name)) { document.querySelector("#textEditorStatus").textContent = "Invalid JSON filename."; return; }
+    destination = "/radio-backups/" + name;
+  } else if (!confirm(translate("Overwrite this file?"))) return;
+  textEditorBusy = true; textEditorContent.disabled = true; document.querySelector("#textEditorSave").disabled = true; document.querySelector("#textEditorCopy").disabled = true;
+  document.querySelector("#textEditorStatus").textContent = "Saving file...";
+  try {
+    const response = await fetch("/api/files/text", {method:"POST", headers:{"Content-Type":"application/octet-stream",
+      "X-RR-Confirm":"1", "X-RR-Mode":copy ? "create" : "replace", "X-RR-Path":encodeURIComponent(destination), "X-RR-Revision":copy ? "" : textEditorRevision},
+      body:payload, signal:AbortSignal.timeout(60000)});
+    if (!response.ok) throw Error(await response.text());
+    const updated = await fetch("/api/files/text?" + new URLSearchParams({path:destination}), {cache:"no-store", signal:AbortSignal.timeout(15000)});
+    if (!updated.ok || !updated.headers.get("X-RR-Revision")) throw Error("Saved, but could not reload file revision.");
+    const actual = await updated.text();
+    if (actual !== textEditorContent.value) throw Error("Saved file differs from the submitted text.");
+    textEditorPath = destination; textEditorRevision = updated.headers.get("X-RR-Revision"); textEditorOriginal = actual;
+    document.querySelector("#textEditorTitle").textContent = destination.split("/").pop();
+    document.querySelector("#textEditorDefaultWarning").hidden = destination.toLowerCase() !== "/radio-backups/default-pmr446.json";
+    document.querySelector("#textEditorStatus").textContent = "File saved.";
+    await load(true);
+  } catch (error) { document.querySelector("#textEditorStatus").textContent = error.message; }
+  finally { textEditorBusy = false; textEditorContent.disabled = false; document.querySelector("#textEditorSave").disabled = false; document.querySelector("#textEditorCopy").disabled = false; }
+}
+document.querySelector("#textEditorSave").addEventListener("click", () => saveTextEditor(false));
+document.querySelector("#textEditorCopy").addEventListener("click", () => saveTextEditor(true));
 
 async function deleteItems(items) {
   if (!items.length) return;

@@ -21,9 +21,8 @@
         <div class="actions"><button id="checkRadio" type="button" disabled>Check connection</button><button id="readRadio" type="button" disabled>Read settings</button><a id="image" href="/api/radio/image" download hidden>Raw backup (.img)</a><button id="export" type="button" hidden>Download JSON</button></div>
         <p id="connectionStatus" role="status" aria-live="polite"></p>
       </section>
-      <p id="radioStatus" role="status" aria-live="polite">Loading status...</p>
+      <p id="radioStatus" role="status" aria-live="polite"><span id="radioStatusText">Loading status...</span><span id="radioReadDuration"></span></p>
       <p id="radioBatchStatus" role="status" aria-live="polite"></p>
-      <p id="radioReadDuration" role="status"></p>
       <progress id="progress" value="0" max="6464" aria-label="Read progress"></progress>
       <p id="writeAvailability" role="status"></p>
       <section class="radio-backups">
@@ -33,7 +32,6 @@
           <label>Backup name (optional)<input id="radioBackupName" type="text" maxlength="60" /></label>
           <button id="radioBackupSave" type="button" disabled>Save to SD</button>
           <label>Saved backup<select id="radioBackupFile"></select></label>
-          <button id="radioBackupRefresh" type="button">Refresh backups</button>
           <button id="radioBackupLoad" type="button" disabled>Load values</button>
         </div>
         <p id="radioBackupProgress" class="radio-backup-progress" role="status" aria-live="polite" hidden><span class="radio-spinner" aria-hidden="true"></span><span id="radioBackupProgressText"></span></p>

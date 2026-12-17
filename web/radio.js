@@ -2,6 +2,7 @@ const readRadio = document.getElementById("readRadio");
 const checkRadio = document.getElementById("checkRadio");
 const wiring = document.getElementById("wiring");
 const radioStatus = document.getElementById("radioStatus");
+const radioStatusText = document.getElementById("radioStatusText");
 const progress = document.getElementById("progress");
 const result = document.getElementById("result");
 const image = document.getElementById("image");
@@ -9,6 +10,7 @@ const exportButton = document.getElementById("export");
 let busy = false;
 let snapshot = null;
 let timer;
+let readClock = null;
 let requireRadioRead = false;
 let recoveryReadStarted = false;
 let partialBulkWrite = false;
@@ -65,9 +67,18 @@ function renderCodes(state) {
   renderDefinitions(document.getElementById("codes"), values);
 }
 function showError(error) {
-  radioStatus.textContent = error.message;
+  radioStatusText.textContent = error.message;
   radioStatus.classList.add("error");
 }
+function renderReadElapsed() {
+  const display = document.getElementById("radioReadDuration");
+  if (!readClock) { display.textContent = ""; return; }
+  const elapsed = readClock.elapsed + (readClock.active ? Math.max(0, performance.now() - readClock.updated) : 0);
+  const text = `Read time: ${(elapsed / 1000).toFixed(1)} s`;
+  const rendered = " · " + (window.RR_I18N ? window.RR_I18N.translate(text) : text);
+  if (display.textContent !== rendered) display.textContent = rendered;
+}
+setInterval(renderReadElapsed, 250);
 async function request(path, options) {
   const timeout = options?.method === "POST" ? 15000 : 10000;
   const response = await fetch(path, { cache: "no-store", ...options, signal: AbortSignal.timeout(timeout) });
@@ -102,8 +113,11 @@ function render(state) {
   progress.max = state.stage === "write" ? state.writeBytes : state.totalBytes;
   radioStatus.classList.toggle("error", state.state === "error" || state.state === "unverified");
   const stage = state.stage === "preparing" ? "Preparing radio" : state.stage === "preflight" ? "Preflight" : state.stage === "write" ? "Writing" : state.stage === "verify" ? "Verification" : "Reading";
-  radioStatus.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? state.verificationScope === "changed-blocks" ? "Changed blocks verified" : "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
-  document.getElementById("radioReadDuration").textContent = state.operation === "read" && Number.isFinite(state.readElapsedMs) && (state.readElapsedMs > 0 || state.state === "reading") ? `Read time: ${(state.readElapsedMs / 1000).toFixed(1)} s` : "";
+  radioStatusText.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? state.verificationScope === "changed-blocks" ? "Changed blocks verified" : "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
+  const clockNow = performance.now();
+  const previousElapsed = readClock?.active && state.state === "reading" ? readClock.elapsed + Math.max(0, clockNow - readClock.updated) : 0;
+  readClock = state.operation === "read" && Number.isFinite(state.readElapsedMs) && (state.readElapsedMs > 0 || state.state === "reading") ? {elapsed:Math.max(state.readElapsedMs, previousElapsed), updated:clockNow, active:state.state === "reading"} : null;
+  renderReadElapsed();
   if (typeof radioEditorUpdate === "function") radioEditorUpdate(state);
   const keepRealtimeRow = typeof realtimePending !== "undefined" && (realtimePending || (realtimeResult && !realtimeResult.success && state.state === "error"));
   result.hidden = state.state !== "done" && !keepRealtimeRow;

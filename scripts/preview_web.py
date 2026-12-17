@@ -14,7 +14,7 @@ import select
 import struct
 import threading
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 import wave
 import zipfile
 
@@ -948,6 +948,30 @@ class PreviewHandler(BaseHTTPRequestHandler):
             return
         if method == "GET" and url.path == "/transfer/zip":
             self.server.device.file_manager.stream_zip(self, int(params.get("id", 0)))
+            return
+        if url.path == "/api/files/text" and method == "GET":
+            with self.server.device.lock:
+                status, payload, revision = self.server.device.file_manager.text_read(params.get("path", ""))
+            self.reply(status, payload, "application/json; charset=utf-8" if status == 200 else "text/plain",
+                       {"X-RR-Revision": revision, "Cache-Control": "no-store"})
+            return
+        if url.path == "/api/files/text" and method == "POST":
+            length = int(self.headers.get("Content-Length", "0"))
+            origin = self.headers.get("Origin", "")
+            if (self.headers.get("X-RR-Confirm") != "1" or
+                    not self.headers.get("Content-Type", "").startswith("application/octet-stream") or
+                    origin and origin != "http://" + self.headers.get("Host", "")):
+                self.reply(403, "Same-origin confirmed upload required")
+                return
+            if not 1 <= length <= 262144:
+                self.reply(400, "Invalid radio backup size")
+                return
+            payload = self.rfile.read(length)
+            with self.server.device.lock:
+                status, result = self.server.device.file_manager.text_write(
+                    unquote(self.headers.get("X-RR-Path", "")), self.headers.get("X-RR-Mode", ""),
+                    self.headers.get("X-RR-Revision", ""), payload)
+            self.reply(status, result)
             return
         if method == "POST":
             length = int(self.headers.get("Content-Length", "0"))

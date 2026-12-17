@@ -765,6 +765,49 @@ void sendFile() {
   file.close();
 }
 
+static String textUploadError;
+static int textUploadStatus = 400;
+
+void receiveRadioText() {
+  if (!server.hasRaw()) { textUploadStatus = 415; textUploadError = "Raw JSON file required"; return; }
+  HTTPRaw &raw = server.raw();
+  if (raw.status == RAW_START) {
+    textUploadError = "";
+    textUploadStatus = 400;
+    String origin = server.header("Origin");
+    String mode = server.header("X-RR-Mode");
+    String path = WebServer::urlDecode(server.header("X-RR-Path"));
+    if (server.header("X-RR-Confirm") != "1" || !server.header("Content-Type").startsWith("application/octet-stream") ||
+        (origin.length() && origin != "http://" + server.hostHeader())) {
+      textUploadStatus = 403; textUploadError = "Same-origin confirmed upload required";
+    } else if (mode != "create" && mode != "replace") textUploadError = "Invalid file operation";
+    else if (server.clientContentLength() <= 0 || server.clientContentLength() > 262144) textUploadError = "Invalid radio backup size";
+    else if (fileManagerTextBegin(path, mode == "replace", server.header("X-RR-Revision"), server.clientContentLength(), textUploadError)) textUploadStatus = 200;
+    else textUploadStatus = 409;
+  } else if (raw.status == RAW_WRITE && textUploadStatus == 200) {
+    if (!fileManagerTextAppend(raw.buf, raw.currentSize, textUploadError)) { fileManagerTextAbort(); textUploadStatus = 500; }
+  } else if (raw.status == RAW_END && textUploadStatus == 200) {
+    if (!fileManagerTextFinish(textUploadError)) textUploadStatus = 409;
+  } else if (raw.status == RAW_ABORTED) {
+    if (textUploadStatus == 200) fileManagerTextAbort();
+    textUploadStatus = 400; textUploadError = "Backup transfer interrupted";
+  }
+}
+
+void sendRadioText() {
+  wifiManagerNotifyActivity();
+  String path = server.arg("path"), revision, error;
+  if (!fileManagerTextRevision(path, revision, error)) {
+    server.send(error.indexOf("not found") >= 0 ? 404 : 409, "text/plain", error); return;
+  }
+  File file = SD_MMC.open(path, FILE_READ);
+  if (!file || file.isDirectory()) { file.close(); server.send(404, "text/plain", "File not found"); return; }
+  server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("X-RR-Revision", revision);
+  server.streamFile(file, "application/json; charset=utf-8");
+  file.close();
+}
+
 void startSpeakerPlayback() {
   wifiManagerNotifyActivity();
   String targetArg = server.arg("target");
@@ -1214,6 +1257,13 @@ void initWeb() {
   });
   server.on("/api/recordings", HTTP_GET, sendRecordings);
   server.on("/api/files", HTTP_GET, sendFiles);
+  server.on("/api/files/text", HTTP_GET, sendRadioText);
+  server.on("/api/files/text", HTTP_POST, []() {
+    wifiManagerNotifyActivity();
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(textUploadStatus, textUploadStatus == 200 ? "application/json" : "text/plain",
+                textUploadStatus == 200 ? "{\"ok\":true}" : textUploadError);
+  }, receiveRadioText);
   server.on("/api/auto-record", HTTP_GET, sendAutomaticRecording);
   server.on("/api/automatic-replay", HTTP_GET, []() {
     wifiManagerNotifyActivity();
@@ -1358,8 +1408,8 @@ void initWeb() {
     else server.send(409, "text/plain", "Not recording");
   });
   server.onNotFound([]() { wifiManagerNotifyActivity(); server.send(404, "text/plain", "Not found"); });
-  const char *headers[] = {"Range", "Content-Type", "Origin"};
-  server.collectHeaders(headers, 3);
+  const char *headers[] = {"Range", "Content-Type", "Origin", "X-RR-Path", "X-RR-Mode", "X-RR-Revision", "X-RR-Confirm"};
+  server.collectHeaders(headers, 7);
   audioSocket.onEvent(onAudioSocket);
   routesReady = true;
 }

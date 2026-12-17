@@ -18,10 +18,6 @@ inline std::string fileFold(std::string text) {
   return text;
 }
 
-inline bool managedFileHidden(const std::string &directory, const ManagedFileInfo &entry) {
-  return directory == "/" && entry.directory && fileFold(entry.name) == "radio-backups";
-}
-
 inline bool managedPathValid(const std::string &path, bool allowRoot = true) {
   if (path.empty() || path.size() > 220 || path.front() != '/') return false;
   if (path == "/") return allowRoot;
@@ -67,4 +63,32 @@ inline void managedPageInsert(std::vector<ManagedFileInfo> &page, const ManagedF
   if (page.size() == capacity && position == page.end()) return;
   page.insert(position, entry);
   if (page.size() > capacity) page.pop_back();
+}
+
+inline bool managedRadioTextPaths(const std::string &path, std::string &temporary, std::string &previous) {
+  if (!managedPathValid(path, false)) return false;
+  std::string folded = fileFold(path);
+  const std::string folder = "/radio-backups/";
+  if (folded.compare(0, folder.size(), folder) || folded.find('/', folder.size()) != std::string::npos ||
+      folded.size() <= folder.size() + 5 || folded.compare(folded.size() - 5, 5, ".json")) return false;
+  std::string filename = path.substr(folder.size());
+  temporary = folder + ".rr-edit-new-" + filename;
+  previous = folder + ".rr-edit-old-" + filename;
+  return true;
+}
+
+template <typename Filesystem, typename Verify>
+bool managedTextCommit(Filesystem &filesystem, const char *destination, const char *temporary,
+                       const char *previous, bool replace, Verify verify) {
+  if (!filesystem.exists(temporary) || filesystem.exists(previous) || filesystem.exists(destination) != replace) return false;
+  if (replace && !filesystem.rename(destination, previous)) return false;
+  if (!filesystem.rename(temporary, destination)) {
+    if (replace) filesystem.rename(previous, destination);
+    return false;
+  }
+  if (!verify(destination)) {
+    if (filesystem.remove(destination) && replace) filesystem.rename(previous, destination);
+    return false;
+  }
+  return !replace || filesystem.remove(previous);
 }

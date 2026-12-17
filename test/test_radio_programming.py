@@ -214,7 +214,7 @@ int main(int argc, char **argv) {
     uint32_t zeroRx = 0, zeroTx = 0;
     assert(frequency(image + 8, zeroRx) && frequency(image + 12, zeroTx));
     assert(zeroRx == 420420000U && zeroTx == zeroRx && (image[8 + 14] & 3) == 0);
-    assert(!memcmp(image + 0x1008, "420", 3));
+    assert(!memcmp(image + 0x1008, "BASIC", 5));
     for (unsigned channel = 1; channel <= 16; ++channel) {
       size_t offset = 8 + channel * 16;
       uint32_t rx = 0, tx = 0;
@@ -696,7 +696,7 @@ for(let index=0;index<=16;index++)state.channels.push({number:index});
 for(const change of backup.changes){
   const target=change.group==='channel'?state.channels.find(item=>item.number===change.index):state[change.group];
   if(change.field==='bandwidthRaw'&&change.group==='channel')target.bandwidth=change.value?'Wide':'Narrow';
-  else target[change.field]=change.value;
+  else target[change.field]=change.group==='channel'&&change.field==='name'?change.value.toUpperCase():change.value;
 }
 const context=vm.createContext({backup,state,schema,menuToneValues:[]});
 vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
@@ -753,7 +753,37 @@ run("saved.changes.push({...saved.changes[0]})");
 assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/duplicate/);
 run("saved.changes.pop(); saved.changes[0].group='vfo'");
 assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/group/);
+run("saved.changes[0].group='settings'; saved.changes.find(item=>item.field==='name').value='Basic'");
+assert.equal(run("radioBackupChanges(saved,state,schema).find(item=>item.field==='name').value"),'BASIC');
+assert.equal(run("saved.changes.find(item=>item.field==='name').value"),'Basic');
 console.log('PASS backup categories and validation');
+"""
+        result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                                encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_backup_refresh_ignores_outdated_responses(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required for browser backup regression")
+        script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context=vm.createContext({URLSearchParams,AbortSignal});
+vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+vm.runInContext(`globalThis.requests=[];
+  globalThis.select={value:'',options:[],replaceChildren(){this.options=[]}};
+  globalThis.loadButton={};
+  globalThis.document={getElementById(id){return id==='radioBackupFile'?select:loadButton}};
+  globalThis.addOption=(select,value,label)=>select.options.push({value,label});
+  globalThis.fetch=()=>new Promise(resolve=>requests.push(resolve));`,context);
+(async()=>{
+  const first=vm.runInContext('refreshRadioBackups()',context);
+  const second=vm.runInContext('refreshRadioBackups()',context);
+  const response=name=>({ok:true,status:200,json:async()=>({items:[{name,path:'/radio-backups/'+name}],next:null})});
+  context.requests[1](response('new.json')); await second;
+  context.requests[0](response('old.json')); await first;
+  assert.deepEqual(Array.from(context.select.options,item=>item.value),['/radio-backups/new.json']);
+})().catch(error=>{console.error(error);process.exitCode=1});
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
                                 encoding="utf-8", timeout=10)
@@ -897,7 +927,8 @@ assert.match(elements.get('radioBatchStatus').textContent,/without verification/
 const recoveryElements=new Map();
 const recoveryDocument={getElementById(id){if(!recoveryElements.has(id))recoveryElements.set(id,element(id));return recoveryElements.get(id);},createElement:element};
 const timeouts=[];
-const recovery=vm.createContext({document:recoveryDocument,fetch(){return new Promise(()=>{});},AbortSignal:{timeout(value){timeouts.push(value);}},setTimeout(){},clearTimeout(){}});
+let clock=0;
+const recovery=vm.createContext({document:recoveryDocument,window:{},performance:{now(){return clock;}},fetch(){return new Promise(()=>{});},AbortSignal:{timeout(value){timeouts.push(value);}},setTimeout(){},setInterval(){},clearTimeout(){}});
 vm.runInContext(fs.readFileSync('web/radio.js','utf8'),recovery);
 const recover=code=>vm.runInContext(code,recovery);
 recover("request('/api/radio/write?confirm=WRITE%20UV5R',{method:'POST'})");
@@ -908,6 +939,14 @@ assert.equal(recover('readRadio.disabled'),false);
 recover("recoveryReadStarted=true; render({state:'done',operation:'read',firmware:'X',channels:[],bytesRead:1,totalBytes:1})");
 assert.equal(recover('requireRadioRead'),false);
 assert.notEqual(recover('snapshot'),null);
+recover("render({state:'reading',operation:'read',stage:'read',bytesRead:128,totalBytes:6464,readElapsedMs:1200})");
+clock=1300;
+recover('renderReadElapsed()');
+assert.equal(recoveryElements.get('radioReadDuration').textContent,' · Read time: 2.5 s');
+recover("render({state:'done',operation:'read',firmware:'X',channels:[],bytesRead:6464,totalBytes:6464,readElapsedMs:2600})");
+clock=9000;
+recover('renderReadElapsed()');
+assert.equal(recoveryElements.get('radioReadDuration').textContent,' · Read time: 2.6 s');
 console.log('PASS dialog cancellation, stale guards and confirmed write');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 """

@@ -1396,10 +1396,10 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertTrue(state["writeVerified"])
         self.assertEqual(state["settings"]["squelch"], 7)
 
-    def test_radio_default_backup_is_available_but_hidden_from_root(self):
+    def test_radio_default_backup_is_available_and_visible_from_root(self):
         device = PreviewDevice()
         self.assertIn("/radio-backups/Default-PMR446.json", device.files)
-        self.assertNotIn("radio-backups", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
+        self.assertIn("radio-backups", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
         self.assertEqual(device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]["items"][0]["name"], "Default-PMR446.json")
         self.assertNotIn("/radio-backups/Default-PMR446.json", PreviewDevice("missing-sd").files)
 
@@ -1470,12 +1470,13 @@ class PreviewHttpTests(unittest.TestCase):
             query = urlencode({'after': pages[-1]['next'], 'revision': pages[-1]['revision']})
             pages.append(json.loads(self.request('/api/files?' + query)[1]))
         self.assertEqual(pages[-1]['next'], None)
-        self.assertEqual([len(page['items']) for page in pages], [20, 20, 11])
+        self.assertEqual([len(page['items']) for page in pages], [20, 20, 12])
         items = [item for page in pages for item in page['items']]
-        self.assertTrue(all(item['directory'] for item in items[:24]))
-        self.assertTrue(all(not item['directory'] for item in items[24:]))
+        self.assertTrue(all(item['directory'] for item in items[:25]))
+        self.assertTrue(all(not item['directory'] for item in items[25:]))
         self.assertIn('/performance-logs', [item['path'] for item in items])
-        self.assertEqual(len({item['path'] for item in items}), 51)
+        self.assertIn('/radio-backups', [item['path'] for item in items])
+        self.assertEqual(len({item['path'] for item in items}), 52)
 
     def test_same_second_names_do_not_overwrite_and_busy_delete_is_rejected(self):
         self.assertEqual(self.request('/api/time', 'POST', {'local': '2026-10-28T23:25'})[0], 200)

@@ -168,10 +168,15 @@ bool encodeChange(uint8_t *output, cJSON *change) {
     const char *alphabet = field->encoding == Encoding::text ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !@#$%^&*()+-=[]:\";'<>?,./" :
                            !strcmp(field->name, "aniCode") ? "0123456789" : "0123456789 *#ABCD";
     if (field->encoding == Encoding::text) offset = 0x1008 + channel * 16;
-    for (const char *letter = item->valuestring; *letter; ++letter) if (!strchr(alphabet, *letter)) return false;
+    for (const char *letter = item->valuestring; *letter; ++letter) {
+      char value = field->encoding == Encoding::text && *letter >= 'a' && *letter <= 'z' ? *letter - 'a' + 'A' : *letter;
+      if (!strchr(alphabet, value)) return false;
+    }
     memset(output + offset, 255, field->maximum);
     for (size_t index = 0; index < strlen(item->valuestring); ++index)
-      output[offset + index] = field->encoding == Encoding::text ? item->valuestring[index] : strchr(alphabet, item->valuestring[index]) - alphabet;
+      output[offset + index] = field->encoding == Encoding::text ?
+        (item->valuestring[index] >= 'a' && item->valuestring[index] <= 'z' ? item->valuestring[index] - 'a' + 'A' : item->valuestring[index]) :
+        strchr(alphabet, item->valuestring[index]) - alphabet;
     return true;
   }
   if (field->encoding == Encoding::frequency && !strcmp(field->name, "txHz") && cJSON_IsNull(item)) {

@@ -7,6 +7,8 @@
 #include "watchdog.h"
 #include "wifi_manager.h"
 #include "performance.h"
+#include "radio_programming.h"
+#include "live_audio.h"
 #include <SD_MMC.h>
 #include <WiFi.h>
 #include <cJSON.h>
@@ -25,6 +27,11 @@ SemaphoreHandle_t jobMutex = nullptr;
 uint32_t nextJob = 0;
 uint8_t transferBuffer[4096];
 std::atomic<uint32_t> lastWorkerStackFree{0};
+std::atomic<bool> textWriteActive{false};
+File textFile;
+String textTarget, textTemporary, textPrevious, textExpectedRevision;
+uint32_t textExpectedBytes = 0, textWritten = 0, textCrc = 0xffffffffU;
+bool textReplace = false;
 
 struct FileJob {
   uint32_t id = 0;
@@ -385,6 +392,7 @@ void runJob(void *) {
 }
 
 bool fileManagerBusy() {
+  if (textWriteActive.load()) return true;
   if (!jobMutex) return false;
   lockJob(); bool active = job.active; unlockJob(); return active;
 }
@@ -415,7 +423,7 @@ bool fileManagerList(const String &directoryPath, const String &sort, bool desce
     }
     ManagedFileInfo item; String name = baseName(entry); item.name = name.c_str(); item.directory = entry.isDirectory();
     item.bytes = item.directory ? 0 : entry.size(); item.modified = modifiedTime(entry); entry.close();
-    if (name.startsWith(".rr-") || managedFileHidden(directoryPath.c_str(), item)) continue;
+    if (name.startsWith(".rr-")) continue;
     uint32_t fingerprint = 2166136261U;
     for (uint8_t value : name) fingerprint = (fingerprint ^ value) * 16777619U;
     fingerprint ^= static_cast<uint32_t>(item.modified) ^ static_cast<uint32_t>(item.bytes) ^ (item.directory ? 0x80000000U : 0);
@@ -468,6 +476,128 @@ bool fileManagerDeleteFile(const String &path, String &error) {
   if (!file || file.isDirectory()) { file.close(); error = "File not found"; return false; }
   file.close(); if (!SD_MMC.remove(path)) { error = "Cannot delete file"; return false; }
   return true;
+}
+
+static bool textFingerprint(const String &path, String &revision) {
+  File file = SD_MMC.open(path, FILE_READ);
+  if (!file || file.isDirectory() || file.size() > 262144) { file.close(); return false; }
+  uint32_t checksum = 0xffffffffU, bytes = 0;
+  while (file.available()) {
+    size_t count = file.read(transferBuffer, sizeof(transferBuffer));
+    if (!count) { file.close(); return false; }
+    checksum = crcUpdate(checksum, transferBuffer, count);
+    bytes += count;
+    tick();
+  }
+  file.close();
+  char text[24];
+  snprintf(text, sizeof(text), "%08lx-%lu", static_cast<unsigned long>(~checksum), static_cast<unsigned long>(bytes));
+  revision = text;
+  return true;
+}
+
+bool fileManagerTextRevision(const String &path, String &revision, String &error) {
+  std::string temporary, previous;
+  if (!managedRadioTextPaths(path.c_str(), temporary, previous)) { error = "Invalid radio backup path"; return false; }
+  if (!appSdReady() || recorderState() != CaptureState::idle || fileManagerBusy() || automaticAnyArmed()) {
+    error = "SD unavailable or device busy"; return false;
+  }
+  if (!textFingerprint(path, revision)) { error = "File not found or too large"; return false; }
+  return true;
+}
+
+bool fileManagerTextBegin(const String &path, bool replace, const String &revision, uint32_t bytes, String &error) {
+  std::string temporary, previous;
+  if (!managedRadioTextPaths(path.c_str(), temporary, previous) || !bytes || bytes > 262144) {
+    error = "Invalid radio backup path or size"; return false;
+  }
+  if (!mutationReady(error) || automaticAnyArmed() || radioProgrammingBusy() || liveAudioClient() >= 0) {
+    if (error.isEmpty()) error = "SD unavailable or device busy";
+    return false;
+  }
+  if (!parentExists(path)) { error = "Backup folder not found"; return false; }
+  if (SD_MMC.exists(previous.c_str())) { error = "Recovery backup exists; restart before editing"; return false; }
+  if (replace) {
+    String current;
+    if (revision.isEmpty() || !textFingerprint(path, current) || current != revision) { error = "File changed; reload before saving"; return false; }
+  } else if (SD_MMC.exists(path)) { error = "Destination already exists"; return false; }
+  if (SD_MMC.exists(temporary.c_str()) && !SD_MMC.remove(temporary.c_str())) { error = "Cannot remove temporary file"; return false; }
+  textFile = SD_MMC.open(temporary.c_str(), FILE_WRITE);
+  if (!textFile) { error = "Cannot create temporary file"; return false; }
+  textTarget = path; textTemporary = temporary.c_str(); textPrevious = previous.c_str(); textExpectedRevision = revision;
+  textExpectedBytes = bytes; textWritten = 0; textCrc = 0xffffffffU; textReplace = replace;
+  textWriteActive.store(true);
+  return true;
+}
+
+bool fileManagerTextAppend(const uint8_t *data, size_t length, String &error) {
+  if (!textWriteActive.load() || !data || length > textExpectedBytes - textWritten || textFile.write(data, length) != length) {
+    error = "Backup transfer failed"; return false;
+  }
+  textCrc = crcUpdate(textCrc, data, length);
+  textWritten += length;
+  tick();
+  return true;
+}
+
+void fileManagerTextAbort() {
+  textFile.close();
+  if (!textTemporary.isEmpty() && SD_MMC.exists(textTemporary)) SD_MMC.remove(textTemporary);
+  textTemporary = "";
+  textWriteActive.store(false);
+}
+
+bool fileManagerTextFinish(String &error) {
+  if (!textWriteActive.load()) { error = "Backup transfer not active"; return false; }
+  textFile.flush(); textFile.close();
+  char expected[24];
+  snprintf(expected, sizeof(expected), "%08lx-%lu", static_cast<unsigned long>(~textCrc), static_cast<unsigned long>(textWritten));
+  String staged, current;
+  bool valid = textWritten == textExpectedBytes && textFingerprint(textTemporary, staged) && staged == expected;
+  if (valid && textReplace) valid = textFingerprint(textTarget, current) && current == textExpectedRevision;
+  if (valid) valid = managedTextCommit(SD_MMC, textTarget.c_str(), textTemporary.c_str(), textPrevious.c_str(), textReplace,
+                                      [&](const char *path) { String saved; return textFingerprint(path, saved) && saved == expected; });
+  if (!valid) error = "Backup save failed or file changed; original preserved when possible";
+  fileManagerTextAbort();
+  return valid;
+}
+
+bool fileManagerRecoverTextTransactions() {
+  if (!SD_MMC.exists("/radio-backups")) return true;
+  for (unsigned attempt = 0; attempt < 256; ++attempt) {
+    File directory = SD_MMC.open("/radio-backups", FILE_READ);
+    if (!directory || !directory.isDirectory()) { directory.close(); return false; }
+    String found;
+    bool old = false;
+    File entry;
+    while ((entry = directory.openNextFile())) {
+      String name = baseName(entry);
+      bool isFile = !entry.isDirectory();
+      entry.close();
+      if (isFile && (name.startsWith(".rr-edit-old-") || name.startsWith(".rr-edit-new-"))) {
+        found = name; old = name.startsWith(".rr-edit-old-"); break;
+      }
+      tick();
+    }
+    directory.close();
+    if (found.isEmpty()) return true;
+    String source = "/radio-backups/" + found;
+    if (!old) { if (!SD_MMC.remove(source)) return false; continue; }
+    String target = "/radio-backups/" + found.substring(strlen(".rr-edit-old-"));
+    std::string temporary, previous;
+    if (!managedRadioTextPaths(target.c_str(), temporary, previous) || previous != source.c_str()) return false;
+    if (SD_MMC.exists(target)) {
+      String recovered;
+      for (unsigned index = 0; index < 8; ++index) {
+        recovered = "/radio-backups/Recovered-" + String(esp_random(), HEX) + ".json";
+        if (!SD_MMC.exists(recovered)) break;
+        recovered = "";
+      }
+      if (recovered.isEmpty() || !SD_MMC.rename(source, recovered)) return false;
+    } else if (!SD_MMC.rename(source, target)) return false;
+    tick();
+  }
+  return false;
 }
 
 uint32_t fileManagerStartJob(const String &action, const String &source, const String &destination, uint64_t bytes, String &error) {

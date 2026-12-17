@@ -120,6 +120,14 @@
           <div class="dialog-actions"><button id="dialogCancel" type="button">Cancel</button><button id="dialogSubmit" type="submit">Apply</button></div>
         </form>
       </dialog>
+      <dialog id="textEditorDialog" aria-labelledby="textEditorTitle">
+        <h2 id="textEditorTitle" data-i18n-ignore></h2>
+        <p id="textEditorDefaultWarning" class="storage" hidden>The built-in default is restored when the firmware starts. Save a copy to keep changes permanently.</p>
+        <label for="textEditorContent">JSON content</label>
+        <textarea id="textEditorContent" spellcheck="false" aria-describedby="textEditorStatus"></textarea>
+        <p id="textEditorStatus" role="status"></p>
+        <div class="dialog-actions"><button id="textEditorCancel" type="button">Cancel</button><button id="textEditorCopy" type="button">Save as copy</button><button id="textEditorSave" type="button">Save changes</button></div>
+      </dialog>
       <dialog id="playbackDialog" aria-labelledby="playbackTitle">
         <div class="playback-heading"><h2 id="playbackTitle" data-i18n-ignore>Playback</h2><button id="playbackClose" type="button" aria-label="Close" title="Close">&times;</button></div>
         <p id="speakerStatus" role="status">Playback: off</p>

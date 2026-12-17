@@ -7,6 +7,7 @@ import json
 from pathlib import PurePosixPath
 import re
 import threading
+import zlib
 import time
 import zipfile
 
@@ -45,6 +46,42 @@ class PreviewFileManager:
     def ready(self):
         return self.device.sd_ready and not self.device.recording and not self.device.playing and not self.busy()
 
+    def text_path(self, path):
+        return (valid_path(path, False) and str(PurePosixPath(path).parent).lower() == "/radio-backups" and
+                PurePosixPath(path).name.lower().endswith(".json") and len(PurePosixPath(path).name) > 5)
+
+    def text_revision(self, data):
+        return f"{zlib.crc32(data):08x}-{len(data)}"
+
+    def text_read(self, path):
+        if not self.text_path(path):
+            return 400, b"Invalid radio backup path", ""
+        if not self.device.sd_ready or self.device.recording or self.busy():
+            return 409, b"SD unavailable or device busy", ""
+        if path not in self.device.files or len(self.device.files[path]) > 262144:
+            return 404, b"File not found or too large", ""
+        data = self.device.files[path]
+        return 200, data, self.text_revision(data)
+
+    def text_write(self, path, mode, revision, data):
+        if not self.text_path(path) or not 1 <= len(data) <= 262144:
+            return 400, "Invalid radio backup path or size"
+        if not self.ready():
+            return 409, "SD unavailable or device busy"
+        if "/radio-backups" not in self.device.directories:
+            return 409, "Backup folder not found"
+        if mode == "create":
+            if self.exists(path):
+                return 409, "Destination already exists"
+        elif mode == "replace":
+            if path not in self.device.files or self.text_revision(self.device.files[path]) != revision:
+                return 409, "File changed; reload before saving"
+        else:
+            return 400, "Invalid file operation"
+        self.device.files[path] = bytes(data)
+        self.modified[path] = int(time.time())
+        return 200, {"ok": True}
+
     def stamp(self, path):
         if path in self.modified:
             return self.modified[path]
@@ -70,8 +107,6 @@ class PreviewFileManager:
         for folder, names in ((True, self.device.directories), (False, self.device.files)):
             for path in names:
                 if str(PurePosixPath(path).parent) != directory or PurePosixPath(path).name.startswith(".rr-"):
-                    continue
-                if directory == "/" and folder and PurePosixPath(path).name.lower() == "radio-backups":
                     continue
                 items.append({"name": PurePosixPath(path).name, "path": path, "directory": folder,
                               "bytes": 0 if folder else len(self.device.files[path]), "modified": self.stamp(path)})

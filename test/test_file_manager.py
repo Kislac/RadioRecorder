@@ -71,7 +71,7 @@ class FileRulesTests(unittest.TestCase):
       device.directories.add("/radio-backups")
       device.files["/radio-backups/saved.json"] = b"{}"
       root = device.api("GET", "/api/files", {"filter": "radio-backups"})[1]
-      self.assertEqual(root["items"], [])
+      self.assertEqual([item["name"] for item in root["items"]], ["radio-backups"])
       backups = device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]
       self.assertEqual([item["name"] for item in backups["items"]], ["saved.json"])
 
@@ -118,10 +118,10 @@ class FileRulesTests(unittest.TestCase):
       self.addCleanup(server.server_close)
       self.addCleanup(server.shutdown)
 
-      def request(method, path, data=None, raw=False):
+      def request(method, path, data=None, raw=False, headers=None):
         client = http.client.HTTPConnection(*server.server_address, timeout=5)
         body = data if raw else json.dumps(data) if data is not None else None
-        client.request(method, path, body, {"Content-Type": "application/octet-stream" if raw else "application/json"})
+        client.request(method, path, body, headers or {"Content-Type": "application/octet-stream" if raw else "application/json"})
         response = client.getresponse()
         result = response.status, response.read(), dict(response.getheaders())
         client.close()
@@ -148,6 +148,26 @@ class FileRulesTests(unittest.TestCase):
       self.assertIn("exact test folder removed", test_file_operations(
         "http://127.0.0.1:" + str(server.server_address[1]), SimpleNamespace(detail=lambda message: None)))
       self.assertFalse(any(path.startswith("/FileTest-") for path in server.device.directories))
+      destination = "/radio-backups/Edited file.json"
+      text_headers = {"Content-Type": "application/octet-stream", "X-RR-Confirm": "1",
+              "X-RR-Path": "/radio-backups/Edited%20file.json", "X-RR-Mode": "create"}
+      content = json.dumps({"description": "x" * 15000}).encode()
+      self.assertEqual(request("POST", "/api/files/text", content, True, text_headers)[0], 200)
+      self.assertEqual(server.device.files[destination], content)
+      self.assertEqual(request("POST", "/api/files/text", content, True, text_headers)[0], 409)
+      status, actual, headers = request("GET", "/api/files/text?path=%2Fradio-backups%2FEdited%20file.json")
+      self.assertEqual((status, actual), (200, content))
+      revision = headers["X-RR-Revision"]
+      replacement = b'{"description":"updated"}'
+      replacement_headers = {**text_headers, "X-RR-Mode": "replace", "X-RR-Revision": revision}
+      server.device.files[destination] = b'{"description":"other change"}'
+      self.assertEqual(request("POST", "/api/files/text", replacement, True, replacement_headers)[0], 409)
+      self.assertEqual(server.device.files[destination], b'{"description":"other change"}')
+      status, _, headers = request("GET", "/api/files/text?path=%2Fradio-backups%2FEdited%20file.json")
+      replacement_headers["X-RR-Revision"] = headers["X-RR-Revision"]
+      self.assertEqual(request("POST", "/api/files/text", replacement, True, replacement_headers)[0], 200)
+      self.assertEqual(server.device.files[destination], replacement)
+      self.assertEqual(request("POST", "/api/files/text", replacement, True, {**text_headers, "X-RR-Path": "/file.wav"})[0], 400)
 
     def test_native_path_sorting_and_bounded_page_rules(self):
         compiler = shutil.which("g++")
@@ -192,12 +212,13 @@ struct FakeFilesystem {
   std::set<std::string> directories = {"/"};
   bool failWrite = false;
   bool failTemporaryRename = false;
+  std::string failRenameFrom;
   unsigned writes = 0;
   bool exists(const char *path) { return files.count(path) || directories.count(path); }
   bool mkdir(const char *path) { return directories.insert(path).second; }
   bool remove(const char *path) { return files.erase(path) != 0; }
   bool rename(const char *from, const char *to) {
-    if (failTemporaryRename && std::string(from) == RadioDefaults::temporary) return false;
+    if ((failTemporaryRename && std::string(from) == RadioDefaults::temporary) || failRenameFrom == from) return false;
     if (!files.count(from) || exists(to)) return false;
     files[to] = files[from]; files.erase(from); return true;
   }
@@ -212,11 +233,13 @@ struct FakeFilesystem {
 
 int main() {
   assert(managedPathValid("/2026-11-01/record.wav"));
-  ManagedFileInfo backup; backup.name = "RADIO-BACKUPS"; backup.directory = true;
-  assert(managedFileHidden("/", backup));
-  assert(!managedFileHidden("/other", backup));
-  backup.directory = false;
-  assert(!managedFileHidden("/", backup));
+  std::string temporary, previous;
+  assert(managedRadioTextPaths("/radio-backups/My settings.json", temporary, previous));
+  assert(temporary == "/radio-backups/.rr-edit-new-My settings.json");
+  assert(previous == "/radio-backups/.rr-edit-old-My settings.json");
+  assert(!managedRadioTextPaths("/radio-backups/../recording.json", temporary, previous));
+  assert(!managedRadioTextPaths("/radio-backups/nested/file.json", temporary, previous));
+  assert(!managedRadioTextPaths("/recording.wav", temporary, previous));
   for (const char *path : {"/../x", "/x/", "/x//y", "/x/CON.txt", "/x/name.", "/x/name ", "/.rr-private", "/x/a?b"}) assert(!managedPathValid(path));
   assert(!managedDestinationValid("/folder", "/folder/child"));
   assert(!managedDestinationValid("/folder", "/FOLDER"));
@@ -268,6 +291,17 @@ int main() {
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
   assert(card.files[RadioDefaults::destination] == second && !card.exists(RadioDefaults::previous));
   assert(card.files["/radio-backups/My settings.json"] == "untouched");
+  const char *target = "/radio-backups/edit.json", *pending = "/radio-backups/.rr-edit-new-edit.json", *old = "/radio-backups/.rr-edit-old-edit.json";
+  card.files[target] = "original"; card.files[pending] = "changed";
+  card.failRenameFrom = pending;
+  assert(!managedTextCommit(card, target, pending, old, true, [&](const char *path) { return card.files[path] == "changed"; }));
+  assert(card.files[target] == "original" && card.files[pending] == "changed");
+  card.failRenameFrom.clear();
+  assert(!managedTextCommit(card, target, pending, old, true, [&](const char *) { return false; }));
+  assert(card.files[target] == "original" && !card.exists(old));
+  card.files[pending] = "changed";
+  assert(managedTextCommit(card, target, pending, old, true, [&](const char *path) { return card.files[path] == "changed"; }));
+  assert(card.files[target] == "changed" && !card.exists(old));
 }
 '''
         environment = dict(os.environ)
