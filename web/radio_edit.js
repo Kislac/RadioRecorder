@@ -28,6 +28,12 @@ let bulkWrite = null;
 const fieldLabels = {squelch:"0 SQL", save:"3 SAVE", vox:"4 VOX", backlight:"6 ABR", dualWatch:"7 TDR", beep:"8 BEEP", timeoutRaw:"9 TOT", voiceRaw:"14 VOICE", dtmfSidetoneRaw:"16 DTMFST", scanResumeRaw:"18 SC-REV", pttIdRaw:"19 PTT-ID", pttDelayRaw:"20 PTT-LT", displayARaw:"21 MDF-A", displayBRaw:"22 MDF-B", busyLockRaw:"23 BCL", autoLockRaw:"24 AUTOLK", standbyLedRaw:"29 WT-LED", rxLedRaw:"30 RX-LED", txLedRaw:"31 TX-LED", alarmModeRaw:"32 AL-MOD", txPriorityRaw:"34 TDR-AB", tailEliminateRaw:"35 STE", repeaterTailRaw:"36 RP-STE", repeaterDelayRaw:"37 RPT-RL", powerOnModeRaw:"38 PONMSG", rogerRaw:"39 ROGER", frequencyHz:"Frequency · MHz", offsetHz:"26 OFFSET · MHz", rxHz:"RX · MHz", txHz:"TX · MHz", rxToneRaw:"RX DCS/CTCSS", txToneRaw:"TX DCS/CTCSS", shiftRaw:"25 SFT-D", signalCodeRaw:"17 S-CODE", stepRaw:"1 STEP", powerRaw:"2 TXP", bandwidthRaw:"5 W/N", name:"Channel name", scanRaw:"Scan", channelA:"Channel A", channelB:"Channel B", workModeRaw:"VFO/MR", activeLineRaw:"Active line", keypadLockRaw:"Keypad lock", fmRadioEnabledRaw:"FM radio", aniCode:"15 ANI-ID", alarmCode:"Alarm code", aniModeRaw:"ANI transmit", toneOnRaw:"DTMF tone duration", toneOffRaw:"DTMF gap"};
 const choices = {voiceRaw:["Off","English","Chinese"], save:["Off","1:1","1:2","1:3","1:4"], dtmfSidetoneRaw:["OFF","DT-ST","ANI-ST","DT+ANI"], scanResumeRaw:["TO","CO","SE"], pttIdRaw:["OFF","BOT","EOT","BOTH"], aniModeRaw:["OFF","BOT","EOT","BOTH"], displayARaw:["CH","NAME","FREQ"], displayBRaw:["CH","NAME","FREQ"], shiftRaw:["OFF","+","-"], powerRaw:["HIGH","LOW"], stepRaw:["2.5 kHz","5 kHz","6.25 kHz","10 kHz","12.5 kHz","20 kHz","25 kHz","50 kHz"], alarmModeRaw:["SITE","TONE","CODE"], txPriorityRaw:["OFF","A","B"], powerOnModeRaw:["FULL","MSG"], activeLineRaw:["A","B"], workModeRaw:["VFO","MR"]};
 const queuedKey = change => `${change.group}:${change.index ?? ""}:${change.field}`;
+function formatQueuedValue(change) {
+  if (change.value === null) return "TX OFF";
+  const group = change.group.startsWith("vfo") ? "vfo" : change.group;
+  const field = fieldSchema.find(item => item.group === group && item.field === change.field);
+  return field?.kind === "frequency" ? (change.value / 1000000).toFixed(change.field === "offsetHz" ? 3 : 5) : change.value;
+}
 
 function selectedField() {
   const group = editGroup.value.startsWith("vfo") ? "vfo" : editGroup.value;
@@ -101,7 +107,7 @@ function renderQueued() {
   list.replaceChildren();
   queuedChanges.forEach((change, index) => {
     const item = document.createElement("li");
-    const label = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${change.value === null ? "TX OFF" : change.value}`;
+    const label = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${formatQueuedValue(change)}`;
     item.append(document.createTextNode(label));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -111,6 +117,7 @@ function renderQueued() {
     list.append(item);
   });
   document.getElementById("discardChanges").disabled = !queuedChanges.length;
+  if (!queuedChanges.length) document.getElementById("radioBackupWarning").hidden = true;
   writeRadio.disabled = busy || !queuedChanges.length || !wiring.checked;
   if (typeof syncMenuChanges === "function") syncMenuChanges();
   if (typeof renderChannelChanges === "function") renderChannelChanges();
@@ -239,11 +246,14 @@ function showRadioConfirmation(action) {
     !preflightEnabled.checked ? "Pre-write comparison is skipped. A stale snapshot may overwrite other settings in the same block. Same-model radios may share identifiers." :
     "Read-back is skipped. The result will not be verified; read the radio again before further changes.";
   radioConfirmWarning.hidden = action !== "write";
+  radioConfirmWarning.textContent = !document.getElementById("radioBackupWarning").hidden && action === "write" ?
+    "Download the original backup first. Do not disconnect power or cables while writing. UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting." :
+    "Download the original backup first. Do not disconnect power or cables while writing.";
   radioConfirmApply.textContent = action === "write" ? "Write to radio" : "Discard changes";
   radioConfirmList.replaceChildren();
   for (const change of queuedChanges) {
     const item = document.createElement("li");
-    item.textContent = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${change.value === null ? "TX OFF" : change.value}`;
+    item.textContent = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${formatQueuedValue(change)}`;
     radioConfirmList.append(item);
   }
   radioConfirmDialog.showModal();

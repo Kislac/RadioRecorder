@@ -1362,6 +1362,13 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertTrue(state["writeVerified"])
         self.assertEqual(state["settings"]["squelch"], 7)
 
+    def test_radio_default_backup_is_available_but_hidden_from_root(self):
+        device = PreviewDevice()
+        self.assertIn("/radio-backups/Default-PMR446.json", device.files)
+        self.assertNotIn("radio-backups", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
+        self.assertEqual(device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]["items"][0]["name"], "Default-PMR446.json")
+        self.assertNotIn("/radio-backups/Default-PMR446.json", PreviewDevice("missing-sd").files)
+
     def test_record_stop_and_audio_range(self):
         status, name, _ = self.request('/api/start', 'POST')
         self.assertEqual(status, 200)

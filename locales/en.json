@@ -621,6 +621,8 @@
     "Write radio settings?": "Write radio settings?",
     "Pre-write comparison": "Pre-write comparison",
     "Radio backups on SD": "Radio backups on SD",
+    "UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.": "UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.",
+    "Download the original backup first. Do not disconnect power or cables while writing. UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.": "Download the original backup first. Do not disconnect power or cables while writing. UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.",
     "Save contents": "Save contents",
     "Channels only": "Channels only",
     "Settings and channels": "Settings and channels",

@@ -158,7 +158,57 @@ class FileRulesTests(unittest.TestCase):
             self.skipTest("Host g++ required for file manager rules")
         harness = r'''
 #include <cassert>
+#include <map>
+#include <set>
 #include "file_rules.h"
+#include "radio_defaults.h"
+
+struct FakeFile {
+  std::string *data = nullptr;
+  bool directory = false;
+  bool valid = false;
+  bool *failWrite = nullptr;
+  unsigned *writes = nullptr;
+  size_t position = 0;
+  explicit operator bool() const { return valid; }
+  bool isDirectory() const { return directory; }
+  size_t size() const { return data ? data->size() : 0; }
+  size_t read(uint8_t *buffer, size_t count) {
+    size_t available = data->size() - position;
+    if (count > available) count = available;
+    std::memcpy(buffer, data->data() + position, count); position += count; return count;
+  }
+  size_t write(const uint8_t *buffer, size_t count) {
+    if (*failWrite) return 0;
+    data->append(reinterpret_cast<const char *>(buffer), count); ++*writes; return count;
+  }
+  void close() {}
+  void flush() {}
+};
+
+struct FakeFilesystem {
+  std::map<std::string, std::string> files;
+  std::set<std::string> directories = {"/"};
+  bool failWrite = false;
+  bool failTemporaryRename = false;
+  unsigned writes = 0;
+  bool exists(const char *path) { return files.count(path) || directories.count(path); }
+  bool mkdir(const char *path) { return directories.insert(path).second; }
+  bool remove(const char *path) { return files.erase(path) != 0; }
+  bool rename(const char *from, const char *to) {
+    if (failTemporaryRename && std::string(from) == RadioDefaults::temporary) return false;
+    if (!files.count(from) || exists(to)) return false;
+    files[to] = files[from]; files.erase(from); return true;
+  }
+  FakeFile open(const char *path, const char *mode) {
+    FakeFile file;
+    if (directories.count(path)) { file.valid = file.directory = true; return file; }
+    if (*mode == 'w') files[path].clear();
+    if (!files.count(path)) return file;
+    file.valid = true; file.data = &files[path]; file.failWrite = &failWrite; file.writes = &writes; return file;
+  }
+};
+
 int main() {
   assert(managedPathValid("/2026-11-01/record.wav"));
   ManagedFileInfo backup; backup.name = "RADIO-BACKUPS"; backup.directory = true;
@@ -190,6 +240,28 @@ int main() {
   assert(managedFileBefore(older, file, "size", true));
   file.modified=older.modified=0; file.name="REC00002.wav"; older.name="REC00001.wav";
   assert(managedFileBefore(file,older,"date",true));
+
+  FakeFilesystem card;
+  const std::string first(520, 'a'), second(520, 'b');
+  unsigned ticks = 0;
+  assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size(), [&ticks]() { ++ticks; }));
+  assert(ticks >= 9);
+  assert(card.files[RadioDefaults::destination] == first);
+  card.files["/radio-backups/My settings.json"] = "untouched";
+  unsigned initialWrites = card.writes;
+  assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size()));
+  assert(card.writes == initialWrites);
+  card.failWrite = true;
+  assert(!RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
+  assert(card.files[RadioDefaults::destination] == first && !card.exists(RadioDefaults::temporary));
+  card.failWrite = false; card.failTemporaryRename = true;
+  assert(!RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
+  assert(card.files[RadioDefaults::destination] == first && !card.exists(RadioDefaults::previous));
+  card.failTemporaryRename = false;
+  assert(card.rename(RadioDefaults::destination, RadioDefaults::previous));
+  assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
+  assert(card.files[RadioDefaults::destination] == second && !card.exists(RadioDefaults::previous));
+  assert(card.files["/radio-backups/My settings.json"] == "untouched");
 }
 '''
         environment = dict(os.environ)

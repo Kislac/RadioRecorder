@@ -134,7 +134,7 @@ function renderChannelChanges() {
     const changes = queuedChanges.filter(change => change.group === "channel" && change.index === Number(row.dataset.channel));
     row.lastElementChild.textContent = changes.map(change => {
       const label = fieldLabels[change.field] || change.field;
-      return `${window.RR_I18N ? window.RR_I18N.translate(label) : label}: ${change.value === null ? "TX OFF" : change.value}`;
+      return `${window.RR_I18N ? window.RR_I18N.translate(label) : label}: ${formatQueuedValue(change)}`;
     }).join(" · ");
   }
 }
@@ -148,6 +148,7 @@ function stageRadioBackup(backup) {
   queuedChanges = changes;
   editError.textContent = "";
   renderQueued();
+  document.getElementById("radioBackupWarning").hidden = backup.preset !== "PMR446" || !changes.length;
   document.getElementById("radioBackupStatus").textContent = changes.length ? `Loaded ${changes.length} pending changes.` : "Backup matches the radio; no changes needed.";
 }
 

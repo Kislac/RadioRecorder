@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 import wave
 import zipfile
 
-from scripts.web_assets import WEB_ROOT, load_languages, localize_document
+from scripts.web_assets import ROOT, WEB_ROOT, load_languages, localize_document
 from scripts.preview_files import PreviewFileManager
 from scripts.preview_auto import PreviewAutomaticRecording
 
@@ -126,6 +126,9 @@ class PreviewDevice:
         self.files = {"/REC00001.wav": self.wav, "/REC00002.wav": self.wav,
                   "/Archive/sample.wav": self.wav}
         self.directories = {"/Archive", "/performance-logs"}
+        if self.sd_ready:
+            self.directories.add("/radio-backups")
+            self.files["/radio-backups/Default-PMR446.json"] = (ROOT / "radio-defaults.json").read_bytes()
         self.file_manager = PreviewFileManager(self)
         self.recording_name = self.next_recording_name(self.record_source) if self.recording else ""
         self.playing = ""
@@ -332,7 +335,7 @@ class PreviewDevice:
                 if checking:
                     state["state"] = "checking"
                 if state["state"] == "done":
-                    state.update(firmware="PREVIEW ONLY", droppedByteWorkaround=False,
+                    state.update(firmware="N5R2407BFB297", droppedByteWorkaround=False,
                                  settings={"squelch": 3, "save": 1, "vox": 0, "backlight": 5,
                                            "dualWatch": 1, "beep": 0, "timeoutRaw": 3,
                                            "channelA": 0, "channelB": 1, "vfoAHz": 145500000,
@@ -343,6 +346,10 @@ class PreviewDevice:
                                            {"number": 1, "name": "UHF SIM", "rxHz": 433500000,
                                             "txHz": None, "rxToneRaw": 1, "txToneRaw": 106,
                                             "bandwidth": "Wide", "powerRaw": 0, "scan": False}])
+                    for index in range(2, 17):
+                        state["channels"].append({"number": index, "name": f"SIM{index:02d}", "rxHz": 433500000,
+                                                  "txHz": 433500000, "rxToneRaw": 0, "txToneRaw": 0,
+                                                  "bandwidth": "Wide", "powerRaw": 0, "scan": True})
                     state["settings"].update(stepRaw=1, voiceRaw=1, dtmfSidetoneRaw=3, scanResumeRaw=0,
                                              pttIdRaw=0, pttDelayRaw=5, displayARaw=2, displayBRaw=2,
                                              busyLockRaw=0, autoLockRaw=0, shiftRaw=0, standbyLedRaw=2,
@@ -620,7 +627,7 @@ class PreviewDevice:
                     field = next((field for field in schema if field["group"] == group and field["field"] == change["field"]), None)
                     if not field or not set(change) <= {"group", "field", "value", "index"}:
                         return 400, "Unsupported field"
-                    if group == "channel" and (type(change.get("index")) is not int or change["index"] not in (0, 1)):
+                    if group == "channel" and (type(change.get("index")) is not int or not any(channel["number"] == change["index"] for channel in state["channels"])):
                         return 400, "Channel unavailable"
                     value = change["value"]
                     if field["kind"] == "text":

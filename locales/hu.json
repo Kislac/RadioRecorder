@@ -621,6 +621,8 @@
     "Write radio settings?": "Rádióbeállítások írása?",
     "Pre-write comparison": "Előzetes összehasonlítás",
     "Radio backups on SD": "Rádiómentések az SD-kártyán",
+    "UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.": "Az UV-5R-rel a PMR446 engedélymentes szabályai szerint általában LOW fokozaton sem szabad adni. Adás előtt ellenőrizd a megfelelőséget.",
+    "Download the original backup first. Do not disconnect power or cables while writing. UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.": "Előbb töltsd le az eredeti mentést. Írás közben ne bontsd a tápot vagy a kábeleket. Az UV-5R-rel a PMR446 engedélymentes szabályai szerint általában LOW fokozaton sem szabad adni. Adás előtt ellenőrizd a megfelelőséget.",
     "Save contents": "Mentés tartalma",
     "Channels only": "Csak csatornák",
     "Settings and channels": "Beállítások és csatornák",

@@ -16,6 +16,25 @@ from scripts.web_assets import ROOT, PAGES, generate_languages, load_languages, 
 
 
 class LanguageTests(unittest.TestCase):
+    def test_radio_defaults_embedded_as_valid_json(self):
+        from scripts.web_assets import generate_radio_defaults
+        import json
+        import tempfile
+        expected = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"))
+        self.assertEqual(expected["firmware"], "N5R2407BFB297")
+        keys = [(item["group"], item.get("index"), item["field"]) for item in expected["changes"]]
+        self.assertEqual(len(keys), len(set(keys)))
+        for index in range(1, 17):
+            fields = {entry["field"]: entry["value"] for entry in expected["changes"]
+                      if entry["group"] == "channel" and entry["index"] == index}
+            frequency = 446006250 + (index - 1) * 12500
+            self.assertEqual((fields["rxHz"], fields["txHz"]), (frequency, frequency))
+            self.assertEqual((fields["bandwidthRaw"], fields["powerRaw"]), (0, 1))
+            self.assertEqual((fields["rxToneRaw"], fields["txToneRaw"], fields["pttIdRaw"]), (0, 0, 0))
+        with tempfile.TemporaryDirectory() as folder:
+            generated = generate_radio_defaults(Path(folder) / "defaults.h").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(generated.split('R"RR_DEFAULT(', 1)[1].split(')RR_DEFAULT"', 1)[0]), expected)
+
     def test_radio_menu_descriptions_and_check_have_translations(self):
         catalog = load_languages()["hu"]["web"]
         table = (ROOT / "web/radio_table.js").read_text(encoding="utf-8")

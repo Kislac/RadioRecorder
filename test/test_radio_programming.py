@@ -119,6 +119,7 @@ HARNESS = r"""
 #include <iostream>
 #include <fstream>
 #include <iomanip>
+#include <sstream>
 #include <algorithm>
 #include <deque>
 #include <vector>
@@ -132,6 +133,27 @@ bool pttTestActive() { return pttActive; }
 int main(int argc, char **argv) {
   assert(argc == 2 || argc == 3);
   std::string scenario = argv[1];
+  if (scenario == "default-fields") {
+    memset(image, 0xFF, sizeof(image));
+    for (unsigned index = 1; index <= 16; ++index) image[8 + index * 16] = 0;
+    std::string group, field, value;
+    int index;
+    while (std::cin >> group >> index >> field >> value) {
+      cJSON *item = change(group.c_str(), field.c_str(), field == "name" ? text(value.c_str()) : number(std::stoul(value)));
+      if (group == "channel") attach(item, "index", number(index));
+      if (!encodeChange(image, item)) { std::cerr << "Unsupported default: " << group << " " << field << std::endl; return 1; }
+    }
+    for (unsigned channel = 1; channel <= 16; ++channel) {
+      size_t offset = 8 + channel * 16;
+      uint32_t rx = 0, tx = 0;
+      assert(frequency(image + offset, rx) && frequency(image + offset + 4, tx));
+      assert(rx == 446006250U + (channel - 1) * 12500U && tx == rx);
+      assert((image[offset + 14] & 3) == 1 && !(image[offset + 15] & 0x40));
+      assert(image[offset + 8] == 0 && image[offset + 9] == 0 && image[offset + 10] == 0 && image[offset + 11] == 0);
+    }
+    std::cout << "PASS default-fields" << std::endl;
+    return 0;
+  }
   if (scenario == "connection" || scenario == "connection-idle" || scenario == "connection-failure" || scenario == "connection-refused") {
     memset(image, 0xA5, sizeof(image));
     phase = scenario == "connection-idle" ? Phase::idle : Phase::done;
@@ -520,6 +542,12 @@ class RadioProtocolTests(unittest.TestCase):
                                         timeout=5, env=self.environment)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("PASS " + scenario, result.stdout)
+      defaults = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"))
+      lines = ["{} {} {} {}".format(entry["group"], entry.get("index", -1), entry["field"], entry["value"]) for entry in defaults["changes"]]
+      result = subprocess.run([str(self.executable), "default-fields"], input="\n".join(lines), capture_output=True,
+                              text=True, timeout=5, env=self.environment)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+      self.assertIn("PASS default-fields", result.stdout)
 
     def test_captured_image_decodes_menu_settings_without_uart(self):
         capture = ROOT / "docs" / "uv5r-readonly.img"
@@ -547,6 +575,34 @@ class RadioProtocolTests(unittest.TestCase):
 
 
 class RadioMenuWebTests(unittest.TestCase):
+    def test_pmr_default_loads_against_supported_radio_schema(self):
+        from scripts.preview_web import radio_schema
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required for browser backup regression")
+        script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const backup=JSON.parse(fs.readFileSync('radio-defaults.json','utf8'));
+const schema=JSON.parse(process.argv[1]).fields;
+const state={firmware:'N5R2407BFB297',settings:{},vfoA:{},vfoB:{},channels:[]};
+for(let index=1;index<=16;index++)state.channels.push({number:index});
+for(const change of backup.changes){
+  const target=change.group==='channel'?state.channels.find(item=>item.number===change.index):state[change.group];
+  if(change.field==='bandwidthRaw'&&change.group==='channel')target.bandwidth=change.value?'Wide':'Narrow';
+  else target[change.field]=change.value;
+}
+const context=vm.createContext({backup,state,schema,menuToneValues:[]});
+vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),0);
+vm.runInContext('state.settings.squelch=3',context);
+assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),1);
+vm.runInContext('state.channels.pop()',context);
+assert.throws(()=>vm.runInContext('radioBackupChanges(backup,state,schema)',context),/missing channel/);
+"""
+        result = subprocess.run([node, "-e", script, json.dumps(radio_schema())], cwd=ROOT, capture_output=True,
+                                text=True, encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_radio_backup_categories_and_validation(self):
         node = shutil.which("node")
         if not node:
@@ -618,6 +674,9 @@ const discard=elements.get('discardChanges');
 const preflightEnabled=elements.get('preflightEnabled');
 const verifyAfterWrite=elements.get('verifyAfterWrite');
 verifyAfterWrite.checked=true;
+evaluate("fieldSchema=[{group:'channel',field:'rxHz',kind:'frequency'},{group:'vfo',field:'offsetHz',kind:'frequency'}]");
+assert.equal(evaluate("formatQueuedValue({group:'channel',field:'rxHz',value:446006250})"),'446.00625');
+assert.equal(evaluate("formatQueuedValue({group:'vfoA',field:'offsetHz',value:600000})"),'0.600');
 assert.equal(evaluate("makeWriteBatch(Array.from({length:40},(_,index)=>({group:'settings',field:'field'+index,value:index})),'abc12345',true,true).length"),32);
 evaluate("editorRevision='abc12345'; editor.hidden=false; queueMenuChange({group:'settings',field:'squelch',value:4})");
 assert.equal(write.disabled,false);

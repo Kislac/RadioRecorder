@@ -12,6 +12,8 @@
 #include "watchdog.h"
 #include "wifi_manager.h"
 #include "ptt_test.h"
+#include "radio_defaults.h"
+#include "radio_defaults.generated.h"
 #include "radio_programming.h"
 #include "radio_serial.h"
 #include "wav.h"
@@ -251,6 +253,9 @@ void setup() {
   initControls();
   bool sdReady = SD_MMC.setPins(39, 38, 40) && SD_MMC.begin("/sdcard", true, false) && SD_MMC.cardType() != CARD_NONE;
   appSetSdReady(sdReady);
+  if (sdReady && !RadioDefaults::synchronize(SD_MMC, reinterpret_cast<const uint8_t *>(kRadioDefaultJson), sizeof(kRadioDefaultJson) - 1,
+                                               []() { feedSystemWatchdog(); delay(1); }))
+    Serial.println("Radio default backup: SD synchronization failed");
   initAutomaticReplay(sdReady);
   if (sdReady) recorderSetRecordingsPresent(hasRecordings());
   performancePrimeLogCount();

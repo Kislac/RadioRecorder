@@ -1,0 +1,73 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+namespace RadioDefaults {
+static constexpr const char *directory = "/radio-backups";
+static constexpr const char *destination = "/radio-backups/Default-PMR446.json";
+static constexpr const char *temporary = "/radio-backups/.rr-default.tmp";
+static constexpr const char *previous = "/radio-backups/.rr-default.old";
+
+struct Noop { void operator()() const {} };
+
+template <typename Filesystem, typename Tick>
+bool matches(Filesystem &filesystem, const char *path, const uint8_t *content, size_t length, Tick &tick) {
+  auto file = filesystem.open(path, "r");
+  if (!file || file.isDirectory() || file.size() != length) { file.close(); return false; }
+  uint8_t buffer[256];
+  for (size_t offset = 0; offset < length;) {
+    size_t count = length - offset < sizeof(buffer) ? length - offset : sizeof(buffer);
+    if (file.read(buffer, count) != count || std::memcmp(buffer, content + offset, count)) { file.close(); return false; }
+    offset += count;
+    tick();
+  }
+  file.close();
+  return true;
+}
+
+template <typename Filesystem, typename Tick = Noop>
+bool synchronize(Filesystem &filesystem, const uint8_t *content, size_t length, Tick tick = Tick()) {
+  if (!content || !length) return false;
+  if (!filesystem.exists(directory) && !filesystem.mkdir(directory)) return false;
+  auto folder = filesystem.open(directory, "r");
+  if (!folder || !folder.isDirectory()) { folder.close(); return false; }
+  folder.close();
+  if (filesystem.exists(previous)) {
+    if (filesystem.exists(destination)) {
+      if (matches(filesystem, destination, content, length, tick)) {
+        if (!filesystem.remove(previous)) return false;
+      } else {
+        if (!filesystem.remove(destination) || !filesystem.rename(previous, destination)) return false;
+      }
+    } else if (!filesystem.rename(previous, destination)) return false;
+  }
+  if (matches(filesystem, destination, content, length, tick)) return true;
+  if (filesystem.exists(temporary) && !filesystem.remove(temporary)) return false;
+  auto file = filesystem.open(temporary, "w");
+  if (!file || file.isDirectory()) { file.close(); return false; }
+  for (size_t offset = 0; offset < length;) {
+    size_t count = length - offset < 256 ? length - offset : 256;
+    if (file.write(content + offset, count) != count) { file.close(); filesystem.remove(temporary); return false; }
+    offset += count;
+    tick();
+  }
+  file.flush();
+  file.close();
+  if (!matches(filesystem, temporary, content, length, tick)) { filesystem.remove(temporary); return false; }
+  bool hadPrevious = filesystem.exists(destination);
+  if (hadPrevious && !filesystem.rename(destination, previous)) { filesystem.remove(temporary); return false; }
+  if (!filesystem.rename(temporary, destination)) {
+    if (hadPrevious) filesystem.rename(previous, destination);
+    filesystem.remove(temporary);
+    return false;
+  }
+  if (!matches(filesystem, destination, content, length, tick)) {
+    filesystem.remove(destination);
+    if (hadPrevious) filesystem.rename(previous, destination);
+    return false;
+  }
+  return !hadPrevious || filesystem.remove(previous);
+}
+}

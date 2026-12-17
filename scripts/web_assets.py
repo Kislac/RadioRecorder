@@ -130,6 +130,19 @@ def generate_header(destination):
     return destination
 
 
+def generate_radio_defaults(destination):
+    defaults = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"), object_pairs_hook=unique_language_object)
+    payload = json.dumps(defaults, ensure_ascii=True, separators=(",", ":"))
+    if ')RR_DEFAULT"' in payload:
+        raise ValueError("C++ raw string delimiter occurs in radio defaults")
+    content = '#pragma once\nstatic const char kRadioDefaultJson[] PROGMEM = R"RR_DEFAULT(' + payload + ')RR_DEFAULT";\n'
+    destination = Path(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if not destination.exists() or destination.read_text(encoding="utf-8") != content:
+        destination.write_text(content, encoding="utf-8", newline="\n")
+    return destination
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".pio/generated/web_pages.generated.h")
