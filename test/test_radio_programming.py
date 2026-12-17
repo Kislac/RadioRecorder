@@ -135,7 +135,7 @@ int main(int argc, char **argv) {
   std::string scenario = argv[1];
   if (scenario == "default-fields") {
     memset(image, 0xFF, sizeof(image));
-    for (unsigned index = 1; index <= 16; ++index) image[8 + index * 16] = 0;
+    for (unsigned index = 0; index <= 16; ++index) image[8 + index * 16] = 0;
     std::string group, field, value;
     int index;
     while (std::cin >> group >> index >> field >> value) {
@@ -143,6 +143,10 @@ int main(int argc, char **argv) {
       if (group == "channel") attach(item, "index", number(index));
       if (!encodeChange(image, item)) { std::cerr << "Unsupported default: " << group << " " << field << std::endl; return 1; }
     }
+    uint32_t zeroRx = 0, zeroTx = 0;
+    assert(frequency(image + 8, zeroRx) && frequency(image + 12, zeroTx));
+    assert(zeroRx == 420420000U && zeroTx == zeroRx && (image[8 + 14] & 3) == 0);
+    assert(!memcmp(image + 0x1008, "420", 3));
     for (unsigned channel = 1; channel <= 16; ++channel) {
       size_t offset = 8 + channel * 16;
       uint32_t rx = 0, tx = 0;
@@ -268,6 +272,16 @@ int main(int argc, char **argv) {
     attach(parsedRequest, "id", number(42)); attach(parsedRequest, "command", text("hello"));
     for (char value : std::string("@RR {}\n")) assert(radioSerialConsume(value));
     assert(Serial.output.find("RR_REPLY 42 {\"protocol\":1}") != std::string::npos);
+    parsedRequest = new cJSON;
+    attach(parsedRequest, "id", number(43)); attach(parsedRequest, "command", text("default-backup"));
+    attach(parsedRequest, "offset", number(1)); attach(parsedRequest, "count", number(3));
+    for (char value : std::string("@RR {}\n")) assert(radioSerialConsume(value));
+    assert(numbers["offset"] == 1 && numbers["total"] == 6 && strings["data"] == "414D50");
+    parsedRequest = new cJSON;
+    attach(parsedRequest, "id", number(44)); attach(parsedRequest, "command", text("default-backup"));
+    attach(parsedRequest, "offset", number(0)); attach(parsedRequest, "count", number(129));
+    for (char value : std::string("@RR {}\n")) assert(radioSerialConsume(value));
+    assert(strings["error"] == "Invalid default backup range");
     std::cout << "PASS serial" << std::endl;
     return 0;
   }
@@ -513,6 +527,7 @@ class RadioProtocolTests(unittest.TestCase):
         (directory / "driver").mkdir()
         for name, content in {"Arduino.h": ARDUINO, "HardwareSerial.h": UART, "cJSON.h": JSON,
                               "app_control.h": "#pragma once\n",
+                              "radio_default_serial.h": "#pragma once\ninline bool radioDefaultReadChunk(uint32_t offset, uint32_t count, uint8_t *buffer, size_t &total, size_t &received, String &error) { const char value[] = \"SAMPLE\"; total = 6; if (offset >= total || !count || count > 128) { error = \"range\"; return false; } received = count < total - offset ? count : total - offset; memcpy(buffer, value + offset, received); return true; }\n",
                               "driver/gpio.h": "#pragma once\n#define GPIO_NUM_16 16\n#define GPIO_NUM_17 17\ninline void gpio_reset_pin(int) {}\n",
                               "harness.cpp": '#include "Arduino.h"\n' + HARNESS}.items():
             (directory / name).write_text(content, encoding="utf-8")
@@ -585,7 +600,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const backup=JSON.parse(fs.readFileSync('radio-defaults.json','utf8'));
 const schema=JSON.parse(process.argv[1]).fields;
 const state={firmware:'N5R2407BFB297',settings:{},vfoA:{},vfoB:{},channels:[]};
-for(let index=1;index<=16;index++)state.channels.push({number:index});
+for(let index=0;index<=16;index++)state.channels.push({number:index});
 for(const change of backup.changes){
   const target=change.group==='channel'?state.channels.find(item=>item.number===change.index):state[change.group];
   if(change.field==='bandwidthRaw'&&change.group==='channel')target.bandwidth=change.value?'Wide':'Narrow';

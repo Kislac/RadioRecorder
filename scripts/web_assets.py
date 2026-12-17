@@ -130,9 +130,13 @@ def generate_header(destination):
     return destination
 
 
-def generate_radio_defaults(destination):
+def radio_default_payload():
     defaults = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"), object_pairs_hook=unique_language_object)
-    payload = json.dumps(defaults, ensure_ascii=True, separators=(",", ":"))
+    return json.dumps(defaults, ensure_ascii=True, separators=(",", ":"))
+
+
+def generate_radio_defaults(destination):
+    payload = radio_default_payload()
     if ')RR_DEFAULT"' in payload:
         raise ValueError("C++ raw string delimiter occurs in radio defaults")
     content = '#pragma once\nstatic const char kRadioDefaultJson[] PROGMEM = R"RR_DEFAULT(' + payload + ')RR_DEFAULT";\n'

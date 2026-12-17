@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -9,6 +10,7 @@ import time
 
 from scripts.oled_viewer import find_device
 from scripts.test_support import TestRun
+from scripts.web_assets import radio_default_payload
 
 
 class RadioClient:
@@ -88,6 +90,25 @@ class RadioClient:
             output.extend(chunk)
         return bytes(output)
 
+    def default_backup(self):
+        output = bytearray()
+        total = None
+        while total is None or len(output) < total:
+            offset = len(output)
+            response = self.request("default-backup", offset=offset, count=128)
+            reported = response.get("total")
+            if (type(reported) is not int or not 1 <= reported <= 262144 or
+                    type(response.get("offset")) is not int or response["offset"] != offset or
+                    total is not None and reported != total):
+                raise ValueError("Invalid or changed SD default backup length or offset")
+            total = reported
+            data = response.get("data")
+            expected = min(128, total - offset)
+            if not isinstance(data, str) or not re.fullmatch(r"[0-9a-fA-F]*", data) or len(data) != expected * 2:
+                raise ValueError("Invalid or incomplete SD default backup chunk")
+            output.extend(bytes.fromhex(data))
+        return bytes(output)
+
 
 def load_patch(path):
     text = Path(path).read_text(encoding="utf-8-sig")
@@ -135,6 +156,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("status", help="Read ESP status only; does not activate radio UART")
     commands.add_parser("schema", help="List writable groups, fields and ranges")
+    default_backup = commands.add_parser("default-backup", help="Read and compare the managed SD default over USB")
+    default_backup.add_argument("--show", action="store_true", help="Print the complete JSON read from the SD card")
     read = commands.add_parser("read", help="Clone radio and save JSON/image/patch template")
     read.add_argument("--confirm-read", default="CANCEL")
     read.add_argument("--output", type=Path, help="New directory for backup files")
@@ -170,6 +193,26 @@ def main(argv=None):
             raise RuntimeError("Unsupported ESP serial protocol")
         if ready and command in ("status", "schema"):
             run.case(command, lambda: client.request(command), result_formatter=format_json)
+        elif ready and command == "default-backup":
+            read_ok, data = run.case("read SD default backup", client.default_backup,
+                                     result_formatter=lambda value: f"{len(value)} bytes; SHA-256 {hashlib.sha256(value).hexdigest()}")
+            if read_ok:
+                stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+                path = run.log_path.parent / ("default-backup-" + stamp + ".json")
+                def save_readback():
+                    with path.open("xb") as output:
+                        output.write(data)
+                    return str(path)
+                run.case("save SD readback", save_readback)
+                def verify_default():
+                    if data != radio_default_payload().encode("ascii"):
+                        raise ValueError("SD default differs from the firmware source")
+                    document = json.loads(data)
+                    channels = {item["index"] for item in document["changes"] if item["group"] == "channel"}
+                    return f"exact content match; {len(channels)} channels; {len(document['changes'])} settings"
+                run.case("compare SD default with source", verify_default)
+                if args.show:
+                    run.log("SD_DEFAULT_JSON:\n" + json.dumps(json.loads(data), ensure_ascii=False, indent=2))
         elif ready:
             valid, state = run.case("read radio", client.read_radio, result_formatter=format_json)
             if valid:

@@ -11,6 +11,22 @@ static constexpr const char *temporary = "/radio-backups/.rr-default.tmp";
 static constexpr const char *previous = "/radio-backups/.rr-default.old";
 
 struct Noop { void operator()() const {} };
+enum class ReadStatus { ok, missing, invalidRange, failed };
+
+template <typename Filesystem>
+ReadStatus readChunk(Filesystem &filesystem, uint32_t offset, uint8_t *buffer, size_t capacity, size_t &total, size_t &received) {
+  total = received = 0;
+  if (!buffer || !capacity || capacity > 128) return ReadStatus::invalidRange;
+  auto file = filesystem.open(destination, "r");
+  if (!file || file.isDirectory()) { file.close(); return ReadStatus::missing; }
+  total = file.size();
+  if (!total || total > 262144 || offset >= total) { file.close(); return ReadStatus::invalidRange; }
+  size_t count = total - offset < capacity ? total - offset : capacity;
+  if (!file.seek(offset) || file.read(buffer, count) != count) { file.close(); return ReadStatus::failed; }
+  file.close();
+  received = count;
+  return ReadStatus::ok;
+}
 
 template <typename Filesystem, typename Tick>
 bool matches(Filesystem &filesystem, const char *path, const uint8_t *content, size_t length, Tick &tick) {

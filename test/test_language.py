@@ -24,11 +24,20 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual(expected["firmware"], "N5R2407BFB297")
         keys = [(item["group"], item.get("index"), item["field"]) for item in expected["changes"]]
         self.assertEqual(len(keys), len(set(keys)))
+        settings = {entry["field"]: entry["value"] for entry in expected["changes"] if entry["group"] == "settings"}
+        for field in ("dualWatch", "beep", "voiceRaw", "alarmModeRaw"):
+            self.assertEqual(settings[field], 0)
+        self.assertEqual((settings["displayARaw"], settings["displayBRaw"]), (1, 1))
+        self.assertEqual((settings["tailEliminateRaw"], settings["repeaterTailRaw"]), (1, 5))
+        channel_zero = {entry["field"]: entry["value"] for entry in expected["changes"]
+                        if entry["group"] == "channel" and entry["index"] == 0}
+        self.assertEqual(channel_zero, {"rxHz": 420420000, "txHz": 420420000, "name": "420", "powerRaw": 0})
         for index in range(1, 17):
             fields = {entry["field"]: entry["value"] for entry in expected["changes"]
                       if entry["group"] == "channel" and entry["index"] == index}
             frequency = 446006250 + (index - 1) * 12500
             self.assertEqual((fields["rxHz"], fields["txHz"]), (frequency, frequency))
+            self.assertEqual(fields["name"], f"PMR{index}")
             self.assertEqual((fields["bandwidthRaw"], fields["powerRaw"]), (0, 1))
             self.assertEqual((fields["rxToneRaw"], fields["txToneRaw"], fields["pttIdRaw"]), (0, 0, 0))
         with tempfile.TemporaryDirectory() as folder:

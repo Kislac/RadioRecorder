@@ -173,6 +173,7 @@ struct FakeFile {
   explicit operator bool() const { return valid; }
   bool isDirectory() const { return directory; }
   size_t size() const { return data ? data->size() : 0; }
+  bool seek(size_t offset) { if (!data || offset > data->size()) return false; position = offset; return true; }
   size_t read(uint8_t *buffer, size_t count) {
     size_t available = data->size() - position;
     if (count > available) count = available;
@@ -247,6 +248,11 @@ int main() {
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size(), [&ticks]() { ++ticks; }));
   assert(ticks >= 9);
   assert(card.files[RadioDefaults::destination] == first);
+  uint8_t readBuffer[128]; size_t total = 0, received = 0;
+  assert(RadioDefaults::readChunk(card, 500, readBuffer, sizeof(readBuffer), total, received) == RadioDefaults::ReadStatus::ok);
+  assert(total == 520 && received == 20 && readBuffer[0] == 'a' && readBuffer[19] == 'a');
+  assert(RadioDefaults::readChunk(card, 520, readBuffer, sizeof(readBuffer), total, received) == RadioDefaults::ReadStatus::invalidRange);
+  assert(RadioDefaults::readChunk(card, 0, readBuffer, 129, total, received) == RadioDefaults::ReadStatus::invalidRange);
   card.files["/radio-backups/My settings.json"] = "untouched";
   unsigned initialWrites = card.writes;
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size()));

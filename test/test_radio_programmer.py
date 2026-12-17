@@ -77,6 +77,44 @@ class RadioClientTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "snapshot changed"):
             RadioClient(SerialDevice(handler)).image("deadbeef")
 
+    def test_default_backup_reads_short_last_chunk_and_rejects_changed_responses(self):
+        data = bytes(range(256)) + b"radio default"
+        def handler(request):
+            offset = request["offset"]
+            return {"offset": offset, "total": len(data), "data": data[offset:offset + request["count"]].hex()}
+        device = SerialDevice(handler)
+        self.assertEqual(RadioClient(device).default_backup(), data)
+        self.assertTrue(all(request["command"] == "default-backup" for request in device.commands))
+        def changed(request):
+            response = handler(request)
+            if request["offset"]:
+                response["total"] += 1
+            return response
+        with self.assertRaisesRegex(ValueError, "changed"):
+            RadioClient(SerialDevice(changed)).default_backup()
+        with self.assertRaisesRegex(ValueError, "chunk"):
+            RadioClient(SerialDevice(lambda request: {"offset": 0, "total": 2, "data": "00"})).default_backup()
+
+    def test_default_backup_command_saves_and_compares_without_radio_read(self):
+        data = b'{"changes":[{"group":"channel","index":1}]}'
+        device = Mock(port="COM3")
+        client = Mock()
+        client.request.return_value = {"protocol": 1}
+        client.default_backup.return_value = data
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("scripts.radio_programmer.find_device", return_value=device), \
+                patch("scripts.radio_programmer.RadioClient", return_value=client), \
+                patch("scripts.radio_programmer.radio_default_payload", return_value=data.decode()), redirect_stdout(output):
+            self.assertEqual(main(["--log-dir", temporary, "--port", "COM3", "default-backup", "--show"]), 0)
+            saved = list((Path(temporary) / "radio-programmer").glob("default-backup-*.json"))
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0].read_bytes(), data)
+            self.assertIn("exact content match; 1 channels", output.getvalue())
+            self.assertIn("SD_DEFAULT_JSON:", output.getvalue())
+            client.read_radio.assert_not_called()
+        device.close.assert_called_once()
+
     def test_snapshot_is_saved_without_overwriting(self):
         device = SerialDevice(lambda request: {"offset": request["offset"], "total": 6472,
                                                "revision": "12345678", "data": "00" * request["count"]})

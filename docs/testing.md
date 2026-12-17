@@ -31,6 +31,7 @@ Külső címnél az API a megadott HTTP-porton (általában 80), a fájlátvitel
 | Firmware build | `pio run -e esp32-s3-devkitc-1` | Csak fordítás, nem feltöltés |
 | Soros eszköz smoke | `python -m scripts.test_device --port COM3` | Read-only; `--port` elhagyható |
 | SD WAV-ok listája | `python -m scripts.test_device --port COM3 --list-wav` | Read-only, legfeljebb 128 könyvtárbejegyzés (firmware 0.1.60+) |
+| SD rádióalapfájl ellenőrzése | `python -m scripts.radio_programmer --port COM3 default-backup --show` | A rögzített alapfájlt USB-n kiolvassa és összehasonlítja, a PC-s másolat `.test-logs/` alá kerül; nincs rádió- vagy SD-írás |
 | Soros rádiós lejátszás | `python -m scripts.test_device --port COM3 --play-radio /2026-10-28/MinMan261028_235513.wav` | Opt-in: meglévő SD WAV olvasása és GPIO10 PTT aktiválása; csatlakoztatott rádión adást indít, nincs SD-írás |
 | Soros felvétel | `python -m scripts.test_device --record --port COM3` | WAV létrehozása, ellenőrzése, pontos fájl törlése |
 | OLED kijelző | `python -m scripts.test_device --display-only --port COM3` | Menü bejárása, nincs felvétel |

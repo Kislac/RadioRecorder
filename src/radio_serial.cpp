@@ -1,6 +1,7 @@
 #include "radio_serial.h"
 #include "radio_programming.h"
 #include "radio_patch.h"
+#include "radio_default_serial.h"
 #include "app_control.h"
 #include <Arduino.h>
 #include <cJSON.h>
@@ -66,6 +67,31 @@ void execute() {
     else if (!payload || !radioProgrammingWriteJson(payload, error)) reject(id, error.length() ? error.c_str() : "Invalid patch");
     else respond(id, radioProgrammingJson(false));
     cJSON_free(payload);
+  } else if (!strcmp(name, "default-backup")) {
+    uint32_t offset = 0, count = 0;
+    uint8_t data[128];
+    size_t total = 0, received = 0;
+    String error;
+    if (!requestInteger(cJSON_GetObjectItemCaseSensitive(request, "offset"), 262143, offset) ||
+        !requestInteger(cJSON_GetObjectItemCaseSensitive(request, "count"), 128, count) || !count ||
+        !radioDefaultReadChunk(offset, count, data, total, received, error)) {
+      reject(id, error.length() ? error.c_str() : "Invalid default backup range");
+    } else {
+      const char alphabet[] = "0123456789ABCDEF";
+      char hex[257] = {};
+      for (size_t index = 0; index < received; ++index) {
+        hex[index * 2] = alphabet[data[index] >> 4];
+        hex[index * 2 + 1] = alphabet[data[index] & 15];
+      }
+      cJSON *root = cJSON_CreateObject();
+      cJSON_AddNumberToObject(root, "offset", offset);
+      cJSON_AddNumberToObject(root, "total", total);
+      cJSON_AddStringToObject(root, "data", hex);
+      char *json = cJSON_PrintUnformatted(root);
+      respond(id, json ? json : "{}");
+      cJSON_free(json);
+      cJSON_Delete(root);
+    }
   } else if (!strcmp(name, "image")) {
     size_t length = 0;
     const uint8_t *image = radioProgrammingImage(length);
