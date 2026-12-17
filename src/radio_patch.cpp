@@ -4,6 +4,21 @@
 #include <cmath>
 
 namespace {
+uint8_t prepared[0x1948] = {};
+bool stageActive = false;
+char stageToken[17] = {};
+char stageRevision[9] = {};
+uint32_t stageTouched = 0;
+uint16_t stageCount = 0;
+uint16_t stageSequence = 0;
+bool stageSkipPreflight = false;
+bool stageVerifyAfterWrite = true;
+
+bool stageBusy() {
+  if (stageActive && millis() - stageTouched > 120000UL) stageActive = false;
+  return stageActive;
+}
+
 enum class Encoding { byte, word, frequency, digits, text, dtmf };
 struct Field {
   const char *group;
@@ -212,6 +227,7 @@ String radioPatchSchemaJson() {
 }
 
 bool radioProgrammingWriteJson(const String &payload, String &error) {
+  if (stageBusy()) { error = "Another radio patch is being prepared"; return false; }
   if (payload.length() > 4096) { error = "Patch exceeds 4096 bytes"; return false; }
   cJSON *root = cJSON_ParseWithOpts(payload.c_str(), nullptr, true);
   const char *const keys[] = {"revision", "changes", "skipPreflight", "verifyAfterWrite", "verifyChangedOnly"};
@@ -222,7 +238,6 @@ bool radioProgrammingWriteJson(const String &payload, String &error) {
   cJSON *changedOnly = cJSON_GetObjectItemCaseSensitive(root, "verifyChangedOnly");
   size_t length = 0;
   const uint8_t *source = radioProgrammingImage(length);
-  static uint8_t prepared[0x1948];
   bool valid = source && length == sizeof(prepared) && knownKeys(root, keys, 5) && cJSON_IsString(revision) &&
                (!skip || cJSON_IsBool(skip)) && (!verify || cJSON_IsBool(verify)) &&
                (!changedOnly || cJSON_IsBool(changedOnly)) &&
@@ -238,4 +253,63 @@ bool radioProgrammingWriteJson(const String &payload, String &error) {
                                             changedOnly && cJSON_IsTrue(changedOnly));
   cJSON_Delete(root);
   return started;
+}
+
+bool radioProgrammingStageJson(const String &payload, String &error, bool &started) {
+  started = false;
+  if (payload.length() > 4096) { error = "Patch exceeds 4096 bytes"; return false; }
+  cJSON *root = cJSON_ParseWithOpts(payload.c_str(), nullptr, true);
+  const char *const keys[] = {"action", "token", "revision", "sequence", "changes", "skipPreflight", "verifyAfterWrite"};
+  cJSON *action = cJSON_GetObjectItemCaseSensitive(root, "action");
+  cJSON *token = cJSON_GetObjectItemCaseSensitive(root, "token");
+  cJSON *revision = cJSON_GetObjectItemCaseSensitive(root, "revision");
+  cJSON *sequence = cJSON_GetObjectItemCaseSensitive(root, "sequence");
+  cJSON *changes = cJSON_GetObjectItemCaseSensitive(root, "changes");
+  cJSON *skip = cJSON_GetObjectItemCaseSensitive(root, "skipPreflight");
+  cJSON *verify = cJSON_GetObjectItemCaseSensitive(root, "verifyAfterWrite");
+  bool active = stageBusy();
+  bool valid = knownKeys(root, keys, 7) && cJSON_IsString(action) && cJSON_IsString(token) &&
+               strlen(token->valuestring) == 16 && strspn(token->valuestring, "0123456789abcdef") == 16;
+  if (valid && !strcmp(action->valuestring, "begin")) {
+    size_t length = 0;
+    const uint8_t *source = radioProgrammingImage(length);
+    valid = !active && cJSON_IsString(revision) && cJSON_IsBool(skip) && cJSON_IsBool(verify) &&
+            !sequence && !changes && source && length == sizeof(prepared) && radioProgrammingCanWrite() &&
+            radioProgrammingRevision() == revision->valuestring;
+    if (valid) {
+      memcpy(prepared, source, length);
+      memcpy(stageToken, token->valuestring, sizeof(stageToken));
+      memcpy(stageRevision, revision->valuestring, sizeof(stageRevision));
+      stageSkipPreflight = cJSON_IsTrue(skip);
+      stageVerifyAfterWrite = cJSON_IsTrue(verify);
+      stageCount = stageSequence = 0;
+      stageActive = true;
+    }
+  } else if (valid && !strcmp(action->valuestring, "cancel")) {
+    valid = active && !strcmp(stageToken, token->valuestring) && !revision && !sequence && !changes && !skip && !verify;
+    if (valid) stageActive = false;
+  } else if (valid && (!strcmp(action->valuestring, "append") || !strcmp(action->valuestring, "commit"))) {
+    uint32_t chunk = 0;
+    valid = active && !strcmp(stageToken, token->valuestring) && cJSON_IsString(revision) &&
+            !strcmp(stageRevision, revision->valuestring) && radioProgrammingRevision() == stageRevision &&
+            integer(sequence, 2000, chunk) && chunk == stageSequence && !skip && !verify;
+    if (valid && !strcmp(action->valuestring, "append")) {
+      int count = cJSON_IsArray(changes) ? cJSON_GetArraySize(changes) : 0;
+      valid = count > 0 && count <= 32 && stageCount + count <= 2000;
+      for (cJSON *change = valid ? changes->child : nullptr; change && valid; change = change->next) valid = encodeChange(prepared, change);
+      if (valid) { stageCount += count; ++stageSequence; }
+      else stageActive = false;
+    } else if (valid) {
+      valid = !changes && stageCount > 0;
+      if (valid) {
+        started = radioProgrammingWriteImage(prepared, sizeof(prepared), stageRevision, error, stageSkipPreflight, stageVerifyAfterWrite);
+        valid = started;
+        stageActive = false;
+      }
+    }
+  } else valid = false;
+  if (valid && stageActive) stageTouched = millis();
+  if (!valid && !error.length()) error = "Invalid, expired or stale radio patch stage";
+  cJSON_Delete(root);
+  return valid;
 }

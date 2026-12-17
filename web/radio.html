@@ -22,6 +22,7 @@
         <p id="connectionStatus" role="status" aria-live="polite"></p>
       </section>
       <p id="radioStatus" role="status" aria-live="polite">Loading status...</p>
+      <p id="radioBatchStatus" role="status" aria-live="polite"></p>
       <p id="radioReadDuration" role="status"></p>
       <progress id="progress" value="0" max="6464" aria-label="Read progress"></progress>
       <p id="writeAvailability" role="status"></p>
@@ -35,6 +36,7 @@
           <button id="radioBackupRefresh" type="button">Refresh backups</button>
           <button id="radioBackupLoad" type="button" disabled>Load values</button>
         </div>
+        <p id="radioBackupProgress" class="radio-backup-progress" role="status" aria-live="polite" hidden><span class="radio-spinner" aria-hidden="true"></span><span id="radioBackupProgressText"></span></p>
         <p id="radioBackupStatus" role="status"></p>
         <p id="radioBackupWarning" class="warning" hidden>UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.</p>
       </section>

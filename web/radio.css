@@ -34,6 +34,10 @@ tbody tr:nth-child(even) { background: #1c373a; }
 .radio-write-options { display: grid; gap: 10px; margin: 16px 0; }
 .radio-backup-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .radio-backup-actions label { display: grid; gap: 5px; }
+.radio-backup-progress:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+.radio-spinner { width: 16px; height: 16px; flex: 0 0 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: radio-spin .8s linear infinite; }
+@keyframes radio-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .radio-spinner { animation: none; } }
 .setting-result { display: inline-block; min-width: 1.2em; font-weight: bold; }
 .setting-result.success { color: #43d798; animation: radio-result-in .25s ease-out; }
 .setting-result.failure { color: #ff6c70; animation: radio-result-in .25s ease-out; }

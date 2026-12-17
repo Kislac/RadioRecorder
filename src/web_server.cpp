@@ -879,6 +879,20 @@ void initWeb() {
     server.sendHeader("Cache-Control", "no-store");
     server.send(200, "application/json", radioPatchSchemaJson());
   });
+  server.on("/api/radio/stage", HTTP_POST, []() {
+    wifiManagerNotifyActivity();
+    if (server.arg("confirm") != "WRITE UV5R") { server.send(400, "text/plain", "WRITE UV5R confirmation required"); return; }
+    String origin = server.header("Origin");
+    if (!server.header("Content-Type").startsWith("application/json") ||
+        (origin.length() && origin != "http://" + server.hostHeader())) {
+      server.send(403, "text/plain", "Same-origin JSON request required"); return;
+    }
+    String error;
+    bool started = false;
+    if (!radioProgrammingStageJson(server.arg("plain"), error, started)) { server.send(409, "text/plain", error); return; }
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(started ? 202 : 200, "application/json", started ? radioProgrammingJson(false) : "{\"ok\":true}");
+  });
   server.on("/api/radio/write", HTTP_POST, []() {
     wifiManagerNotifyActivity();
     if (server.arg("confirm") != "WRITE UV5R") { server.send(400, "text/plain", "WRITE UV5R confirmation required"); return; }

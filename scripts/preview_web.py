@@ -51,6 +51,28 @@ def radio_schema():
                         for group, values in groups.items() for field, maximum in values.items()]}
 
 
+def radio_change_error(changes, state):
+    schema = radio_schema()["fields"]
+    for change in changes:
+        if not isinstance(change, dict) or not {"group", "field", "value"} <= set(change):
+            return "Invalid change"
+        group = "vfo" if change["group"] in ("vfoA", "vfoB") else change["group"]
+        field = next((item for item in schema if item["group"] == group and item["field"] == change["field"]), None)
+        if not field or not set(change) <= {"group", "field", "value", "index"}:
+            return "Unsupported field"
+        if group == "channel" and (type(change.get("index")) is not int or not any(channel["number"] == change["index"] for channel in state["channels"])):
+            return "Channel unavailable"
+        value = change["value"]
+        if field["kind"] == "text":
+            if not isinstance(value, str) or len(value) > field["max"] or not value.isascii():
+                return "Invalid text"
+        elif value is None and group == "channel" and change["field"] == "txHz":
+            pass
+        elif type(value) is not int or not 0 <= value <= field["max"]:
+            return "Invalid number"
+    return ""
+
+
 def safe_sd_path(path):
     return (path == "/" or path.startswith("/") and len(path) <= 220 and
             all(segment not in ("", ".", "..") and not any(ord(character) < 32 or character in '\\:\"\x7f'
@@ -146,6 +168,8 @@ class PreviewDevice:
         self.radio_skip_preflight = False
         self.radio_verify_after_write = True
         self.radio_verify_changed_only = False
+        self.radio_stage = None
+        self.radio_write_sessions = 0
         self.scan_started = None
         self.pending_network = None
         self.wifi = {"mode": "AP", "ssid": "RadioRecorder", "ip": "192.168.4.1", "apSsid": "RadioRecorder", "apIp": "192.168.4.1", "staSsid": "", "staIp": "",
@@ -603,11 +627,68 @@ class PreviewDevice:
                     return 409, "Radio or PTT already active"
                 self.radio_check_started = time.monotonic()
                 return 202, self.api("GET", "/api/radio", {})[1]
+            if path == "/api/radio/stage":
+                if params.get("confirm") != "WRITE UV5R":
+                    return 400, "WRITE UV5R confirmation required"
+                action, token = params.get("action"), params.get("token")
+                if self.radio_stage and time.monotonic() - self.radio_stage["touched"] > 120:
+                    self.radio_stage = None
+                if not isinstance(token, str) or not re.fullmatch(r"[0-9a-f]{16}", token):
+                    return 409, "Invalid, expired or stale radio patch stage"
+                state = self.api("GET", "/api/radio", {})[1]
+                if action == "begin":
+                    if (set(params) != {"confirm", "action", "token", "revision", "skipPreflight", "verifyAfterWrite"} or
+                            self.radio_stage or state["state"] != "done" or params["revision"] != state["revision"] or
+                            type(params["skipPreflight"]) is not bool or type(params["verifyAfterWrite"]) is not bool):
+                        return 409, "Invalid, expired or stale radio patch stage"
+                    self.radio_stage = {"token": token, "revision": params["revision"], "sequence": 0, "changes": [],
+                                        "skipPreflight": params["skipPreflight"], "verifyAfterWrite": params["verifyAfterWrite"],
+                                        "touched": time.monotonic()}
+                    return 200, {"ok": True}
+                stage = self.radio_stage
+                if action == "cancel":
+                    if not stage or stage["token"] != token or set(params) != {"confirm", "action", "token"}:
+                        return 409, "Invalid, expired or stale radio patch stage"
+                    self.radio_stage = None
+                    return 200, {"ok": True}
+                if (action not in ("append", "commit") or not stage or stage["token"] != token or
+                        params.get("revision") != stage["revision"] or state["state"] != "done" or
+                        state["revision"] != stage["revision"] or type(params.get("sequence")) is not int or
+                        params["sequence"] != stage["sequence"]):
+                    return 409, "Invalid, expired or stale radio patch stage"
+                if action == "append":
+                    changes = params.get("changes")
+                    if (set(params) != {"confirm", "action", "token", "revision", "sequence", "changes"} or
+                            not isinstance(changes, list) or not 1 <= len(changes) <= 32 or
+                            len(stage["changes"]) + len(changes) > 2000 or radio_change_error(changes, state)):
+                        self.radio_stage = None
+                        return 409, "Invalid, expired or stale radio patch stage"
+                    stage["changes"].extend(changes)
+                    stage["sequence"] += 1
+                    stage["touched"] = time.monotonic()
+                    return 200, {"ok": True}
+                if set(params) != {"confirm", "action", "token", "revision", "sequence"} or not stage["changes"]:
+                    return 409, "Invalid, expired or stale radio patch stage"
+                if self.ptt_until or self.ptt_latched:
+                    self.radio_stage = None
+                    return 409, "Read supported radio first; radio/PTT may be busy"
+                self.radio_changes.extend(stage["changes"])
+                self.radio_revision += 1
+                self.radio_started = time.monotonic()
+                self.radio_write = True
+                self.radio_write_sessions += 1
+                self.radio_skip_preflight = stage["skipPreflight"]
+                self.radio_verify_after_write = stage["verifyAfterWrite"]
+                self.radio_verify_changed_only = False
+                self.radio_stage = None
+                return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/radio/write":
                 if params.get("confirm") != "WRITE UV5R":
                     return 400, "WRITE UV5R confirmation required"
                 state = self.api("GET", "/api/radio", {})[1]
-                if state["state"] != "done" or self.ptt_until or self.ptt_latched:
+                if self.radio_stage and time.monotonic() - self.radio_stage["touched"] > 120:
+                    self.radio_stage = None
+                if self.radio_stage or state["state"] != "done" or self.ptt_until or self.ptt_latched:
                     return 409, "Read radio first; radio or PTT busy"
                 patch = json.loads(params.get("patch", "{}"))
                 if (not isinstance(patch, dict) or not {"revision", "changes"} <= set(patch) or
@@ -619,28 +700,14 @@ class PreviewDevice:
                         not 1 <= len(patch["changes"]) <= 32 or
                         patch.get("verifyChangedOnly", False) and (len(patch["changes"]) != 1 or not patch.get("verifyAfterWrite", True))):
                     return 409, "Invalid patch or stale revision"
-                schema = radio_schema()["fields"]
-                for change in patch["changes"]:
-                    if not isinstance(change, dict) or not {"group", "field", "value"} <= set(change):
-                        return 400, "Invalid change"
-                    group = "vfo" if change["group"] in ("vfoA", "vfoB") else change["group"]
-                    field = next((field for field in schema if field["group"] == group and field["field"] == change["field"]), None)
-                    if not field or not set(change) <= {"group", "field", "value", "index"}:
-                        return 400, "Unsupported field"
-                    if group == "channel" and (type(change.get("index")) is not int or not any(channel["number"] == change["index"] for channel in state["channels"])):
-                        return 400, "Channel unavailable"
-                    value = change["value"]
-                    if field["kind"] == "text":
-                        if not isinstance(value, str) or len(value) > field["max"] or not value.isascii():
-                            return 400, "Invalid text"
-                    elif value is None and group == "channel" and change["field"] == "txHz":
-                        pass
-                    elif type(value) is not int or not 0 <= value <= field["max"]:
-                        return 400, "Invalid number"
+                error = radio_change_error(patch["changes"], state)
+                if error:
+                    return 400, error
                 self.radio_changes.extend(patch["changes"])
                 self.radio_revision += 1
                 self.radio_started = time.monotonic()
                 self.radio_write = True
+                self.radio_write_sessions += 1
                 self.radio_skip_preflight = patch.get("skipPreflight", False)
                 self.radio_verify_after_write = patch.get("verifyAfterWrite", True)
                 self.radio_verify_changed_only = patch.get("verifyChangedOnly", False)

@@ -69,7 +69,8 @@ function showError(error) {
   radioStatus.classList.add("error");
 }
 async function request(path, options) {
-  const response = await fetch(path, { cache: "no-store", ...options, signal: AbortSignal.timeout(5000) });
+  const timeout = options?.method === "POST" ? 15000 : 10000;
+  const response = await fetch(path, { cache: "no-store", ...options, signal: AbortSignal.timeout(timeout) });
   if (!response.ok) throw new Error(await response.text());
   return response.json();
 }
@@ -78,7 +79,8 @@ function render(state) {
     if (recoveryReadStarted && state.operation === "read") { requireRadioRead = false; recoveryReadStarted = false; partialBulkWrite = false; }
     else state = {...state, state:"error", error:"Write not verified; read the radio again"};
   } else if (requireRadioRead && state.state === "error") recoveryReadStarted = false;
-  busy = state.state === "reading" || state.state === "writing" || state.state === "checking";
+    busy = state.state === "reading" || state.state === "writing" || state.state === "checking" ||
+      (typeof bulkWrite !== "undefined" && bulkWrite && bulkWrite.phase !== "writing");
   if ((partialBulkWrite || typeof bulkWrite !== "undefined" && bulkWrite) && state.state === "error") state.error = "Some batches may already have been written. Read again before retrying. " + state.error;
   if (typeof realtimePending !== "undefined" && realtimePending && !busy) {
     realtimeResult = {...realtimePending, success:state.state === "done" && state.operation === "write" && state.writeVerified && state.verificationScope === "changed-blocks"};

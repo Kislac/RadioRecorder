@@ -16,6 +16,7 @@ function backupValue(state, group, field, index) {
   if (!source) return undefined;
   if (group === "channel" && field === "bandwidthRaw") return source.bandwidth === "Wide" ? 1 : source.bandwidth === "Narrow" ? 0 : undefined;
   if (group === "channel" && field === "scanRaw") return typeof source.scan === "boolean" ? Number(source.scan) : undefined;
+  if (group === "channel" && field === "name" && typeof source.name === "string") return source.name.trimEnd();
   return source[field];
 }
 
@@ -64,16 +65,19 @@ function radioBackupChanges(backup, state, schema) {
     } else if (!Number.isInteger(value) || value < 0 || value > definition.max) throw Error("Invalid radio backup value.");
     else if (definition.kind === "frequency" && (field === "offsetHz" ? value % 1000 !== 0 : value % 10 !== 0 || !((value >= 130000000 && value <= 176000000) || (value >= 400000000 && value <= 520000000)))) throw Error("Invalid radio backup value.");
     else if (definition.kind === "tone" && !(value <= 210 || value === 65535 || menuToneValues.includes(value))) throw Error("Invalid radio backup value.");
-    if (backupValue(state, group, field, item.index) !== value) changes.push(item);
+    const comparableValue = group === "channel" && field === "name" ? value.trimEnd() : value;
+    if (backupValue(state, group, field, item.index) !== comparableValue) changes.push(item);
   }
   return changes;
 }
 
 let radioBackupBusy = false;
 let pendingRadioBackup = null;
+let radioBackupAction = "load";
 
 async function radioBackupRequest(path, body) {
-  const response = await fetch(path, body === undefined ? {cache:"no-store"} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const options = body === undefined ? {cache:"no-store"} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const response = await fetch(path, {...options, signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error(await response.text());
   return response.json();
 }
@@ -85,7 +89,7 @@ async function refreshRadioBackups() {
   let after = "", revision = "";
   do {
     const query = new URLSearchParams({dir:radioBackupFolder, sort:"date", order:"desc", after, revision});
-    const response = await fetch("/api/files?" + query, {cache:"no-store"});
+    const response = await fetch("/api/files?" + query, {cache:"no-store", signal:AbortSignal.timeout(15000)});
     if (response.status === 404) break;
     if (!response.ok) throw Error(await response.text());
     const page = await response.json();
@@ -99,7 +103,7 @@ async function refreshRadioBackups() {
 
 async function uploadRadioBackup(data, name) {
   const filename = radioBackupFilename(name);
-  const directory = await fetch("/api/files?" + new URLSearchParams({dir:radioBackupFolder, sort:"name", order:"asc"}), {cache:"no-store"});
+  const directory = await fetch("/api/files?" + new URLSearchParams({dir:radioBackupFolder, sort:"name", order:"asc"}), {cache:"no-store", signal:AbortSignal.timeout(15000)});
   if (directory.status === 404) await radioBackupRequest("/api/files/mkdir", {path:radioBackupFolder});
   else if (!directory.ok) throw Error(await directory.text());
   const payload = new Blob([JSON.stringify(data)], {type:"application/json"});
@@ -111,7 +115,7 @@ async function uploadRadioBackup(data, name) {
       if (Date.now() - started > 60000) throw Error("Backup upload timed out.");
       if (job.state === "ready" && !transfer) {
         const url = job.transferPort ? `http://${location.hostname}:${job.transferPort}/upload?id=${job.id}` : `/transfer/upload?id=${job.id}`;
-        transfer = fetch(url, {method:"PUT", headers:{"Content-Type":"application/octet-stream"}, body:payload}).then(response => {
+        transfer = fetch(url, {method:"PUT", headers:{"Content-Type":"application/octet-stream"}, body:payload, signal:AbortSignal.timeout(60000)}).then(response => {
           if (!response.ok) throw Error("Backup upload failed.");
         }).catch(error => { transferError = error; });
       }
@@ -154,8 +158,6 @@ function stageRadioBackup(backup) {
 
 function radioBackupUpdate(state) {
   if (typeof document === "undefined") return;
-  document.getElementById("radioBackupSave").disabled = radioBackupBusy || busy || !snapshot || !fieldSchema.length;
-  document.getElementById("radioBackupLoad").disabled = radioBackupBusy || busy || !document.getElementById("radioBackupFile").value;
   if (pendingRadioBackup && state.state === "error") {
     pendingRadioBackup = null;
     document.getElementById("radioBackupStatus").textContent = "Radio read failed; backup was not loaded.";
@@ -164,6 +166,12 @@ function radioBackupUpdate(state) {
     pendingRadioBackup = null;
     try { stageRadioBackup(backup); } catch (error) { document.getElementById("radioBackupStatus").textContent = error.message; }
   }
+  const working = radioBackupBusy || Boolean(pendingRadioBackup);
+  document.getElementById("radioBackupProgress").hidden = !working;
+  document.getElementById("radioBackupProgressText").textContent = radioBackupAction === "save" ? "Saving backup..." : "Loading backup...";
+  document.getElementById("radioBackupSave").disabled = working || busy || !snapshot || !fieldSchema.length;
+  document.getElementById("radioBackupLoad").disabled = working || busy || !document.getElementById("radioBackupFile").value;
+  document.getElementById("radioBackupRefresh").disabled = working || busy;
 }
 
 if (typeof document !== "undefined") {
@@ -172,7 +180,9 @@ if (typeof document !== "undefined") {
   document.getElementById("radioBackupFile").addEventListener("change", () => radioBackupUpdate({}));
   document.getElementById("radioBackupSave").addEventListener("click", async () => {
     if (radioBackupBusy || !snapshot || busy) return;
+    radioBackupAction = "save";
     radioBackupBusy = true;
+    backupStatus.textContent = "";
     radioBackupUpdate({});
     try {
       const category = document.getElementById("radioBackupCategory").value;
@@ -189,10 +199,12 @@ if (typeof document !== "undefined") {
     if (radioBackupBusy || busy) return;
     if (!wiring.checked) { backupStatus.textContent = "Confirm radio wiring before loading."; return; }
     if (queuedChanges.length) { backupStatus.textContent = "Discard or write pending changes before loading a backup."; return; }
+    radioBackupAction = "load";
     radioBackupBusy = true;
+    backupStatus.textContent = "";
     radioBackupUpdate({});
     try {
-      const response = await fetch("/file?" + new URLSearchParams({path:document.getElementById("radioBackupFile").value}), {cache:"no-store"});
+      const response = await fetch("/file?" + new URLSearchParams({path:document.getElementById("radioBackupFile").value}), {cache:"no-store", signal:AbortSignal.timeout(15000)});
       if (!response.ok) throw Error(await response.text());
       const text = await response.text();
       if (text.length > 262144) throw Error("Radio backup is too large.");

@@ -133,6 +133,74 @@ bool pttTestActive() { return pttActive; }
 int main(int argc, char **argv) {
   assert(argc == 2 || argc == 3);
   std::string scenario = argv[1];
+  if (scenario == "stage" || scenario == "stage-ptt" || scenario == "stage-expired" || scenario == "stage-invalid") {
+    memset(image, 0xA5, sizeof(image));
+    memcpy(image + 0x1838, "N5R2407BFB297", 13);
+    phase = Phase::done; auxiliary = true;
+    String revision = radioProgrammingRevision(), error;
+    bool started = false;
+    auto root = [&](const char *action) {
+      cJSON *request = new cJSON;
+      attach(request, "action", text(action)); attach(request, "token", text("0123456789abcdef"));
+      return request;
+    };
+    parsedRequest = root("begin");
+    attach(parsedRequest, "revision", text(revision.c_str()));
+    cJSON *skip = new cJSON; skip->type = 5; attach(parsedRequest, "skipPreflight", skip);
+    cJSON *verify = new cJSON; verify->type = 5; attach(parsedRequest, "verifyAfterWrite", verify);
+    assert(radioProgrammingStageJson("{}", error, started) && !started && radioSerial.transmissions.empty());
+    assert(!radioProgrammingWriteJson("{}", error) && stageActive);
+    if (scenario == "stage-invalid") {
+      uint8_t before[sizeof(image)]; memcpy(before, image, sizeof(image));
+      parsedRequest = root("append"); attach(parsedRequest, "revision", text(revision.c_str()));
+      attach(parsedRequest, "sequence", number(0));
+      cJSON *badItems = new cJSON; badItems->type = 3; attach(parsedRequest, "changes", badItems);
+      attach(badItems, nullptr, change("settings", "squelch", number(7)));
+      attach(badItems, nullptr, change("settings", "calibration", number(1)));
+      assert(!radioProgrammingStageJson("{}", error, started) && !stageActive && !started);
+      assert(!memcmp(image, before, sizeof(image)) && radioSerial.transmissions.empty());
+      parsedRequest = root("commit"); attach(parsedRequest, "revision", text(revision.c_str()));
+      attach(parsedRequest, "sequence", number(1));
+      assert(!radioProgrammingStageJson("{}", error, started) && !started && radioSerial.transmissions.empty());
+      std::cout << "PASS " << scenario << std::endl;
+      return 0;
+    }
+    if (scenario == "stage-expired") {
+      testNow += 120001;
+      parsedRequest = root("append"); attach(parsedRequest, "revision", text(revision.c_str()));
+      attach(parsedRequest, "sequence", number(0));
+      cJSON *expiredItems = new cJSON; expiredItems->type = 3; attach(parsedRequest, "changes", expiredItems);
+      attach(expiredItems, nullptr, change("settings", "squelch", number(7)));
+      assert(!radioProgrammingStageJson("{}", error, started) && !stageActive && radioSerial.transmissions.empty());
+      std::cout << "PASS " << scenario << std::endl;
+      return 0;
+    }
+    parsedRequest = root("append"); attach(parsedRequest, "revision", text(revision.c_str()));
+    attach(parsedRequest, "sequence", number(1));
+    cJSON *outOfOrder = new cJSON; outOfOrder->type = 3; attach(parsedRequest, "changes", outOfOrder);
+    attach(outOfOrder, nullptr, change("settings", "squelch", number(7)));
+    assert(!radioProgrammingStageJson("{}", error, started) && stageActive && radioSerial.transmissions.empty());
+    for (unsigned chunk = 0; chunk < 2; ++chunk) {
+      parsedRequest = root("append"); attach(parsedRequest, "revision", text(revision.c_str()));
+      attach(parsedRequest, "sequence", number(chunk));
+      cJSON *items = new cJSON; items->type = 3; attach(parsedRequest, "changes", items);
+      attach(items, nullptr, change("settings", chunk ? "vox" : "squelch", number(chunk ? 2 : 7)));
+      assert(radioProgrammingStageJson("{}", error, started) && !started && radioSerial.transmissions.empty());
+    }
+    parsedRequest = root("commit"); attach(parsedRequest, "revision", text(revision.c_str()));
+    attach(parsedRequest, "sequence", number(2));
+    if (scenario == "stage-ptt") {
+      pttActive = true;
+      assert(!radioProgrammingStageJson("{}", error, started) && !stageActive && radioSerial.transmissions.empty());
+      std::cout << "PASS " << scenario << std::endl;
+      return 0;
+    }
+    assert(radioProgrammingStageJson("{}", error, started) && started);
+    assert(desiredImage[0xE28] == 7 && desiredImage[0xE2C] == 2 && writeStage == WriteStage::preparing);
+    assert(radioSerial.transmissions.empty());
+    std::cout << "PASS stage" << std::endl;
+    return 0;
+  }
   if (scenario == "default-fields") {
     memset(image, 0xFF, sizeof(image));
     for (unsigned index = 0; index <= 16; ++index) image[8 + index * 16] = 0;
@@ -349,6 +417,7 @@ int main(int argc, char **argv) {
   std::vector<uint16_t> addresses;
   std::vector<uint8_t> sizes;
   unsigned writes = 0;
+  unsigned identSessions = 0;
   bool radioFirstRead = true;
   bool previousCommandWasWrite = false;
   auto pump = [&]() {
@@ -365,6 +434,7 @@ int main(int argc, char **argv) {
     if (serviced != radioSerial.transmissions.size()) {
       serviced = radioSerial.transmissions.size();
       if (phase == Phase::magicAck) {
+        ++identSessions;
         if (scenario != "silent" && !(scenario == "legacy" && magicIndex == 0)) pending.push_back(0x06);
       } else if (phase == Phase::ident) {
         std::vector<uint8_t> ident = {0xAA,0x01,0x02,0x03,0x04,0x05,0x06,0xDD};
@@ -379,7 +449,7 @@ int main(int argc, char **argv) {
         const auto &packet = radioSerial.transmissions.back();
         assert(packet.size() == 20 && packet[0] == 0x58 && writeStage == WriteStage::writing);
         uint16_t target = packet[1] * 256 + packet[2];
-        assert(target == 0xE20 || ((scenario == "write-multiple" || scenario == "write-targeted-multiple") && target == 0xE30));
+        assert(target == 0xE20 || ((scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged") && target == 0xE30));
         if (scenario != "write-verifybad" && scenario != "write-targeted-bad") std::copy(packet.begin() + 4, packet.end(), memory.begin() + target);
         ++writes;
         previousCommandWasWrite = true;
@@ -462,7 +532,7 @@ int main(int argc, char **argv) {
     uint8_t desired[sizeof(image)];
     memcpy(desired, image, sizeof(image));
     desired[0xE28] = 7;
-    if (scenario == "write-multiple" || scenario == "write-targeted-multiple") desired[0xE38] = 2;
+    if (scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged") desired[0xE38] = 2;
     String revision = radioProgrammingRevision();
     String error;
     assert(!radioProgrammingWriteImage(desired, sizeof(desired), "stale", error));
@@ -474,21 +544,43 @@ int main(int argc, char **argv) {
     desired[0xCF8] ^= 1;
     if (scenario == "write-changed") memory[0x100] ^= 1;
     bool targeted = scenario.find("write-targeted") == 0;
-    bool skipPreflight = scenario == "write-skip-preflight" || scenario == "write-skip-both" || scenario == "write-skip-ident-mismatch" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-preflight");
+    bool skipPreflight = scenario == "write-skip-preflight" || scenario == "write-skip-both" || scenario == "write-skip-ident-mismatch" || scenario == "write-skip-dropped" || scenario == "write-staged" || (targeted && scenario != "write-targeted-preflight");
     bool verifyAfterWrite = scenario != "write-skip-verification" && scenario != "write-skip-both";
     addresses.clear();
-    assert(radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error, skipPreflight, verifyAfterWrite, targeted));
+    unsigned sessionsBeforeWrite = identSessions;
+    if (scenario == "write-staged") {
+      auto stageRoot = [&](const char *action) {
+        cJSON *request = new cJSON; attach(request, "action", text(action));
+        attach(request, "token", text("0123456789abcdef")); attach(request, "revision", text(revision.c_str()));
+        return request;
+      };
+      bool started = false;
+      parsedRequest = stageRoot("begin");
+      cJSON *skip = new cJSON; skip->type = 5; attach(parsedRequest, "skipPreflight", skip);
+      cJSON *verify = new cJSON; verify->type = 5; attach(parsedRequest, "verifyAfterWrite", verify);
+      assert(radioProgrammingStageJson("{}", error, started) && !started);
+      for (unsigned chunk = 0; chunk < 2; ++chunk) {
+        parsedRequest = stageRoot("append"); attach(parsedRequest, "sequence", number(chunk));
+        cJSON *items = new cJSON; items->type = 3; attach(parsedRequest, "changes", items);
+        for (unsigned item = 0; item < (chunk ? 1U : 32U); ++item)
+          attach(items, nullptr, change("settings", chunk ? "dtmfSidetoneRaw" : "squelch", number(chunk ? 2 : 7)));
+        assert(radioProgrammingStageJson("{}", error, started) && !started);
+      }
+      parsedRequest = stageRoot("commit"); attach(parsedRequest, "sequence", number(2));
+      assert(radioProgrammingStageJson("{}", error, started) && started);
+    } else assert(radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error, skipPreflight, verifyAfterWrite, targeted));
     assert(!radioProgrammingStart());
     pump();
     assert(!radioProgrammingBusy() && !radioSerial.enabled);
+    if (scenario == "write-staged") assert(identSessions == sessionsBeforeWrite + 1);
     if (scenario == "write-skip-verification" || scenario == "write-skip-both") {
       assert(phase == Phase::unverified && !writeVerified && writes == 1 && bytesWritten == 16);
       assert(!radioProgrammingImage(length) && length == 0);
       assert(addresses.size() == (skipPreflight ? 0U : 104U));
       radioProgrammingJson(false);
       assert(strings["state"] == "unverified");
-    } else if (scenario == "write" || scenario == "write-multiple" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-bad") || scenario.find("write-no-readack") == 0) {
-      unsigned expected = scenario == "write-multiple" || scenario == "write-targeted-multiple" ? 2 : 1;
+    } else if (scenario == "write" || scenario == "write-multiple" || scenario == "write-staged" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-bad") || scenario.find("write-no-readack") == 0) {
+      unsigned expected = scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged" ? 2 : 1;
       assert(writeVerified && phase == Phase::done && writes == expected && bytesWritten == expected * 16);
       assert(!memcmp(image, desired, sizeof(image)));
       if (targeted) {
@@ -542,7 +634,7 @@ class RadioProtocolTests(unittest.TestCase):
     def test_actual_firmware_uart_state_machine(self):
         for scenario in ("modern", "legacy", "ident12", "fragmented", "dropped", "wrap", "silent",
                          "badident", "refused", "badheader", "badsize", "badack", "short",
-                         "write", "write-multiple", "write-skip-preflight", "write-skip-dropped", "write-targeted", "write-targeted-preflight", "write-targeted-no-readack", "write-targeted-multiple", "write-targeted-bad", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
+                         "write", "write-multiple", "write-staged", "write-skip-preflight", "write-skip-dropped", "write-targeted", "write-targeted-preflight", "write-targeted-no-readack", "write-targeted-multiple", "write-targeted-bad", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
                          "write-changed", "write-verifybad", "write-badack", "write-silent"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
@@ -551,7 +643,7 @@ class RadioProtocolTests(unittest.TestCase):
                 self.assertIn("PASS " + scenario, result.stdout)
 
     def test_patch_encoder_and_serial_quarantine(self):
-      for scenario in ("patch", "patch-options", "patch-targeted", "serial", "connection", "connection-idle", "connection-failure", "connection-refused"):
+      for scenario in ("patch", "patch-options", "patch-targeted", "stage", "stage-ptt", "stage-expired", "stage-invalid", "serial", "connection", "connection-idle", "connection-failure", "connection-refused"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
                                         timeout=5, env=self.environment)
@@ -637,14 +729,26 @@ run(`globalThis.schema=[{group:'settings',field:'squelch',kind:'number',max:9},
 assert.equal(run("radioBackupData(state,'settings',schema).changes.length"),1);
 assert.equal(run("radioBackupData(state,'channels',schema).changes.length"),2);
 assert.equal(run("radioBackupData(state,'both',schema).changes.length"),3);
+run("globalThis.same=radioBackupData(state,'both',schema); state.channels[0].name='RADIO   '");
+assert.equal(run("radioBackupChanges(same,state,schema).length"),0);
+run("state.channels[0].name='RADIO'");
 run("globalThis.saved=radioBackupData(state,'both',schema); state.settings.squelch=4; state.channels[0].name='OTHER'");
 assert.equal(run("radioBackupChanges(saved,state,schema).length"),2);
 run(`globalThis.queuedChanges=[]; globalThis.snapshot=state; globalThis.fieldSchema=schema;
   globalThis.realtimeEnabled={checked:true}; globalThis.editError={};
-  globalThis.document={getElementById(){return {hidden:false,textContent:''}}}; globalThis.renderQueued=()=>{};
+  globalThis.backupElements=new Map(); globalThis.busy=false;
+  globalThis.document={getElementById(id){if(!backupElements.has(id))backupElements.set(id,{hidden:false,textContent:'',value:'/file.json'});return backupElements.get(id)}}; globalThis.renderQueued=()=>{};
   snapshot.writeSupported=true; stageRadioBackup(saved);`);
 assert.equal(run("queuedChanges.length"),2);
 assert.equal(run("realtimeEnabled.checked"),false);
+run("radioBackupAction='save'; radioBackupBusy=true; radioBackupUpdate({})");
+assert.equal(run("backupElements.get('radioBackupProgress').hidden"),false);
+assert.equal(run("backupElements.get('radioBackupProgressText').textContent"),'Saving backup...');
+run("radioBackupAction='load'; radioBackupBusy=false; pendingRadioBackup={}; radioBackupUpdate({state:'reading'})");
+assert.equal(run("backupElements.get('radioBackupProgress').hidden"),false);
+assert.equal(run("backupElements.get('radioBackupProgressText').textContent"),'Loading backup...');
+run("pendingRadioBackup=null; radioBackupUpdate({})");
+assert.equal(run("backupElements.get('radioBackupProgress').hidden"),true);
 run("saved.changes.push({...saved.changes[0]})");
 assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/duplicate/);
 run("saved.changes.pop(); saved.changes[0].group='vfo'");
@@ -676,7 +780,7 @@ const document={getElementById(id){if(!elements.has(id))elements.set(id,element(
   createElement:element,createTextNode:text=>({textContent:text})};
 const calls=[];
 const wiring=element('wiring');wiring.checked=true;
-const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,readRadio:element('readRadio'),checkRadio:element('checkRadio'),
+const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,requireRadioRead:false,recoveryReadStarted:false,partialBulkWrite:false,readRadio:element('readRadio'),checkRadio:element('checkRadio'),
   clearTimeout(){},setTimeout(){return 1;},poll(){},render(){},dtcs:[],
   request(path,options){if(path==='/api/radio/schema')return new Promise(()=>{});calls.push({path,options});return Promise.resolve({state:'writing'});}});
 vm.runInContext(fs.readFileSync('web/radio_edit.js','utf8'),context);
@@ -693,6 +797,9 @@ evaluate("fieldSchema=[{group:'channel',field:'rxHz',kind:'frequency'},{group:'v
 assert.equal(evaluate("formatQueuedValue({group:'channel',field:'rxHz',value:446006250})"),'446.00625');
 assert.equal(evaluate("formatQueuedValue({group:'vfoA',field:'offsetHz',value:600000})"),'0.600');
 assert.equal(evaluate("makeWriteBatch(Array.from({length:40},(_,index)=>({group:'settings',field:'field'+index,value:index})),'abc12345',true,true).length"),32);
+const grouped=evaluate("makeWriteBatch([...Array.from({length:30},(_,index)=>({group:'settings',field:'field'+index,value:index})),{group:'channel',index:5,field:'rxHz',value:1},{group:'channel',index:6,field:'rxHz',value:2},{group:'channel',index:5,field:'txHz',value:1},{group:'channel',index:6,field:'txHz',value:2}],'abc12345',true,true)");
+assert.equal(grouped.length,32);
+assert.deepEqual(Array.from(grouped.slice(-2), item=>item.index),[5,5]);
 evaluate("editorRevision='abc12345'; editor.hidden=false; queueMenuChange({group:'settings',field:'squelch',value:4})");
 assert.equal(write.disabled,false);
 discard.events.click();
@@ -754,11 +861,47 @@ assert.equal(verifyAfterWrite.checked,true);
 evaluate("busy=false; editor.hidden=false; editorRevision='abc12345'; realtimeEnabled.checked=true; queueMenuChange({group:'settings',field:'squelch',value:5})");
 assert.equal(calls.length,2);
 assert.deepEqual(JSON.parse(calls[1].options.body),{revision:'abc12345',changes:[{group:'settings',field:'squelch',value:5}],skipPreflight:true,verifyAfterWrite:true,verifyChangedOnly:true});
+(async()=>{
+evaluate("busy=false; editorRevision='abc12345'; bulkWrite={remaining:[...Array.from({length:30},(_,index)=>({group:'settings',field:'field'+index,value:index})),{group:'channel',index:5,field:'rxHz',value:1},{group:'channel',index:6,field:'rxHz',value:2},{group:'channel',index:5,field:'txHz',value:1},{group:'channel',index:6,field:'txHz',value:2}],skipPreflight:true,verifyAfterWrite:true,revision:'abc12345',batchNumber:0,phase:'staging',token:'0123456789abcdef'}; bulkWrite.current=bulkWrite.remaining.slice()");
+await evaluate("sendNextBulkBatch()");
+const staged=calls.slice(2).map(call=>({path:call.path,...JSON.parse(call.options.body)}));
+assert.deepEqual(staged.map(item=>item.action),['begin','append','append','commit']);
+assert.equal(staged[0].verifyAfterWrite,true);
+assert.ok(staged.every(item=>item.path==='/api/radio/stage?confirm=WRITE%20UV5R'));
+assert.deepEqual(staged[1].changes.slice(-2).map(item=>item.index),[5,5]);
+assert.deepEqual(staged[2].changes.map(item=>item.index),[6,6]);
+assert.equal(evaluate('bulkWrite.phase'),'writing');
+context.backupValue=()=>undefined;
+let mismatch=null;
+context.render=state=>{mismatch=state;};
+evaluate("advanceBulkWrite({state:'done',operation:'write',writeVerified:true,revision:'changed'})");
+assert.match(mismatch.error,/do not match/);
+assert.equal(calls.length,6);
+let resolveBegin;
+const cancelledActions=[];
+context.request=(path,options)=>{
+  const action=JSON.parse(options.body).action;
+  cancelledActions.push(action);
+  return action==='begin' ? new Promise(resolve=>{resolveBegin=resolve;}) : Promise.resolve({ok:true});
+};
+evaluate("bulkWrite={remaining:[{group:'settings',field:'squelch',value:4}],current:[],skipPreflight:true,verifyAfterWrite:true,revision:'abc12345',batchNumber:0,phase:'staging',token:'0123456789abcdef'}");
+const cancelling=evaluate('sendNextBulkBatch()');
+evaluate('bulkWrite=null');
+resolveBegin({ok:true});
+await cancelling;
+assert.deepEqual(cancelledActions,['begin','cancel']);
+evaluate("bulkWrite={verifyAfterWrite:false}; requireRadioRead=false; partialBulkWrite=true; advanceBulkWrite({state:'unverified'})");
+assert.equal(evaluate('requireRadioRead'),true);
+assert.equal(evaluate('partialBulkWrite'),false);
+assert.match(elements.get('radioBatchStatus').textContent,/without verification/);
 const recoveryElements=new Map();
 const recoveryDocument={getElementById(id){if(!recoveryElements.has(id))recoveryElements.set(id,element(id));return recoveryElements.get(id);},createElement:element};
-const recovery=vm.createContext({document:recoveryDocument,fetch(){return new Promise(()=>{});},AbortSignal:{timeout(){}},setTimeout(){},clearTimeout(){}});
+const timeouts=[];
+const recovery=vm.createContext({document:recoveryDocument,fetch(){return new Promise(()=>{});},AbortSignal:{timeout(value){timeouts.push(value);}},setTimeout(){},clearTimeout(){}});
 vm.runInContext(fs.readFileSync('web/radio.js','utf8'),recovery);
 const recover=code=>vm.runInContext(code,recovery);
+recover("request('/api/radio/write?confirm=WRITE%20UV5R',{method:'POST'})");
+assert.deepEqual(timeouts,[10000,15000]);
 recover("wiring.checked=true; requireRadioRead=true; render({state:'done',operation:'write',firmware:'X',channels:[],bytesRead:0,totalBytes:0})");
 assert.equal(recover('snapshot'),null);
 assert.equal(recover('readRadio.disabled'),false);
@@ -766,6 +909,7 @@ recover("recoveryReadStarted=true; render({state:'done',operation:'read',firmwar
 assert.equal(recover('requireRadioRead'),false);
 assert.notEqual(recover('snapshot'),null);
 console.log('PASS dialog cancellation, stale guards and confirmed write');
+})().catch(error=>{console.error(error);process.exitCode=1;});
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
                                 encoding="utf-8", timeout=10)

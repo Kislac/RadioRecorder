@@ -4,3 +4,4 @@
 
 String radioPatchSchemaJson();
 bool radioProgrammingWriteJson(const String &payload, String &error);
+bool radioProgrammingStageJson(const String &payload, String &error, bool &started);

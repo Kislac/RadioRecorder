@@ -116,7 +116,7 @@ function renderQueued() {
     item.append(remove);
     list.append(item);
   });
-  document.getElementById("discardChanges").disabled = !queuedChanges.length;
+  document.getElementById("discardChanges").disabled = busy || !queuedChanges.length;
   if (!queuedChanges.length) document.getElementById("radioBackupWarning").hidden = true;
   writeRadio.disabled = busy || !queuedChanges.length || !wiring.checked;
   if (typeof syncMenuChanges === "function") syncMenuChanges();
@@ -144,6 +144,7 @@ function clearMenuChange(group, field) {
   renderQueued();
 }
 function radioEditorUpdate(state) {
+  preflightEnabled.disabled = verifyAfterWrite.disabled = realtimeEnabled.disabled = busy;
   if (state.state === "unverified") {
     queuedChanges = [];
     editorRevision = "";
@@ -196,39 +197,88 @@ async function startRealtimeWrite(change) {
 }
 function makeWriteBatch(changes, revision, skipPreflight, verifyAfterWrite) {
   const batch = [];
+  const includedChannels = new Set();
   for (const change of changes) {
-    const next = [...batch, change];
-    if (next.length > 32 || JSON.stringify({revision, changes:next, skipPreflight, verifyAfterWrite}).length > 4096) break;
-    batch.push(change);
+    const channel = change.group === "channel" ? change.index : null;
+    if (channel !== null && includedChannels.has(channel)) continue;
+    const group = channel === null ? [change] : changes.filter(item => item.group === "channel" && item.index === channel);
+    const next = [...batch, ...group];
+    if (next.length > 32 || JSON.stringify({action:"append", token:"0123456789abcdef", revision, sequence:2000, changes:next}).length > 4096) break;
+    batch.push(...group);
+    if (channel !== null) includedChannels.add(channel);
   }
   return batch;
 }
 async function sendNextBulkBatch() {
   if (!bulkWrite) return;
-  const batch = makeWriteBatch(bulkWrite.remaining, editorRevision, bulkWrite.skipPreflight, true);
-  if (!batch.length) { bulkWrite = null; busy = false; editError.textContent = "A change is too large to write."; renderQueued(); return; }
-  bulkWrite.remaining.splice(0, batch.length);
-  bulkWrite.revision = editorRevision;
+  const operation = bulkWrite;
+  const stagePath = "/api/radio/stage?confirm=WRITE%20UV5R";
+  const stage = payload => request(stagePath, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+  let commitSent = false;
   busy = true;
   clearTimeout(timer);
   readRadio.disabled = checkRadio.disabled = wiring.disabled = writeRadio.disabled = true;
   if (typeof setMenuBusy === "function") setMenuBusy(true);
   try {
-    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:batch,skipPreflight:bulkWrite.skipPreflight,verifyAfterWrite:true})}));
+    await stage({action:"begin", token:operation.token, revision:operation.revision, skipPreflight:operation.skipPreflight, verifyAfterWrite:operation.verifyAfterWrite});
+    while (operation.remaining.length) {
+      if (bulkWrite !== operation) throw Error("Radio state changed during preparation.");
+      const batch = makeWriteBatch(operation.remaining, operation.revision, operation.skipPreflight, operation.verifyAfterWrite);
+      if (!batch.length) throw Error("A change is too large to write.");
+      document.getElementById("radioBatchStatus").textContent = `Preparing radio changes batch ${operation.batchNumber + 1}...`;
+      await stage({action:"append", token:operation.token, revision:operation.revision, sequence:operation.batchNumber, changes:batch});
+      const selected = new Set(batch);
+      operation.remaining = operation.remaining.filter(change => !selected.has(change));
+      operation.batchNumber += 1;
+    }
+    if (bulkWrite !== operation) throw Error("Radio state changed during preparation.");
+    operation.phase = "committing";
+    document.getElementById("radioBatchStatus").textContent = "Writing and verifying radio changes...";
+    commitSent = true;
+    const state = await stage({action:"commit", token:operation.token, revision:operation.revision, sequence:operation.batchNumber});
+    operation.phase = "writing";
+    render(state);
   } catch (error) {
-    render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0});
+    if (commitSent) {
+      stage({action:"cancel", token:operation.token}).catch(() => {});
+      render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0});
+    }
+    else {
+      await stage({action:"cancel", token:operation.token}).catch(() => {});
+      bulkWrite = null;
+      busy = false;
+      wiring.disabled = false;
+      readRadio.disabled = checkRadio.disabled = !wiring.checked;
+      editError.textContent = error.message;
+      document.getElementById("radioBatchStatus").textContent = "Radio changes were not written.";
+      if (typeof setMenuBusy === "function") setMenuBusy(false);
+      renderQueued();
+    }
   }
   timer = setTimeout(poll, 500);
 }
 function advanceBulkWrite(state) {
   if (!bulkWrite) return;
-  if (state.state === "error" || state.state === "unverified") { bulkWrite = null; queuedChanges = []; editorRevision = ""; requireRadioRead = true; recoveryReadStarted = false; partialBulkWrite = true; return; }
+  if (state.state === "unverified" && !bulkWrite.verifyAfterWrite) {
+    document.getElementById("radioBatchStatus").textContent = "Write acknowledged without verification. Read the radio again.";
+    bulkWrite = null; queuedChanges = []; editorRevision = ""; requireRadioRead = true; recoveryReadStarted = false; partialBulkWrite = false; return;
+  }
+  if (state.state === "error" || state.state === "unverified") {
+    document.getElementById("radioBatchStatus").textContent = "Radio write stopped. Read again before retrying.";
+    bulkWrite = null; queuedChanges = []; editorRevision = ""; requireRadioRead = true; recoveryReadStarted = false; partialBulkWrite = true; return;
+  }
+  if (bulkWrite.phase !== "writing") return;
   if (state.state !== "done" || state.operation !== "write" || !state.writeVerified || state.revision === bulkWrite.revision) return;
-  if (!bulkWrite.remaining.length) { bulkWrite = null; return; }
-  busy = true;
-  readRadio.disabled = checkRadio.disabled = wiring.disabled = writeRadio.disabled = true;
-  if (typeof setMenuBusy === "function") setMenuBusy(true);
-  setTimeout(sendNextBulkBatch, 0);
+  const matches = typeof backupValue === "function" && bulkWrite.current.every(change => {
+    const expected = change.group === "channel" && change.field === "name" ? change.value.trimEnd() : change.value;
+    return backupValue(state, change.group, change.field, change.index) === expected;
+  });
+  if (!matches) {
+    render({state:"error", operation:"write", error:"Verified radio values do not match the submitted changes.", bytesRead:0, totalBytes:0});
+    return;
+  }
+  document.getElementById("radioBatchStatus").textContent = "All radio changes verified.";
+  bulkWrite = null;
 }
 function showRadioConfirmation(action) {
   if (busy || !queuedChanges.length || (action === "write" && !wiring.checked)) return;
@@ -302,8 +352,11 @@ radioConfirmApply.addEventListener("click", async () => {
     return;
   }
   if (makeWriteBatch(queuedChanges, editorRevision, confirmation.skipPreflight, confirmation.verifyAfterWrite).length !== queuedChanges.length) {
-    if (!confirmation.verifyAfterWrite) { editError.textContent = "Large changes require read-back verification for every batch."; return; }
-    bulkWrite = {remaining:queuedChanges.slice(), skipPreflight:confirmation.skipPreflight, revision:editorRevision};
+    const tokenBytes = new Uint8Array(8);
+    crypto.getRandomValues(tokenBytes);
+    const token = Array.from(tokenBytes, value => value.toString(16).padStart(2, "0")).join("");
+    bulkWrite = {remaining:queuedChanges.slice(), current:queuedChanges.slice(), skipPreflight:confirmation.skipPreflight, verifyAfterWrite:confirmation.verifyAfterWrite,
+           revision:editorRevision, batchNumber:0, phase:"staging", token};
     await sendNextBulkBatch();
     return;
   }

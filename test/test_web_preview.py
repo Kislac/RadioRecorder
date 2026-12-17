@@ -1343,6 +1343,40 @@ class PreviewHttpTests(unittest.TestCase):
             patch = {"revision": revision, "changes": [{"group": "settings", "field": "squelch", "value": 7}], key: 1}
             self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 409)
             self.assertEqual(device.radio_revision, 1)
+        token = "0123456789abcdef"
+        stage = {"confirm": "WRITE UV5R", "action": "begin", "token": token, "revision": revision,
+                 "skipPreflight": True, "verifyAfterWrite": True}
+        self.assertEqual(device.api("POST", "/api/radio/stage", stage)[0], 200)
+        self.assertEqual(device.radio_write_sessions, 0)
+        self.assertEqual(device.api("POST", "/api/radio/stage", {**stage, "token": "fedcba9876543210"})[0], 409)
+        changes = json.loads((WEB_ROOT.parent / "radio-defaults.json").read_text(encoding="utf-8"))["changes"]
+        for sequence, start in enumerate(range(0, len(changes), 32)):
+            chunk = {"confirm": "WRITE UV5R", "action": "append", "token": token, "revision": revision,
+                     "sequence": sequence, "changes": changes[start:start + 32]}
+            self.assertEqual(device.api("POST", "/api/radio/stage", {**chunk, "sequence": sequence + 1})[0], 409)
+            self.assertEqual(device.api("POST", "/api/radio/stage", chunk)[0], 200)
+            self.assertEqual(device.radio_write_sessions, 0)
+        commit = {"confirm": "WRITE UV5R", "action": "commit", "token": token, "revision": revision,
+                  "sequence": (len(changes) + 31) // 32}
+        self.assertEqual(device.api("POST", "/api/radio/stage", commit)[0], 202)
+        self.assertEqual(device.radio_write_sessions, 1)
+        device.radio_started -= 3
+        result = device.api("GET", "/api/radio", {})[1]
+        self.assertTrue(result["writeVerified"])
+        self.assertEqual(next(channel for channel in result["channels"] if channel["number"] == 16)["name"], "PMR16")
+        device = PreviewDevice()
+        device.radio_started = time.monotonic() - 3
+        revision = device.api("GET", "/api/radio", {})[1]["revision"]
+        self.assertEqual(device.api("POST", "/api/radio/stage", {**stage, "revision": revision, "verifyAfterWrite": False})[0], 200)
+        self.assertEqual(device.api("POST", "/api/radio/stage", {"confirm": "WRITE UV5R", "action": "append", "token": token,
+                 "revision": revision, "sequence": 0, "changes": changes[:32]})[0], 200)
+        self.assertEqual(device.api("POST", "/api/radio/stage", {"confirm": "WRITE UV5R", "action": "commit", "token": token,
+                 "revision": revision, "sequence": 1})[0], 202)
+        device.radio_started -= 3
+        result = device.api("GET", "/api/radio", {})[1]
+        self.assertEqual(result["state"], "unverified")
+        self.assertFalse(result["writeVerified"])
+        self.assertEqual(device.api("GET", "/api/radio/image", {})[0], 409)
 
     def test_radio_realtime_requires_one_change_and_block_verification(self):
         device = PreviewDevice()
