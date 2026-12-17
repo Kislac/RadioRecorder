@@ -68,6 +68,12 @@ class FileRulesTests(unittest.TestCase):
       self.assertEqual(device.api("GET", "/api/files", {"revision": page["revision"]})[0], 409)
       status, filtered = device.api("GET", "/api/files", {"filter": "file00", "sort": "name", "order": "asc"})
       self.assertEqual((status, filtered["total"]), (200, 10))
+      device.directories.add("/radio-backups")
+      device.files["/radio-backups/saved.json"] = b"{}"
+      root = device.api("GET", "/api/files", {"filter": "radio-backups"})[1]
+      self.assertEqual(root["items"], [])
+      backups = device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]
+      self.assertEqual([item["name"] for item in backups["items"]], ["saved.json"])
 
     def test_preview_mutations_conflicts_busy_and_cancellation(self):
       device = PreviewDevice()
@@ -155,6 +161,11 @@ class FileRulesTests(unittest.TestCase):
 #include "file_rules.h"
 int main() {
   assert(managedPathValid("/2026-11-01/record.wav"));
+  ManagedFileInfo backup; backup.name = "RADIO-BACKUPS"; backup.directory = true;
+  assert(managedFileHidden("/", backup));
+  assert(!managedFileHidden("/other", backup));
+  backup.directory = false;
+  assert(!managedFileHidden("/", backup));
   for (const char *path : {"/../x", "/x/", "/x//y", "/x/CON.txt", "/x/name.", "/x/name ", "/.rr-private", "/x/a?b"}) assert(!managedPathValid(path));
   assert(!managedDestinationValid("/folder", "/folder/child"));
   assert(!managedDestinationValid("/folder", "/FOLDER"));

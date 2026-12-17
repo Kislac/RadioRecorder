@@ -1344,6 +1344,24 @@ class PreviewHttpTests(unittest.TestCase):
             self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 409)
             self.assertEqual(device.radio_revision, 1)
 
+    def test_radio_realtime_requires_one_change_and_block_verification(self):
+        device = PreviewDevice()
+        device.radio_started = time.monotonic() - 3
+        state = device.api("GET", "/api/radio", {})[1]
+        self.assertEqual(state["readElapsedMs"], 2000)
+        change = {"group": "settings", "field": "squelch", "value": 7}
+        patch = {"revision": state["revision"], "changes": [change], "skipPreflight": True,
+                 "verifyAfterWrite": True, "verifyChangedOnly": True}
+        for invalid in ({**patch, "verifyAfterWrite": False}, {**patch, "changes": [change, change]},
+                        {**patch, "verifyChangedOnly": 1}):
+            self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(invalid)})[0], 409)
+        self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 202)
+        device.radio_started -= 3
+        state = device.api("GET", "/api/radio", {})[1]
+        self.assertEqual(state["verificationScope"], "changed-blocks")
+        self.assertTrue(state["writeVerified"])
+        self.assertEqual(state["settings"]["squelch"], 7)
+
     def test_record_stop_and_audio_range(self):
         status, name, _ = self.request('/api/start', 'POST')
         self.assertEqual(status, 200)

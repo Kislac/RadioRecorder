@@ -153,9 +153,21 @@ function createMenuControl(state, group, field, kind, schema) {
   clear.title = `Remove ${group} ${field} change`;
   clear.setAttribute("aria-label", clear.title);
   clear.addEventListener("click", () => clearMenuChange(group, field));
-  wrapper.append(input, clear);
-  menuControls.push({group, field, kind, schema, input, clear});
+  const status = document.createElement("span");
+  status.className = "setting-result";
+  status.setAttribute("role", "status");
+  wrapper.append(input, clear, status);
+  menuControls.push({group, field, kind, schema, input, clear, status});
   return wrapper;
+}
+function showRealtimeResult() {
+  for (const control of menuControls) {
+    const matches = realtimeResult && realtimeResult.group === control.group && realtimeResult.field === control.field;
+    control.status.textContent = matches ? realtimeResult.success ? "✓" : "×" : "";
+    control.status.className = matches ? `setting-result ${realtimeResult.success ? "success" : "failure"}` : "setting-result";
+    control.status.title = matches ? realtimeResult.success ? "Changed blocks verified" : "Write not verified; read the radio again" : "";
+    control.status.setAttribute("aria-label", control.status.title);
+  }
 }
 function setMenuBusy(disabled) {
   for (const control of menuControls) {

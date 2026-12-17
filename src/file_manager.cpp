@@ -415,7 +415,7 @@ bool fileManagerList(const String &directoryPath, const String &sort, bool desce
     }
     ManagedFileInfo item; String name = baseName(entry); item.name = name.c_str(); item.directory = entry.isDirectory();
     item.bytes = item.directory ? 0 : entry.size(); item.modified = modifiedTime(entry); entry.close();
-    if (name.startsWith(".rr-")) continue;
+    if (name.startsWith(".rr-") || managedFileHidden(directoryPath.c_str(), item)) continue;
     uint32_t fingerprint = 2166136261U;
     for (uint8_t value : name) fingerprint = (fingerprint ^ value) * 16777619U;
     fingerprint ^= static_cast<uint32_t>(item.modified) ^ static_cast<uint32_t>(item.bytes) ^ (item.directory ? 0x80000000U : 0);

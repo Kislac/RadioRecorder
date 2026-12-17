@@ -167,7 +167,7 @@ int main(int argc, char **argv) {
     std::cout << "PASS " << scenario << std::endl;
     return 0;
   }
-  if (scenario == "patch" || scenario == "patch-options") {
+  if (scenario == "patch" || scenario == "patch-options" || scenario == "patch-targeted") {
     memset(image, 0xA5, sizeof(image));
     memcpy(image + 0x1838, "N5R2407BFB297", 13);
     image[8] = 0;
@@ -205,15 +205,26 @@ int main(int argc, char **argv) {
     attach(parsedRequest, "skipPreflight", number(1));
     assert(!radioProgrammingWriteJson("{}", error));
     assert(!memcmp(image, before, sizeof(image)) && radioSerial.transmissions.empty());
+    prepare("vox");
+    cJSON *invalidTargeted = new cJSON; invalidTargeted->type = 5; attach(parsedRequest, "verifyChangedOnly", invalidTargeted);
+    assert(!radioProgrammingWriteJson("{}", error));
+    prepare(nullptr);
+    invalidTargeted = new cJSON; invalidTargeted->type = 5; attach(parsedRequest, "verifyChangedOnly", invalidTargeted);
+    cJSON *noVerify = new cJSON; noVerify->type = 6; attach(parsedRequest, "verifyAfterWrite", noVerify);
+    assert(!radioProgrammingWriteJson("{}", error));
     prepare(nullptr);
     if (scenario == "patch-options") {
       cJSON *skip = new cJSON; skip->type = 5; attach(parsedRequest, "skipPreflight", skip);
       cJSON *verify = new cJSON; verify->type = 6; attach(parsedRequest, "verifyAfterWrite", verify);
     }
+    if (scenario == "patch-targeted") {
+      cJSON *targeted = new cJSON; targeted->type = 5; attach(parsedRequest, "verifyChangedOnly", targeted);
+    }
     assert(radioProgrammingWriteJson("{}", error));
     assert(desiredImage[0xE28] == 7 && !memcmp(baselineImage, before, sizeof(image)));
     assert(preflightSkipped == (scenario == "patch-options"));
     assert(verificationEnabled == (scenario != "patch-options"));
+    assert(changedOnlyVerification == (scenario == "patch-targeted"));
     assert(writeStage == (scenario == "patch-options" ? WriteStage::preparing : WriteStage::preflight));
     std::cout << "PASS " << scenario << std::endl;
     return 0;
@@ -332,8 +343,8 @@ int main(int argc, char **argv) {
         const auto &packet = radioSerial.transmissions.back();
         assert(packet.size() == 20 && packet[0] == 0x58 && writeStage == WriteStage::writing);
         uint16_t target = packet[1] * 256 + packet[2];
-        assert(target == 0xE20 || (scenario == "write-multiple" && target == 0xE30));
-        if (scenario != "write-verifybad") std::copy(packet.begin() + 4, packet.end(), memory.begin() + target);
+        assert(target == 0xE20 || ((scenario == "write-multiple" || scenario == "write-targeted-multiple") && target == 0xE30));
+        if (scenario != "write-verifybad" && scenario != "write-targeted-bad") std::copy(packet.begin() + 4, packet.end(), memory.begin() + target);
         ++writes;
         previousCommandWasWrite = true;
         if (scenario != "write-silent") pending.push_back(scenario == "write-badack" ? 0 : 0x06);
@@ -341,7 +352,7 @@ int main(int argc, char **argv) {
         addresses.push_back(address);
         sizes.push_back(blockSize);
         bool verificationShort = scenario == "write-verify-short" && previousCommandWasWrite;
-        bool omitReadAck = (scenario.find("write-no-readack") == 0 || verificationShort) && previousCommandWasWrite;
+        bool omitReadAck = (scenario.find("write-no-readack") == 0 || scenario == "write-targeted-no-readack" || verificationShort) && previousCommandWasWrite;
         if (!radioFirstRead && !omitReadAck) pending.push_back(scenario == "badack" ? 0 : 0x06);
         radioFirstRead = false;
         previousCommandWasWrite = false;
@@ -382,6 +393,11 @@ int main(int argc, char **argv) {
     uint8_t invalid[] = {0xFA,0,0,0};
     assert(!frequency(invalid, hz));
     radioProgrammingJson();
+    int savedReadElapsed = numbers["readElapsedMs"];
+    assert(savedReadElapsed > 0);
+    testNow += 1000;
+    radioProgrammingJson();
+    assert(numbers["readElapsedMs"] == savedReadElapsed);
     assert(numbers["rxHz"] == 145500000 && numbers["txHz"] == 145500000);
     assert(numbers["txToneRaw"] == 885 && numbers["powerRaw"] == 1);
     assert(numbers["squelch"] == 3 && numbers["channelA"] == 7);
@@ -410,7 +426,7 @@ int main(int argc, char **argv) {
     uint8_t desired[sizeof(image)];
     memcpy(desired, image, sizeof(image));
     desired[0xE28] = 7;
-    if (scenario == "write-multiple") desired[0xE38] = 2;
+    if (scenario == "write-multiple" || scenario == "write-targeted-multiple") desired[0xE38] = 2;
     String revision = radioProgrammingRevision();
     String error;
     assert(!radioProgrammingWriteImage(desired, sizeof(desired), "stale", error));
@@ -421,10 +437,11 @@ int main(int argc, char **argv) {
     assert(!radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error));
     desired[0xCF8] ^= 1;
     if (scenario == "write-changed") memory[0x100] ^= 1;
-    bool skipPreflight = scenario == "write-skip-preflight" || scenario == "write-skip-both" || scenario == "write-skip-ident-mismatch" || scenario == "write-skip-dropped";
+    bool targeted = scenario.find("write-targeted") == 0;
+    bool skipPreflight = scenario == "write-skip-preflight" || scenario == "write-skip-both" || scenario == "write-skip-ident-mismatch" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-preflight");
     bool verifyAfterWrite = scenario != "write-skip-verification" && scenario != "write-skip-both";
     addresses.clear();
-    assert(radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error, skipPreflight, verifyAfterWrite));
+    assert(radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error, skipPreflight, verifyAfterWrite, targeted));
     assert(!radioProgrammingStart());
     pump();
     assert(!radioProgrammingBusy() && !radioSerial.enabled);
@@ -434,11 +451,15 @@ int main(int argc, char **argv) {
       assert(addresses.size() == (skipPreflight ? 0U : 104U));
       radioProgrammingJson(false);
       assert(strings["state"] == "unverified");
-    } else if (scenario == "write" || scenario == "write-multiple" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || scenario.find("write-no-readack") == 0) {
-      unsigned expected = scenario == "write-multiple" ? 2 : 1;
+    } else if (scenario == "write" || scenario == "write-multiple" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-bad") || scenario.find("write-no-readack") == 0) {
+      unsigned expected = scenario == "write-multiple" || scenario == "write-targeted-multiple" ? 2 : 1;
       assert(writeVerified && phase == Phase::done && writes == expected && bytesWritten == expected * 16);
       assert(!memcmp(image, desired, sizeof(image)));
-      if (skipPreflight) assert(addresses.size() == (scenario == "write-skip-dropped" ? 104U : 101U) && addresses.front() == 0);
+      if (targeted) {
+        assert(addresses.size() == expected + (skipPreflight ? 0U : 104U) && addresses.back() == (scenario == "write-targeted-multiple" ? 0xE30 : 0xE20) && sizes.back() == 16);
+        radioProgrammingJson(false);
+        assert(strings["verificationScope"] == "changed-blocks");
+      } else if (skipPreflight) assert(addresses.size() == (scenario == "write-skip-dropped" ? 104U : 101U) && addresses.front() == 0);
     } else {
       assert(phase == Phase::failed && !writeVerified);
       assert(writes == (scenario == "write-changed" || scenario == "write-skip-ident-mismatch" ? 0U : 1U));
@@ -484,7 +505,7 @@ class RadioProtocolTests(unittest.TestCase):
     def test_actual_firmware_uart_state_machine(self):
         for scenario in ("modern", "legacy", "ident12", "fragmented", "dropped", "wrap", "silent",
                          "badident", "refused", "badheader", "badsize", "badack", "short",
-                         "write", "write-multiple", "write-skip-preflight", "write-skip-dropped", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
+                         "write", "write-multiple", "write-skip-preflight", "write-skip-dropped", "write-targeted", "write-targeted-preflight", "write-targeted-no-readack", "write-targeted-multiple", "write-targeted-bad", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
                          "write-changed", "write-verifybad", "write-badack", "write-silent"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
@@ -493,7 +514,7 @@ class RadioProtocolTests(unittest.TestCase):
                 self.assertIn("PASS " + scenario, result.stdout)
 
     def test_patch_encoder_and_serial_quarantine(self):
-      for scenario in ("patch", "patch-options", "serial", "connection", "connection-idle", "connection-failure", "connection-refused"):
+      for scenario in ("patch", "patch-options", "patch-targeted", "serial", "connection", "connection-idle", "connection-failure", "connection-refused"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
                                         timeout=5, env=self.environment)
@@ -526,6 +547,43 @@ class RadioProtocolTests(unittest.TestCase):
 
 
 class RadioMenuWebTests(unittest.TestCase):
+    def test_radio_backup_categories_and_validation(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required for browser backup regression")
+        script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context=vm.createContext({});
+vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+const run=code=>vm.runInContext(code,context);
+assert.equal(run("radioBackupFilename('  My radio  ', new Date(2026,11,17,8,9,10,123))"),'My radio.json');
+assert.equal(run("radioBackupFilename('', new Date(2026,11,17,8,9,10,123))"),'2026-12-17_08-09-10-123.json');
+assert.throws(()=>run("radioBackupFilename('../bad')"),/Invalid/);
+run(`globalThis.schema=[{group:'settings',field:'squelch',kind:'number',max:9},
+  {group:'channel',field:'scanRaw',kind:'number',max:1},
+  {group:'channel',field:'name',kind:'text',max:7}];
+  globalThis.state={firmware:'N5R2407BFB297',settings:{squelch:3},channels:[{number:0,scan:true,name:'RADIO'}]};`);
+assert.equal(run("radioBackupData(state,'settings',schema).changes.length"),1);
+assert.equal(run("radioBackupData(state,'channels',schema).changes.length"),2);
+assert.equal(run("radioBackupData(state,'both',schema).changes.length"),3);
+run("globalThis.saved=radioBackupData(state,'both',schema); state.settings.squelch=4; state.channels[0].name='OTHER'");
+assert.equal(run("radioBackupChanges(saved,state,schema).length"),2);
+run(`globalThis.queuedChanges=[]; globalThis.snapshot=state; globalThis.fieldSchema=schema;
+  globalThis.realtimeEnabled={checked:true}; globalThis.editError={};
+  globalThis.document={getElementById(){return {hidden:false,textContent:''}}}; globalThis.renderQueued=()=>{};
+  snapshot.writeSupported=true; stageRadioBackup(saved);`);
+assert.equal(run("queuedChanges.length"),2);
+assert.equal(run("realtimeEnabled.checked"),false);
+run("saved.changes.push({...saved.changes[0]})");
+assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/duplicate/);
+run("saved.changes.pop(); saved.changes[0].group='vfo'");
+assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/group/);
+console.log('PASS backup categories and validation');
+"""
+        result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                                encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_write_and_discard_confirmation_guards(self):
         node = shutil.which("node")
         if not node:
@@ -537,6 +595,7 @@ const vm = require('node:vm');
 const elements = new Map();
 function element(tag) {
   return {tag, children:[], events:{}, checked:false, disabled:false, hidden:false, textContent:'', value:'',
+    classList:{toggle(){},add(){}},
     append(...items){this.children.push(...items);}, replaceChildren(){this.children=[];},
     addEventListener(name,fn){this.events[name]=fn;}, setAttribute(){},
     showModal(){this.open=true;}, close(){this.open=false;this.events.close?.();},
@@ -546,7 +605,7 @@ const document={getElementById(id){if(!elements.has(id))elements.set(id,element(
   createElement:element,createTextNode:text=>({textContent:text})};
 const calls=[];
 const wiring=element('wiring');wiring.checked=true;
-const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,readRadio:element('readRadio'),
+const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,readRadio:element('readRadio'),checkRadio:element('checkRadio'),
   clearTimeout(){},setTimeout(){return 1;},poll(){},render(){},dtcs:[],
   request(path,options){if(path==='/api/radio/schema')return new Promise(()=>{});calls.push({path,options});return Promise.resolve({state:'writing'});}});
 vm.runInContext(fs.readFileSync('web/radio_edit.js','utf8'),context);
@@ -556,9 +615,10 @@ const apply=elements.get('radioConfirmApply');
 const cancel=elements.get('radioConfirmCancel');
 const write=elements.get('writeRadio');
 const discard=elements.get('discardChanges');
-const skipPreflight=elements.get('skipPreflight');
+const preflightEnabled=elements.get('preflightEnabled');
 const verifyAfterWrite=elements.get('verifyAfterWrite');
 verifyAfterWrite.checked=true;
+assert.equal(evaluate("makeWriteBatch(Array.from({length:40},(_,index)=>({group:'settings',field:'field'+index,value:index})),'abc12345',true,true).length"),32);
 evaluate("editorRevision='abc12345'; editor.hidden=false; queueMenuChange({group:'settings',field:'squelch',value:4})");
 assert.equal(write.disabled,false);
 discard.events.click();
@@ -597,9 +657,10 @@ apply.events.click();
 assert.equal(calls.length,0);
 evaluate("queuedChanges.pop()");
 write.events.click();
-skipPreflight.checked=true;
+preflightEnabled.checked=true;
 apply.events.click();
 assert.equal(calls.length,0);
+preflightEnabled.checked=false;
 write.events.click();
 assert.match(elements.get('radioConfirmRisk').textContent,/stale snapshot/);
 verifyAfterWrite.checked=false;
@@ -614,8 +675,22 @@ assert.equal(calls[0].options.method,'POST');
 assert.deepEqual(JSON.parse(calls[0].options.body),{revision:'abc12345',changes:[{group:'settings',field:'squelch',value:4}],skipPreflight:true,verifyAfterWrite:false});
 evaluate("radioEditorUpdate({state:'unverified'})");
 assert.equal(evaluate('queuedChanges.length'),0);
-assert.equal(skipPreflight.checked,false);
+assert.equal(preflightEnabled.checked,false);
 assert.equal(verifyAfterWrite.checked,true);
+evaluate("busy=false; editor.hidden=false; editorRevision='abc12345'; realtimeEnabled.checked=true; queueMenuChange({group:'settings',field:'squelch',value:5})");
+assert.equal(calls.length,2);
+assert.deepEqual(JSON.parse(calls[1].options.body),{revision:'abc12345',changes:[{group:'settings',field:'squelch',value:5}],skipPreflight:true,verifyAfterWrite:true,verifyChangedOnly:true});
+const recoveryElements=new Map();
+const recoveryDocument={getElementById(id){if(!recoveryElements.has(id))recoveryElements.set(id,element(id));return recoveryElements.get(id);},createElement:element};
+const recovery=vm.createContext({document:recoveryDocument,fetch(){return new Promise(()=>{});},AbortSignal:{timeout(){}},setTimeout(){},clearTimeout(){}});
+vm.runInContext(fs.readFileSync('web/radio.js','utf8'),recovery);
+const recover=code=>vm.runInContext(code,recovery);
+recover("wiring.checked=true; requireRadioRead=true; render({state:'done',operation:'write',firmware:'X',channels:[],bytesRead:0,totalBytes:0})");
+assert.equal(recover('snapshot'),null);
+assert.equal(recover('readRadio.disabled'),false);
+recover("recoveryReadStarted=true; render({state:'done',operation:'read',firmware:'X',channels:[],bytesRead:1,totalBytes:1})");
+assert.equal(recover('requireRadioRead'),false);
+assert.notEqual(recover('snapshot'),null);
 console.log('PASS dialog cancellation, stale guards and confirmed write');
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,

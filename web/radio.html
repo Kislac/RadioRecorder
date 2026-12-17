@@ -22,10 +22,25 @@
         <p id="connectionStatus" role="status" aria-live="polite"></p>
       </section>
       <p id="radioStatus" role="status" aria-live="polite">Loading status...</p>
+      <p id="radioReadDuration" role="status"></p>
       <progress id="progress" value="0" max="6464" aria-label="Read progress"></progress>
       <p id="writeAvailability" role="status"></p>
+      <section class="radio-backups">
+        <h2>Radio backups on SD</h2>
+        <div class="radio-backup-actions">
+          <label>Save contents<select id="radioBackupCategory"><option value="settings">Radio settings</option><option value="channels">Channels only</option><option value="both">Settings and channels</option></select></label>
+          <label>Backup name (optional)<input id="radioBackupName" type="text" maxlength="60" /></label>
+          <button id="radioBackupSave" type="button" disabled>Save to SD</button>
+          <label>Saved backup<select id="radioBackupFile"></select></label>
+          <button id="radioBackupRefresh" type="button">Refresh backups</button>
+          <button id="radioBackupLoad" type="button" disabled>Load values</button>
+        </div>
+        <p id="radioBackupStatus" role="status"></p>
+      </section>
       <section id="result" hidden>
         <h2>Radio settings</h2>
+        <label class="confirmation"><input id="realtimeEnabled" type="checkbox" /> Real-time writing</label>
+        <p id="realtimeWarning" class="warning" hidden>Changes are written immediately. Only changed blocks are read back; an old snapshot can overwrite other settings in those blocks.</p>
         <div class="table-scroll menu-scroll"><table class="settings-table"><thead><tr><th scope="col">#</th><th scope="col">Setting</th><th scope="col">Description</th><th scope="col">Current value</th><th scope="col">New value</th></tr></thead><tbody id="settingsTable"></tbody></table></div>
       <section id="editor" hidden>
         <h2>Additional field changes</h2>
@@ -40,14 +55,14 @@
         <ul id="pendingChanges"></ul>
         <p class="warning">Writing changes radio memory. Do not disconnect power or cables; interruption may leave partial changes.</p>
         <div class="radio-write-options">
-          <label class="confirmation"><input id="skipPreflight" type="checkbox" /> Skip the pre-write comparison</label>
+          <label class="confirmation"><input id="preflightEnabled" type="checkbox" /> Pre-write comparison</label>
           <label class="confirmation"><input id="verifyAfterWrite" type="checkbox" checked /> Verify by reading back after writing</label>
         </div>
         <div class="radio-commit-actions"><button id="discardChanges" type="button" disabled>Discard changes</button><button id="writeRadio" type="button" disabled>Write to radio</button></div>
       </section>
         <details><summary>DTMF codes and startup messages</summary><dl id="codes"></dl></details>
         <h2>Channels <span id="count"></span></h2>
-        <div class="table-scroll"><table><thead><tr><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>RX tone</th><th>TX tone</th><th>Bandwidth</th><th>Power</th><th>Scan</th><th>23 BCL</th><th>19 PTT-ID</th><th>17 S-CODE</th></tr></thead><tbody id="channels"></tbody></table></div>
+        <div class="table-scroll"><table><thead><tr><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>RX tone</th><th>TX tone</th><th>Bandwidth</th><th>Power</th><th>Scan</th><th>23 BCL</th><th>19 PTT-ID</th><th>17 S-CODE</th><th>New values</th></tr></thead><tbody id="channels"></tbody></table></div>
       </section>
       <dialog id="radioConfirmDialog" aria-labelledby="radioConfirmTitle" aria-describedby="radioConfirmMessage">
         <h2 id="radioConfirmTitle"></h2>
@@ -64,5 +79,6 @@
     <script src="/radio.js"></script>
     <script src="/radio_edit.js"></script>
     <script src="/radio_table.js"></script>
+    <script src="/radio_backup.js"></script>
   </body>
 </html>

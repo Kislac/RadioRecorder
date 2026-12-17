@@ -18,6 +18,10 @@ inline std::string fileFold(std::string text) {
   return text;
 }
 
+inline bool managedFileHidden(const std::string &directory, const ManagedFileInfo &entry) {
+  return directory == "/" && entry.directory && fileFold(entry.name) == "radio-backups";
+}
+
 inline bool managedPathValid(const std::string &path, bool allowRoot = true) {
   if (path.empty() || path.size() > 220 || path.front() != '/') return false;
   if (path == "/") return allowRoot;

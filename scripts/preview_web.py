@@ -142,6 +142,7 @@ class PreviewDevice:
         self.radio_write = False
         self.radio_skip_preflight = False
         self.radio_verify_after_write = True
+        self.radio_verify_changed_only = False
         self.scan_started = None
         self.pending_network = None
         self.wifi = {"mode": "AP", "ssid": "RadioRecorder", "ip": "192.168.4.1", "apSsid": "RadioRecorder", "apIp": "192.168.4.1", "staSsid": "", "staIp": "",
@@ -320,6 +321,8 @@ class PreviewDevice:
                 state.update(revision=f"{self.radio_revision:08x}" if state["state"] == "done" else "",
                              writeSupported=state["state"] == "done", writeVerified=self.radio_write and not reading and self.radio_verify_after_write,
                              preflightSkipped=self.radio_skip_preflight, verificationEnabled=self.radio_verify_after_write,
+                             verificationScope="changed-blocks" if self.radio_verify_changed_only else "full",
+                             readElapsedMs=0 if self.radio_started is None or self.radio_write else min(2000, int((time.monotonic() - self.radio_started) * 1000)),
                              operation="write" if self.radio_write else "read", stage=("write" if self.radio_skip_preflight else "preflight") if self.radio_write and reading else "read",
                              bytesWritten=0 if reading else 16 if self.radio_write else 0, writeBytes=16 if self.radio_write else 0)
                 if self.radio_write and reading:
@@ -583,6 +586,7 @@ class PreviewDevice:
                 self.radio_write = False
                 self.radio_skip_preflight = False
                 self.radio_verify_after_write = True
+                self.radio_verify_changed_only = False
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/radio/check":
                 if params.get("confirm") != "1":
@@ -600,11 +604,13 @@ class PreviewDevice:
                     return 409, "Read radio first; radio or PTT busy"
                 patch = json.loads(params.get("patch", "{}"))
                 if (not isinstance(patch, dict) or not {"revision", "changes"} <= set(patch) or
-                    not set(patch) <= {"revision", "changes", "skipPreflight", "verifyAfterWrite"} or
+                    not set(patch) <= {"revision", "changes", "skipPreflight", "verifyAfterWrite", "verifyChangedOnly"} or
                     type(patch.get("skipPreflight", False)) is not bool or
                     type(patch.get("verifyAfterWrite", True)) is not bool or
+                    type(patch.get("verifyChangedOnly", False)) is not bool or
                         patch["revision"] != state["revision"] or not isinstance(patch["changes"], list) or
-                        not 1 <= len(patch["changes"]) <= 32):
+                        not 1 <= len(patch["changes"]) <= 32 or
+                        patch.get("verifyChangedOnly", False) and (len(patch["changes"]) != 1 or not patch.get("verifyAfterWrite", True))):
                     return 409, "Invalid patch or stale revision"
                 schema = radio_schema()["fields"]
                 for change in patch["changes"]:
@@ -630,6 +636,7 @@ class PreviewDevice:
                 self.radio_write = True
                 self.radio_skip_preflight = patch.get("skipPreflight", False)
                 self.radio_verify_after_write = patch.get("verifyAfterWrite", True)
+                self.radio_verify_changed_only = patch.get("verifyChangedOnly", False)
                 return 202, self.api("GET", "/api/radio", {})[1]
             if path == "/api/ptt-test/on":
                 if self.radio_check_started is not None and time.monotonic() - self.radio_check_started < 0.6:
@@ -921,7 +928,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 name = routes.get(url.path, url.path.lstrip("/"))
                 allowed = {page + extension for page in ("index", "files", "settings", "radio", "dac_test", "automatic_replay")
                            for extension in (".html", ".css", ".js")}
-                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "radio_table.js", "file_actions.js", "automatic.js"))
+                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "radio_table.js", "radio_backup.js", "file_actions.js", "automatic.js"))
                 allowed.update(("station.css", "logo.svg"))
                 if name in allowed:
                     source = (WEB_ROOT / name).read_text(encoding="utf-8")

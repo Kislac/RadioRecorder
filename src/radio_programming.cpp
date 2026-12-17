@@ -25,6 +25,7 @@ uint16_t writeBytes = 0;
 bool writeVerified = false;
 bool preflightSkipped = false;
 bool verificationEnabled = true;
+bool changedOnlyVerification = false;
 uint8_t reply[80] = {};
 size_t received = 0;
 size_t identLength = 0;
@@ -38,6 +39,7 @@ bool droppedByte = false;
 bool auxiliary = true;
 uint32_t deadline = 0;
 uint32_t startedAt = 0;
+uint32_t readElapsedMs = 0;
 uint16_t completed = 0;
 const char *failure = "";
 const uint8_t magic[2][7] = {{0x50, 0xBB, 0xFF, 0x20, 0x12, 0x07, 0x25},
@@ -60,6 +62,7 @@ void fail(const char *message) {
     releaseUart();
     return;
   }
+  if (writeStage == WriteStage::none) readElapsedMs = millis() - startedAt;
   failure = message;
   phase = Phase::failed;
   releaseUart();
@@ -87,6 +90,16 @@ void beginAttempt() {
   deadline = millis();
 }
 
+void finishRead();
+
+void nextVerifyBlock() {
+  while (writeCursor < 0x1808 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor += 16;
+  if (writeCursor == 0x1808) { finishRead(); return; }
+  uint16_t target = writeCursor - 8;
+  writeCursor += 16;
+  requestBlock(target, 16);
+}
+
 void nextWriteBlock() {
   while (writeCursor < 0x1808 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor += 16;
   if (writeCursor == 0x1808) {
@@ -98,6 +111,12 @@ void nextWriteBlock() {
     writeStage = WriteStage::verifying;
     completed = 0;
     probe = 4;
+    if (changedOnlyVerification) {
+      memcpy(image, baselineImage, writeLength);
+      writeCursor = 8;
+      nextVerifyBlock();
+      return;
+    }
     requestBlock(0, 64);
     return;
   }
@@ -130,6 +149,7 @@ void finishRead() {
     }
     writeVerified = true;
   }
+  if (writeStage == WriteStage::none) readElapsedMs = millis() - startedAt;
   phase = Phase::done;
   releaseUart();
 }
@@ -220,6 +240,7 @@ bool radioProgrammingStart() {
   writeVerified = false;
   preflightSkipped = false;
   verificationEnabled = true;
+  changedOnlyVerification = false;
   bytesWritten = writeBytes = 0;
   memset(image, 0, sizeof(image));
   failure = "";
@@ -227,6 +248,7 @@ bool radioProgrammingStart() {
   magicIndex = 0;
   droppedByte = false;
   startedAt = millis();
+  readElapsedMs = 0;
   beginAttempt();
   return true;
 }
@@ -259,8 +281,9 @@ bool radioProgrammingCanWrite() {
 }
 
 bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const char *revision, String &error,
-                                bool skipPreflight, bool verifyAfterWrite) {
+                                bool skipPreflight, bool verifyAfterWrite, bool verifyChangedOnly) {
   if (!radioProgrammingCanWrite() || pttTestActive()) { error = "Read supported radio first; radio/PTT may be busy"; return false; }
+  if (verifyChangedOnly && !verifyAfterWrite) { error = "Changed-block verification must be enabled"; return false; }
   if (!revision || radioProgrammingRevision() != revision) { error = "Stale radio revision; read again"; return false; }
   if (!desired || length != sizeof(image) || memcmp(desired, image, 8) ||
       memcmp(desired + 0x1808, image + 0x1808, sizeof(image) - 0x1808) ||
@@ -279,6 +302,7 @@ bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const cha
   if (skipPreflight) droppedByte = originalDroppedByte;
   preflightSkipped = skipPreflight;
   verificationEnabled = verifyAfterWrite;
+  changedOnlyVerification = verifyChangedOnly;
   writeStage = skipPreflight ? WriteStage::preparing : WriteStage::preflight;
   writeBytes = changed;
   return true;
@@ -307,6 +331,7 @@ void radioProgrammingPoll() {
   }
   if (phase == Phase::pause) {
     if (!expired(now)) return;
+    if (writeStage == WriteStage::verifying && changedOnlyVerification) { nextVerifyBlock(); return; }
     if (probe == 1) { requestBlock(0x1EC0, 64); return; }
     if (probe == 2) { requestBlock(0x1FC0, 64); return; }
     if (probe == 3) { probe = 4; requestBlock(0, 64); return; }
@@ -391,7 +416,7 @@ void radioProgrammingPoll() {
   }
   if (phase == Phase::block) {
     size_t prefix = firstBlock ? 0 : 1;
-    if (writeStage == WriteStage::verifying && completed == 0 && address == 0) {
+    if (writeStage == WriteStage::verifying && completed == 0) {
       prefix = received && reply[0] == 0x06 ? 1 : 0;
     }
     size_t expected = prefix + 4 + blockSize;
@@ -447,10 +472,12 @@ String radioProgrammingJson(bool details) {
   cJSON_AddBoolToObject(root, "writeVerified", writeVerified);
   cJSON_AddBoolToObject(root, "preflightSkipped", preflightSkipped);
   cJSON_AddBoolToObject(root, "verificationEnabled", verificationEnabled);
+  cJSON_AddStringToObject(root, "verificationScope", changedOnlyVerification ? "changed-blocks" : "full");
   addNumber(root, "bytesWritten", bytesWritten);
   addNumber(root, "writeBytes", writeBytes);
   cJSON_AddStringToObject(root, "error", failure);
   addNumber(root, "bytesRead", completed);
+  addNumber(root, "readElapsedMs", writeStage == WriteStage::none && radioProgrammingBusy() && !checkingConnection ? millis() - startedAt : readElapsedMs);
   addNumber(root, "totalBytes", auxiliary ? 0x1940 : 0x1800);
   addNumber(root, "rxGpio", 16);
   addNumber(root, "txGpio", 17);

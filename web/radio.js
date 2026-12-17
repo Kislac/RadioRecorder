@@ -9,6 +9,9 @@ const exportButton = document.getElementById("export");
 let busy = false;
 let snapshot = null;
 let timer;
+let requireRadioRead = false;
+let recoveryReadStarted = false;
+let partialBulkWrite = false;
 
 const mhz = value => value == null ? "—" : (value / 1000000).toFixed(5);
 const dtcs = [23,25,26,31,32,36,43,47,51,53,54,65,71,72,73,74,114,115,116,122,125,131,132,134,143,145,152,155,156,162,165,172,174,205,212,223,225,226,243,244,245,246,251,252,255,261,263,265,266,271,274,306,311,315,325,331,332,343,346,351,356,364,365,371,411,412,413,423,431,432,445,446,452,454,455,462,464,465,466,503,506,516,523,526,532,546,565,606,612,624,627,631,632,645,654,662,664,703,712,723,731,732,734,743,754];
@@ -44,6 +47,7 @@ function addRow(table, values) {
     row.append(cell);
   }
   table.append(row);
+  return row;
 }
 function renderCodes(state) {
   const dtmf = state.dtmf || {};
@@ -70,7 +74,17 @@ async function request(path, options) {
   return response.json();
 }
 function render(state) {
+  if (requireRadioRead && state.state === "done") {
+    if (recoveryReadStarted && state.operation === "read") { requireRadioRead = false; recoveryReadStarted = false; partialBulkWrite = false; }
+    else state = {...state, state:"error", error:"Write not verified; read the radio again"};
+  } else if (requireRadioRead && state.state === "error") recoveryReadStarted = false;
   busy = state.state === "reading" || state.state === "writing" || state.state === "checking";
+  if ((partialBulkWrite || typeof bulkWrite !== "undefined" && bulkWrite) && state.state === "error") state.error = "Some batches may already have been written. Read again before retrying. " + state.error;
+  if (typeof realtimePending !== "undefined" && realtimePending && !busy) {
+    realtimeResult = {...realtimePending, success:state.state === "done" && state.operation === "write" && state.writeVerified && state.verificationScope === "changed-blocks"};
+    realtimePending = null;
+    if (!realtimeResult.success) { requireRadioRead = true; recoveryReadStarted = false; realtimeEnabled.checked = false; document.getElementById("realtimeWarning").hidden = true; }
+  }
   readRadio.disabled = busy || !wiring.checked;
   checkRadio.disabled = busy || !wiring.checked;
   wiring.disabled = busy;
@@ -81,24 +95,32 @@ function render(state) {
     if (typeof renderQueued === "function") renderQueued();
     return;
   }
-  if (typeof setMenuBusy === "function") setMenuBusy(busy);
+  if (typeof setMenuBusy === "function") setMenuBusy(busy || state.state !== "done");
   progress.value = state.stage === "write" ? state.bytesWritten : state.bytesRead;
   progress.max = state.stage === "write" ? state.writeBytes : state.totalBytes;
   radioStatus.classList.toggle("error", state.state === "error" || state.state === "unverified");
   const stage = state.stage === "preparing" ? "Preparing radio" : state.stage === "preflight" ? "Preflight" : state.stage === "write" ? "Writing" : state.stage === "verify" ? "Verification" : "Reading";
-  radioStatus.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
+  radioStatus.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? state.verificationScope === "changed-blocks" ? "Changed blocks verified" : "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
+  document.getElementById("radioReadDuration").textContent = state.operation === "read" && Number.isFinite(state.readElapsedMs) && (state.readElapsedMs > 0 || state.state === "reading") ? `Read time: ${(state.readElapsedMs / 1000).toFixed(1)} s` : "";
   if (typeof radioEditorUpdate === "function") radioEditorUpdate(state);
-  result.hidden = image.hidden = exportButton.hidden = state.state !== "done";
-  if (state.state !== "done") { snapshot = null; return; }
+  const keepRealtimeRow = typeof realtimePending !== "undefined" && (realtimePending || (realtimeResult && !realtimeResult.success && state.state === "error"));
+  result.hidden = state.state !== "done" && !keepRealtimeRow;
+  image.hidden = exportButton.hidden = state.state !== "done";
+  if (state.state !== "done") { snapshot = null; if (typeof showRealtimeResult === "function") showRealtimeResult(); if (typeof advanceBulkWrite === "function") advanceBulkWrite(state); if (typeof radioBackupUpdate === "function") radioBackupUpdate(state); return; }
   snapshot = state;
   if (typeof renderRadioMenu === "function") renderRadioMenu(state);
+  if (typeof showRealtimeResult === "function") showRealtimeResult();
   renderCodes(state);
   const channels = document.getElementById("channels");
   channels.replaceChildren();
   document.getElementById("count").textContent = `(${state.channels.length}/128)`;
   for (const channel of state.channels) {
-    addRow(channels, [channel.number, channel.name, mhz(channel.rxHz), mhz(channel.txHz), tone(channel.rxToneRaw), tone(channel.txToneRaw), channel.bandwidth, power(channel.powerRaw), channel.scan ? "Igen" : "Nem", onOff(channel.busyLockRaw), pttId(channel.pttIdRaw), bounded(channel.signalCodeRaw, 14, value => value + 1)]);
+    const row = addRow(channels, [channel.number, channel.name, mhz(channel.rxHz), mhz(channel.txHz), tone(channel.rxToneRaw), tone(channel.txToneRaw), channel.bandwidth, power(channel.powerRaw), channel.scan ? "Igen" : "Nem", onOff(channel.busyLockRaw), pttId(channel.pttIdRaw), bounded(channel.signalCodeRaw, 14, value => value + 1), ""]);
+    row.dataset.channel = channel.number;
   }
+  if (typeof renderChannelChanges === "function") renderChannelChanges();
+  if (typeof radioBackupUpdate === "function") radioBackupUpdate(state);
+  if (typeof advanceBulkWrite === "function") advanceBulkWrite(state);
 }
 async function poll() {
   clearTimeout(timer);
@@ -118,13 +140,14 @@ checkRadio.addEventListener("click", async () => {
 });
 readRadio.addEventListener("click", async () => {
   if (busy || !wiring.checked) return;
+  if (typeof realtimeResult !== "undefined") realtimeResult = null;
   clearTimeout(timer);
   busy = true;
   readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
   result.hidden = image.hidden = exportButton.hidden = true;
   snapshot = null;
-  try { render(await request("/api/radio/read?confirm=1", { method: "POST" })); }
-  catch (error) { showError(error); }
+  try { const state = await request("/api/radio/read?confirm=1", { method: "POST" }); if (requireRadioRead) recoveryReadStarted = true; render(state); }
+  catch (error) { busy = false; wiring.disabled = false; readRadio.disabled = checkRadio.disabled = !wiring.checked; showError(error); if (typeof radioBackupUpdate === "function") radioBackupUpdate({state:"error"}); }
   timer = setTimeout(poll, 500);
 });
 exportButton.addEventListener("click", () => {

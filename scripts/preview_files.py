@@ -71,6 +71,8 @@ class PreviewFileManager:
             for path in names:
                 if str(PurePosixPath(path).parent) != directory or PurePosixPath(path).name.startswith(".rr-"):
                     continue
+                if directory == "/" and folder and PurePosixPath(path).name.lower() == "radio-backups":
+                    continue
                 items.append({"name": PurePosixPath(path).name, "path": path, "directory": folder,
                               "bytes": 0 if folder else len(self.device.files[path]), "modified": self.stamp(path)})
         revision = hashlib.sha256(json.dumps(sorted(items, key=lambda item: item["path"]), sort_keys=True).encode()).hexdigest()[:16]

@@ -13,13 +13,17 @@ const radioConfirmWarning = document.getElementById("radioConfirmWarning");
 const radioConfirmApply = document.getElementById("radioConfirmApply");
 const radioConfirmChecks = document.getElementById("radioConfirmChecks");
 const radioConfirmRisk = document.getElementById("radioConfirmRisk");
-const skipPreflight = document.getElementById("skipPreflight");
+const preflightEnabled = document.getElementById("preflightEnabled");
 const verifyAfterWrite = document.getElementById("verifyAfterWrite");
+const realtimeEnabled = document.getElementById("realtimeEnabled");
 let pendingConfirmation = null;
+let realtimePending = null;
+let realtimeResult = null;
 let fieldSchema = [];
 let editSnapshot = null;
 let queuedChanges = [];
 let editorRevision = "";
+let bulkWrite = null;
 
 const fieldLabels = {squelch:"0 SQL", save:"3 SAVE", vox:"4 VOX", backlight:"6 ABR", dualWatch:"7 TDR", beep:"8 BEEP", timeoutRaw:"9 TOT", voiceRaw:"14 VOICE", dtmfSidetoneRaw:"16 DTMFST", scanResumeRaw:"18 SC-REV", pttIdRaw:"19 PTT-ID", pttDelayRaw:"20 PTT-LT", displayARaw:"21 MDF-A", displayBRaw:"22 MDF-B", busyLockRaw:"23 BCL", autoLockRaw:"24 AUTOLK", standbyLedRaw:"29 WT-LED", rxLedRaw:"30 RX-LED", txLedRaw:"31 TX-LED", alarmModeRaw:"32 AL-MOD", txPriorityRaw:"34 TDR-AB", tailEliminateRaw:"35 STE", repeaterTailRaw:"36 RP-STE", repeaterDelayRaw:"37 RPT-RL", powerOnModeRaw:"38 PONMSG", rogerRaw:"39 ROGER", frequencyHz:"Frequency · MHz", offsetHz:"26 OFFSET · MHz", rxHz:"RX · MHz", txHz:"TX · MHz", rxToneRaw:"RX DCS/CTCSS", txToneRaw:"TX DCS/CTCSS", shiftRaw:"25 SFT-D", signalCodeRaw:"17 S-CODE", stepRaw:"1 STEP", powerRaw:"2 TXP", bandwidthRaw:"5 W/N", name:"Channel name", scanRaw:"Scan", channelA:"Channel A", channelB:"Channel B", workModeRaw:"VFO/MR", activeLineRaw:"Active line", keypadLockRaw:"Keypad lock", fmRadioEnabledRaw:"FM radio", aniCode:"15 ANI-ID", alarmCode:"Alarm code", aniModeRaw:"ANI transmit", toneOnRaw:"DTMF tone duration", toneOffRaw:"DTMF gap"};
 const choices = {voiceRaw:["Off","English","Chinese"], save:["Off","1:1","1:2","1:3","1:4"], dtmfSidetoneRaw:["OFF","DT-ST","ANI-ST","DT+ANI"], scanResumeRaw:["TO","CO","SE"], pttIdRaw:["OFF","BOT","EOT","BOTH"], aniModeRaw:["OFF","BOT","EOT","BOTH"], displayARaw:["CH","NAME","FREQ"], displayBRaw:["CH","NAME","FREQ"], shiftRaw:["OFF","+","-"], powerRaw:["HIGH","LOW"], stepRaw:["2.5 kHz","5 kHz","6.25 kHz","10 kHz","12.5 kHz","20 kHz","25 kHz","50 kHz"], alarmModeRaw:["SITE","TONE","CODE"], txPriorityRaw:["OFF","A","B"], powerOnModeRaw:["FULL","MSG"], activeLineRaw:["A","B"], workModeRaw:["VFO","MR"]};
@@ -109,12 +113,18 @@ function renderQueued() {
   document.getElementById("discardChanges").disabled = !queuedChanges.length;
   writeRadio.disabled = busy || !queuedChanges.length || !wiring.checked;
   if (typeof syncMenuChanges === "function") syncMenuChanges();
+  if (typeof renderChannelChanges === "function") renderChannelChanges();
 }
 function queueMenuChange(change) {
+  if (realtimeEnabled.checked) {
+    if (busy || !wiring.checked || editor.hidden || queuedChanges.length) return false;
+    startRealtimeWrite(change);
+    return true;
+  }
   const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
   next.push(change);
-  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next,skipPreflight:skipPreflight.checked,verifyAfterWrite:verifyAfterWrite.checked}).length > 4096) {
-    editError.textContent = "Send at most 32 changes and 4096 bytes at once.";
+  if (next.length > 2000 || !makeWriteBatch([change], editorRevision, !preflightEnabled.checked, verifyAfterWrite.checked).length) {
+    editError.textContent = "At most 2000 changes may be staged.";
     return false;
   }
   queuedChanges = next;
@@ -130,7 +140,7 @@ function radioEditorUpdate(state) {
   if (state.state === "unverified") {
     queuedChanges = [];
     editorRevision = "";
-    skipPreflight.checked = false;
+    preflightEnabled.checked = false;
     verifyAfterWrite.checked = true;
   }
   const available = state.state === "done" && state.writeSupported && fieldSchema.length;
@@ -139,10 +149,12 @@ function radioEditorUpdate(state) {
   if (!available) return;
   editSnapshot = state;
   if (editorRevision !== state.revision) {
-    queuedChanges = [];
+    queuedChanges = bulkWrite ? bulkWrite.remaining.slice() : [];
     editorRevision = state.revision;
-    skipPreflight.checked = false;
-    verifyAfterWrite.checked = true;
+    if (state.operation !== "write") {
+      preflightEnabled.checked = false;
+      verifyAfterWrite.checked = true;
+    }
     editChannel.replaceChildren();
     for (const channel of state.channels) addOption(editChannel, channel.number, `${channel.number} ${channel.name.trim()}`);
     renderEditFields();
@@ -153,20 +165,78 @@ editGroup.addEventListener("change", renderEditFields);
 editField.addEventListener("change", renderEditValue);
 editChannel.addEventListener("change", renderEditValue);
 wiring.addEventListener("change", renderQueued);
+realtimeEnabled.addEventListener("change", () => {
+  if (realtimeEnabled.checked && queuedChanges.length) {
+    realtimeEnabled.checked = false;
+    editError.textContent = "Discard or write pending changes before enabling real-time writing.";
+  }
+  document.getElementById("realtimeWarning").hidden = !realtimeEnabled.checked;
+});
+async function startRealtimeWrite(change) {
+  realtimePending = {group:change.group, field:change.field};
+  realtimeResult = null;
+  editError.textContent = "";
+  clearTimeout(timer);
+  busy = true;
+  readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
+  if (typeof setMenuBusy === "function") setMenuBusy(true);
+  try {
+    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:[change],skipPreflight:!preflightEnabled.checked,verifyAfterWrite:true,verifyChangedOnly:true})}));
+  } catch (error) {
+    render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0});
+  }
+  timer = setTimeout(poll, 500);
+}
+function makeWriteBatch(changes, revision, skipPreflight, verifyAfterWrite) {
+  const batch = [];
+  for (const change of changes) {
+    const next = [...batch, change];
+    if (next.length > 32 || JSON.stringify({revision, changes:next, skipPreflight, verifyAfterWrite}).length > 4096) break;
+    batch.push(change);
+  }
+  return batch;
+}
+async function sendNextBulkBatch() {
+  if (!bulkWrite) return;
+  const batch = makeWriteBatch(bulkWrite.remaining, editorRevision, bulkWrite.skipPreflight, true);
+  if (!batch.length) { bulkWrite = null; busy = false; editError.textContent = "A change is too large to write."; renderQueued(); return; }
+  bulkWrite.remaining.splice(0, batch.length);
+  bulkWrite.revision = editorRevision;
+  busy = true;
+  clearTimeout(timer);
+  readRadio.disabled = checkRadio.disabled = wiring.disabled = writeRadio.disabled = true;
+  if (typeof setMenuBusy === "function") setMenuBusy(true);
+  try {
+    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:batch,skipPreflight:bulkWrite.skipPreflight,verifyAfterWrite:true})}));
+  } catch (error) {
+    render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0});
+  }
+  timer = setTimeout(poll, 500);
+}
+function advanceBulkWrite(state) {
+  if (!bulkWrite) return;
+  if (state.state === "error" || state.state === "unverified") { bulkWrite = null; queuedChanges = []; editorRevision = ""; requireRadioRead = true; recoveryReadStarted = false; partialBulkWrite = true; return; }
+  if (state.state !== "done" || state.operation !== "write" || !state.writeVerified || state.revision === bulkWrite.revision) return;
+  if (!bulkWrite.remaining.length) { bulkWrite = null; return; }
+  busy = true;
+  readRadio.disabled = checkRadio.disabled = wiring.disabled = writeRadio.disabled = true;
+  if (typeof setMenuBusy === "function") setMenuBusy(true);
+  setTimeout(sendNextBulkBatch, 0);
+}
 function showRadioConfirmation(action) {
   if (busy || !queuedChanges.length || (action === "write" && !wiring.checked)) return;
   pendingConfirmation = {action, revision: editorRevision, changes: JSON.stringify(queuedChanges),
-                         skipPreflight: skipPreflight.checked, verifyAfterWrite: verifyAfterWrite.checked};
+                         skipPreflight: !preflightEnabled.checked, verifyAfterWrite: verifyAfterWrite.checked};
   radioConfirmTitle.textContent = action === "write" ? "Write radio settings?" : "Discard all changes?";
   radioConfirmMessage.textContent = action === "write" ? "The following changes will be written:" : "The following pending changes will be removed:";
   radioConfirmChecks.hidden = action !== "write";
-  radioConfirmChecks.textContent = action !== "write" ? "" : skipPreflight.checked ?
+  radioConfirmChecks.textContent = action !== "write" ? "" : !preflightEnabled.checked ?
     (verifyAfterWrite.checked ? "Pre-write comparison: skipped. Read-back verification: enabled." : "Pre-write comparison: skipped. Read-back verification: skipped.") :
     (verifyAfterWrite.checked ? "Pre-write comparison: enabled. Read-back verification: enabled." : "Pre-write comparison: enabled. Read-back verification: skipped.");
-  radioConfirmRisk.hidden = action !== "write" || (!skipPreflight.checked && verifyAfterWrite.checked);
-  radioConfirmRisk.textContent = skipPreflight.checked && !verifyAfterWrite.checked ?
+  radioConfirmRisk.hidden = action !== "write" || (preflightEnabled.checked && verifyAfterWrite.checked);
+  radioConfirmRisk.textContent = !preflightEnabled.checked && !verifyAfterWrite.checked ?
     "Pre-write comparison and read-back are skipped. A stale snapshot may overwrite other settings; the result will not be verified. Same-model radios may share identifiers." :
-    skipPreflight.checked ? "Pre-write comparison is skipped. A stale snapshot may overwrite other settings in the same block. Same-model radios may share identifiers." :
+    !preflightEnabled.checked ? "Pre-write comparison is skipped. A stale snapshot may overwrite other settings in the same block. Same-model radios may share identifiers." :
     "Read-back is skipped. The result will not be verified; read the radio again before further changes.";
   radioConfirmWarning.hidden = action !== "write";
   radioConfirmApply.textContent = action === "write" ? "Write to radio" : "Discard changes";
@@ -200,7 +270,7 @@ document.getElementById("editForm").addEventListener("submit", event => {
   if (change.group === "channel") change.index = Number(editChannel.value);
   const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
   next.push(change);
-  if (next.length > 32 || JSON.stringify({revision:editorRevision,changes:next,skipPreflight:skipPreflight.checked,verifyAfterWrite:verifyAfterWrite.checked}).length > 4096) { editError.textContent = "Send at most 32 changes and 4096 bytes at once."; return; }
+  if (next.length > 2000 || !makeWriteBatch([change], editorRevision, !preflightEnabled.checked, verifyAfterWrite.checked).length) { editError.textContent = "At most 2000 changes may be staged."; return; }
   queuedChanges = next;
   editError.textContent = "";
   renderQueued();
@@ -211,7 +281,7 @@ radioConfirmApply.addEventListener("click", async () => {
   radioConfirmDialog.close();
   if (!confirmation) return;
   if (busy || confirmation.revision !== editorRevision || confirmation.changes !== JSON.stringify(queuedChanges) ||
-      (confirmation.action === "write" && (confirmation.skipPreflight !== skipPreflight.checked || confirmation.verifyAfterWrite !== verifyAfterWrite.checked)) ||
+      (confirmation.action === "write" && (confirmation.skipPreflight !== !preflightEnabled.checked || confirmation.verifyAfterWrite !== verifyAfterWrite.checked)) ||
       !queuedChanges.length || (confirmation.action === "write" && (!wiring.checked || editor.hidden))) {
     editError.textContent = "Radio state or pending changes changed. Review them and try again.";
     return;
@@ -221,12 +291,18 @@ radioConfirmApply.addEventListener("click", async () => {
     renderQueued();
     return;
   }
+  if (makeWriteBatch(queuedChanges, editorRevision, confirmation.skipPreflight, confirmation.verifyAfterWrite).length !== queuedChanges.length) {
+    if (!confirmation.verifyAfterWrite) { editError.textContent = "Large changes require read-back verification for every batch."; return; }
+    bulkWrite = {remaining:queuedChanges.slice(), skipPreflight:confirmation.skipPreflight, revision:editorRevision};
+    await sendNextBulkBatch();
+    return;
+  }
   clearTimeout(timer);
   busy = true;
   writeRadio.disabled = readRadio.disabled = true;
   try {
     render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:queuedChanges,skipPreflight:confirmation.skipPreflight,verifyAfterWrite:confirmation.verifyAfterWrite})}));
-  } catch (error) { editError.textContent = error.message; busy = false; renderQueued(); }
+  } catch (error) { requireRadioRead = true; recoveryReadStarted = false; render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0}); }
   timer = setTimeout(poll, 500);
 });
 request("/api/radio/schema").then(schema => {
