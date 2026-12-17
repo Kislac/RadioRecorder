@@ -57,7 +57,7 @@ function render(item) {
     const download = document.createElement("a"); download.href = "/file?path=" + encodeURIComponent(item.path) + "&download=1";
     download.textContent = "Download"; download.download = item.name; options.append(download);
     download.addEventListener("click", event => { if (operationActive) { event.preventDefault(); message.textContent = "File operation busy"; } });
-    if (/^\/radio-backups\/[^/]+\.json$/i.test(item.path)) options.append(actionButton("View / edit JSON", () => openTextEditor(item)));
+    if (/^\/baofeng_uv-5r_configurations\/[^/]+\.json$/i.test(item.path)) options.append(actionButton("View / edit JSON", () => openTextEditor(item)));
     if (sound(item.name)) {
       const browserButton = actionButton("Play in browser", () => openPlayback(item, "browser"));
       browserButton.dataset.browserPlay = "";
@@ -184,7 +184,7 @@ async function openTextEditor(item) {
   if (operationActive || textEditorBusy) return;
   textEditorPath = item.path; textEditorRevision = ""; textEditorOriginal = ""; textEditorContent.value = "";
   document.querySelector("#textEditorTitle").textContent = item.name;
-  document.querySelector("#textEditorDefaultWarning").hidden = item.path.toLowerCase() !== "/radio-backups/default-pmr446.json";
+  document.querySelector("#textEditorDefaultWarning").hidden = item.path.toLowerCase() !== "/baofeng_uv-5r_configurations/default-pmr446.json";
   document.querySelector("#textEditorStatus").textContent = "Loading file...";
   document.querySelector("#textEditorSave").disabled = true; document.querySelector("#textEditorCopy").disabled = true;
   textEditorContent.disabled = true; textEditorBusy = true; textEditorDialog.showModal();
@@ -220,7 +220,7 @@ async function saveTextEditor(copy) {
     const name = prompt(translate("Copy filename:"), "Copy-" + textEditorPath.split("/").pop());
     if (name === null) return;
     if (!name || /[\\/]/.test(name) || !/\.json$/i.test(name)) { document.querySelector("#textEditorStatus").textContent = "Invalid JSON filename."; return; }
-    destination = "/radio-backups/" + name;
+    destination = "/baofeng_uv-5r_configurations/" + name;
   } else if (!confirm(translate("Overwrite this file?"))) return;
   textEditorBusy = true; textEditorContent.disabled = true; document.querySelector("#textEditorSave").disabled = true; document.querySelector("#textEditorCopy").disabled = true;
   document.querySelector("#textEditorStatus").textContent = "Saving file...";
@@ -235,7 +235,7 @@ async function saveTextEditor(copy) {
     if (actual !== textEditorContent.value) throw Error("Saved file differs from the submitted text.");
     textEditorPath = destination; textEditorRevision = updated.headers.get("X-RR-Revision"); textEditorOriginal = actual;
     document.querySelector("#textEditorTitle").textContent = destination.split("/").pop();
-    document.querySelector("#textEditorDefaultWarning").hidden = destination.toLowerCase() !== "/radio-backups/default-pmr446.json";
+    document.querySelector("#textEditorDefaultWarning").hidden = destination.toLowerCase() !== "/baofeng_uv-5r_configurations/default-pmr446.json";
     document.querySelector("#textEditorStatus").textContent = "File saved.";
     await load(true);
   } catch (error) { document.querySelector("#textEditorStatus").textContent = error.message; }

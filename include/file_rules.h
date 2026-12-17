@@ -68,7 +68,7 @@ inline void managedPageInsert(std::vector<ManagedFileInfo> &page, const ManagedF
 inline bool managedRadioTextPaths(const std::string &path, std::string &temporary, std::string &previous) {
   if (!managedPathValid(path, false)) return false;
   std::string folded = fileFold(path);
-  const std::string folder = "/radio-backups/";
+  const std::string folder = "/baofeng_uv-5r_configurations/";
   if (folded.compare(0, folder.size(), folder) || folded.find('/', folder.size()) != std::string::npos ||
       folded.size() <= folder.size() + 5 || folded.compare(folded.size() - 5, 5, ".json")) return false;
   std::string filename = path.substr(folder.size());

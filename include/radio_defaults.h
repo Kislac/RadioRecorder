@@ -5,13 +5,22 @@
 #include <cstring>
 
 namespace RadioDefaults {
-static constexpr const char *directory = "/radio-backups";
-static constexpr const char *destination = "/radio-backups/Default-PMR446.json";
-static constexpr const char *temporary = "/radio-backups/.rr-default.tmp";
-static constexpr const char *previous = "/radio-backups/.rr-default.old";
+static constexpr const char *directory = "/baofeng_uv-5r_configurations";
+static constexpr const char *destination = "/baofeng_uv-5r_configurations/Default-PMR446.json";
+static constexpr const char *temporary = "/baofeng_uv-5r_configurations/.rr-default.tmp";
+static constexpr const char *previous = "/baofeng_uv-5r_configurations/.rr-default.old";
 
 struct Noop { void operator()() const {} };
 enum class ReadStatus { ok, missing, invalidRange, failed };
+
+template <typename Filesystem>
+bool migrateDirectory(Filesystem &filesystem) {
+  if (!filesystem.exists("/radio-backups") || filesystem.exists(directory)) return true;
+  auto legacy = filesystem.open("/radio-backups", "r");
+  bool isDirectory = legacy && legacy.isDirectory();
+  legacy.close();
+  return isDirectory && filesystem.rename("/radio-backups", directory);
+}
 
 template <typename Filesystem>
 ReadStatus readChunk(Filesystem &filesystem, uint32_t offset, uint8_t *buffer, size_t capacity, size_t &total, size_t &received) {

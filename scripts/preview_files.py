@@ -47,7 +47,7 @@ class PreviewFileManager:
         return self.device.sd_ready and not self.device.recording and not self.device.playing and not self.busy()
 
     def text_path(self, path):
-        return (valid_path(path, False) and str(PurePosixPath(path).parent).lower() == "/radio-backups" and
+        return (valid_path(path, False) and str(PurePosixPath(path).parent).lower() == "/baofeng_uv-5r_configurations" and
                 PurePosixPath(path).name.lower().endswith(".json") and len(PurePosixPath(path).name) > 5)
 
     def text_revision(self, data):
@@ -68,7 +68,7 @@ class PreviewFileManager:
             return 400, "Invalid radio backup path or size"
         if not self.ready():
             return 409, "SD unavailable or device busy"
-        if "/radio-backups" not in self.device.directories:
+        if "/baofeng_uv-5r_configurations" not in self.device.directories:
             return 409, "Backup folder not found"
         if mode == "create":
             if self.exists(path):

@@ -109,6 +109,8 @@ function render(state) {
     return;
   }
   if (typeof setMenuBusy === "function") setMenuBusy(busy || state.state !== "done");
+  if (typeof setChannelsBusy === "function") setChannelsBusy(busy || state.state !== "done" || !state.writeSupported);
+  document.getElementById("realtimeModeStatus").textContent = typeof realtimeEnabled !== "undefined" && realtimeEnabled.checked ? "Writing immediately" : "Staged changes";
   progress.value = state.stage === "write" ? state.bytesWritten : state.bytesRead;
   progress.max = state.stage === "write" ? state.writeBytes : state.totalBytes;
   radioStatus.classList.toggle("error", state.state === "error" || state.state === "unverified");
@@ -127,13 +129,7 @@ function render(state) {
   if (typeof renderRadioMenu === "function") renderRadioMenu(state);
   if (typeof showRealtimeResult === "function") showRealtimeResult();
   renderCodes(state);
-  const channels = document.getElementById("channels");
-  channels.replaceChildren();
-  document.getElementById("count").textContent = `(${state.channels.length}/128)`;
-  for (const channel of state.channels) {
-    const row = addRow(channels, [channel.number, channel.name, mhz(channel.rxHz), mhz(channel.txHz), tone(channel.rxToneRaw), tone(channel.txToneRaw), channel.bandwidth, power(channel.powerRaw), channel.scan ? "Igen" : "Nem", onOff(channel.busyLockRaw), pttId(channel.pttIdRaw), bounded(channel.signalCodeRaw, 14, value => value + 1), ""]);
-    row.dataset.channel = channel.number;
-  }
+  if (typeof renderChannels === "function") renderChannels(state);
   if (typeof renderChannelChanges === "function") renderChannelChanges();
   if (typeof radioBackupUpdate === "function") radioBackupUpdate(state);
   if (typeof advanceBulkWrite === "function") advanceBulkWrite(state);

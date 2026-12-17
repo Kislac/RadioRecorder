@@ -53,14 +53,30 @@ def radio_schema():
 
 def radio_change_error(changes, state):
     schema = radio_schema()["fields"]
+    slots = {channel["number"] for channel in state["channels"]}
     for change in changes:
         if not isinstance(change, dict) or not {"group", "field", "value"} <= set(change):
             return "Invalid change"
         group = "vfo" if change["group"] in ("vfoA", "vfoB") else change["group"]
+        if group == "channel":
+            index = change.get("index")
+            if type(index) is not int or not 0 <= index <= 127:
+                return "Channel unavailable"
+            if change["field"] in ("create", "delete"):
+                if set(change) != {"group", "field", "index", "value"} or type(change["value"]) is not int or change["value"] != 1:
+                    return "Invalid channel operation"
+                create = change["field"] == "create"
+                if (index in slots) == create:
+                    return "Channel unavailable"
+                if create:
+                    slots.add(index)
+                else:
+                    slots.remove(index)
+                continue
         field = next((item for item in schema if item["group"] == group and item["field"] == change["field"]), None)
         if not field or not set(change) <= {"group", "field", "value", "index"}:
             return "Unsupported field"
-        if group == "channel" and (type(change.get("index")) is not int or not any(channel["number"] == change["index"] for channel in state["channels"])):
+        if group == "channel" and change["index"] not in slots:
             return "Channel unavailable"
         value = change["value"]
         if field["kind"] == "text":
@@ -71,6 +87,28 @@ def radio_change_error(changes, state):
         elif type(value) is not int or not 0 <= value <= field["max"]:
             return "Invalid number"
     return ""
+
+
+def apply_radio_changes(state, changes):
+    for change in changes:
+        field, value = change["field"], change["value"]
+        if change["group"] == "channel" and field == "create":
+            state["channels"].append({"number": change["index"], "name": "", "rxHz": 145500000,
+                                      "txHz": None, "rxToneRaw": 0, "txToneRaw": 0, "bandwidth": "Narrow",
+                                      "powerRaw": 1, "scan": True, "busyLockRaw": 0, "pttIdRaw": 0, "signalCodeRaw": 0})
+            continue
+        if change["group"] == "channel" and field == "delete":
+            state["channels"] = [channel for channel in state["channels"] if channel["number"] != change["index"]]
+            continue
+        target = (next(channel for channel in state["channels"] if channel["number"] == change["index"])
+                  if change["group"] == "channel" else state[change["group"]])
+        if change["group"] == "channel" and field == "bandwidthRaw":
+            target["bandwidth"] = "Wide" if value else "Narrow"
+        elif change["group"] == "channel" and field == "scanRaw":
+            target["scan"] = bool(value)
+        else:
+            target[field] = value.upper() if change["group"] == "channel" and field == "name" else value
+    state["channels"].sort(key=lambda channel: channel["number"])
 
 
 def safe_sd_path(path):
@@ -149,8 +187,8 @@ class PreviewDevice:
                   "/Archive/sample.wav": self.wav}
         self.directories = {"/Archive", "/performance-logs"}
         if self.sd_ready:
-            self.directories.add("/radio-backups")
-            self.files["/radio-backups/Default-PMR446.json"] = (ROOT / "radio-defaults.json").read_bytes()
+            self.directories.add("/baofeng_uv-5r_configurations")
+            self.files["/baofeng_uv-5r_configurations/Default-PMR446.json"] = (ROOT / "radio-defaults.json").read_bytes()
         self.file_manager = PreviewFileManager(self)
         self.recording_name = self.next_recording_name(self.record_source) if self.recording else ""
         self.playing = ""
@@ -397,16 +435,7 @@ class PreviewDevice:
                         state["dtmf"][f"code{index}"] = f"{index:05d}"
                     for channel in state["channels"]:
                         channel.update(busyLockRaw=0, pttIdRaw=0, signalCodeRaw=0)
-                    for change in self.radio_changes:
-                        target = (next(channel for channel in state["channels"] if channel["number"] == change["index"])
-                                  if change["group"] == "channel" else state[change["group"]])
-                        field, value = change["field"], change["value"]
-                        if change["group"] == "channel" and field == "bandwidthRaw":
-                            target["bandwidth"] = "Wide" if value else "Narrow"
-                        elif change["group"] == "channel" and field == "scanRaw":
-                            target["scan"] = bool(value)
-                        else:
-                            target[field] = value
+                    apply_radio_changes(state, self.radio_changes)
                 return 200, state
             if path == "/api/radio/image":
                 if (self.radio_started is None or time.monotonic() - self.radio_started < 2 or
@@ -660,7 +689,7 @@ class PreviewDevice:
                     changes = params.get("changes")
                     if (set(params) != {"confirm", "action", "token", "revision", "sequence", "changes"} or
                             not isinstance(changes, list) or not 1 <= len(changes) <= 32 or
-                            len(stage["changes"]) + len(changes) > 2000 or radio_change_error(changes, state)):
+                            len(stage["changes"]) + len(changes) > 2000 or radio_change_error(stage["changes"] + changes, state)):
                         self.radio_stage = None
                         return 409, "Invalid, expired or stale radio patch stage"
                     stage["changes"].extend(changes)
@@ -698,7 +727,7 @@ class PreviewDevice:
                     type(patch.get("verifyChangedOnly", False)) is not bool or
                         patch["revision"] != state["revision"] or not isinstance(patch["changes"], list) or
                         not 1 <= len(patch["changes"]) <= 32 or
-                        patch.get("verifyChangedOnly", False) and (len(patch["changes"]) != 1 or not patch.get("verifyAfterWrite", True))):
+                        patch.get("verifyChangedOnly", False) and not patch.get("verifyAfterWrite", True)):
                     return 409, "Invalid patch or stale revision"
                 error = radio_change_error(patch["changes"], state)
                 if error:
@@ -1026,7 +1055,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 name = routes.get(url.path, url.path.lstrip("/"))
                 allowed = {page + extension for page in ("index", "files", "settings", "radio", "dac_test", "automatic_replay")
                            for extension in (".html", ".css", ".js")}
-                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "radio_table.js", "radio_backup.js", "file_actions.js", "automatic.js"))
+                allowed.update(("test.html", "test.js", "live_audio.js", "radio_edit.js", "radio_table.js", "radio_channels.js", "radio_backup.js", "file_actions.js", "automatic.js"))
                 allowed.update(("station.css", "logo.svg"))
                 if name in allowed:
                     source = (WEB_ROOT / name).read_text(encoding="utf-8")

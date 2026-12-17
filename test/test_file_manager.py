@@ -68,11 +68,11 @@ class FileRulesTests(unittest.TestCase):
       self.assertEqual(device.api("GET", "/api/files", {"revision": page["revision"]})[0], 409)
       status, filtered = device.api("GET", "/api/files", {"filter": "file00", "sort": "name", "order": "asc"})
       self.assertEqual((status, filtered["total"]), (200, 10))
-      device.directories.add("/radio-backups")
-      device.files["/radio-backups/saved.json"] = b"{}"
-      root = device.api("GET", "/api/files", {"filter": "radio-backups"})[1]
-      self.assertEqual([item["name"] for item in root["items"]], ["radio-backups"])
-      backups = device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]
+      device.directories.add("/baofeng_uv-5r_configurations")
+      device.files["/baofeng_uv-5r_configurations/saved.json"] = b"{}"
+      root = device.api("GET", "/api/files", {"filter": "baofeng_uv-5r_configurations"})[1]
+      self.assertEqual([item["name"] for item in root["items"]], ["baofeng_uv-5r_configurations"])
+      backups = device.api("GET", "/api/files", {"dir": "/baofeng_uv-5r_configurations"})[1]
       self.assertEqual([item["name"] for item in backups["items"]], ["saved.json"])
 
     def test_preview_mutations_conflicts_busy_and_cancellation(self):
@@ -148,14 +148,14 @@ class FileRulesTests(unittest.TestCase):
       self.assertIn("exact test folder removed", test_file_operations(
         "http://127.0.0.1:" + str(server.server_address[1]), SimpleNamespace(detail=lambda message: None)))
       self.assertFalse(any(path.startswith("/FileTest-") for path in server.device.directories))
-      destination = "/radio-backups/Edited file.json"
+      destination = "/baofeng_uv-5r_configurations/Edited file.json"
       text_headers = {"Content-Type": "application/octet-stream", "X-RR-Confirm": "1",
-              "X-RR-Path": "/radio-backups/Edited%20file.json", "X-RR-Mode": "create"}
+              "X-RR-Path": "/baofeng_uv-5r_configurations/Edited%20file.json", "X-RR-Mode": "create"}
       content = json.dumps({"description": "x" * 15000}).encode()
       self.assertEqual(request("POST", "/api/files/text", content, True, text_headers)[0], 200)
       self.assertEqual(server.device.files[destination], content)
       self.assertEqual(request("POST", "/api/files/text", content, True, text_headers)[0], 409)
-      status, actual, headers = request("GET", "/api/files/text?path=%2Fradio-backups%2FEdited%20file.json")
+      status, actual, headers = request("GET", "/api/files/text?path=%2Fbaofeng_uv-5r_configurations%2FEdited%20file.json")
       self.assertEqual((status, actual), (200, content))
       revision = headers["X-RR-Revision"]
       replacement = b'{"description":"updated"}'
@@ -163,7 +163,7 @@ class FileRulesTests(unittest.TestCase):
       server.device.files[destination] = b'{"description":"other change"}'
       self.assertEqual(request("POST", "/api/files/text", replacement, True, replacement_headers)[0], 409)
       self.assertEqual(server.device.files[destination], b'{"description":"other change"}')
-      status, _, headers = request("GET", "/api/files/text?path=%2Fradio-backups%2FEdited%20file.json")
+      status, _, headers = request("GET", "/api/files/text?path=%2Fbaofeng_uv-5r_configurations%2FEdited%20file.json")
       replacement_headers["X-RR-Revision"] = headers["X-RR-Revision"]
       self.assertEqual(request("POST", "/api/files/text", replacement, True, replacement_headers)[0], 200)
       self.assertEqual(server.device.files[destination], replacement)
@@ -219,6 +219,17 @@ struct FakeFilesystem {
   bool remove(const char *path) { return files.erase(path) != 0; }
   bool rename(const char *from, const char *to) {
     if ((failTemporaryRename && std::string(from) == RadioDefaults::temporary) || failRenameFrom == from) return false;
+    if (directories.count(from) && !exists(to)) {
+      std::map<std::string, std::string> moved;
+      std::string prefix = std::string(from) + "/";
+      for (auto item = files.begin(); item != files.end();) {
+        if (item->first.compare(0, prefix.size(), prefix) == 0) {
+          moved[std::string(to) + item->first.substr(strlen(from))] = item->second;
+          item = files.erase(item);
+        } else ++item;
+      }
+      files.insert(moved.begin(), moved.end()); directories.erase(from); directories.insert(to); return true;
+    }
     if (!files.count(from) || exists(to)) return false;
     files[to] = files[from]; files.erase(from); return true;
   }
@@ -234,11 +245,11 @@ struct FakeFilesystem {
 int main() {
   assert(managedPathValid("/2026-11-01/record.wav"));
   std::string temporary, previous;
-  assert(managedRadioTextPaths("/radio-backups/My settings.json", temporary, previous));
-  assert(temporary == "/radio-backups/.rr-edit-new-My settings.json");
-  assert(previous == "/radio-backups/.rr-edit-old-My settings.json");
-  assert(!managedRadioTextPaths("/radio-backups/../recording.json", temporary, previous));
-  assert(!managedRadioTextPaths("/radio-backups/nested/file.json", temporary, previous));
+  assert(managedRadioTextPaths("/baofeng_uv-5r_configurations/My settings.json", temporary, previous));
+  assert(temporary == "/baofeng_uv-5r_configurations/.rr-edit-new-My settings.json");
+  assert(previous == "/baofeng_uv-5r_configurations/.rr-edit-old-My settings.json");
+  assert(!managedRadioTextPaths("/baofeng_uv-5r_configurations/../recording.json", temporary, previous));
+  assert(!managedRadioTextPaths("/baofeng_uv-5r_configurations/nested/file.json", temporary, previous));
   assert(!managedRadioTextPaths("/recording.wav", temporary, previous));
   for (const char *path : {"/../x", "/x/", "/x//y", "/x/CON.txt", "/x/name.", "/x/name ", "/.rr-private", "/x/a?b"}) assert(!managedPathValid(path));
   assert(!managedDestinationValid("/folder", "/folder/child"));
@@ -266,6 +277,17 @@ int main() {
   assert(managedFileBefore(file,older,"date",true));
 
   FakeFilesystem card;
+  card.directories.insert("/radio-backups");
+  card.files["/radio-backups/Saved.json"] = "keep";
+  card.failRenameFrom = "/radio-backups";
+  assert(!RadioDefaults::migrateDirectory(card));
+  assert(card.files["/radio-backups/Saved.json"] == "keep");
+  card.failRenameFrom.clear();
+  assert(RadioDefaults::migrateDirectory(card));
+  assert(!card.exists("/radio-backups") && card.files["/baofeng_uv-5r_configurations/Saved.json"] == "keep");
+  card.directories.insert("/radio-backups"); card.files["/radio-backups/Collision.json"] = "legacy";
+  assert(RadioDefaults::migrateDirectory(card));
+  assert(card.files["/radio-backups/Collision.json"] == "legacy");
   const std::string first(520, 'a'), second(520, 'b');
   unsigned ticks = 0;
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size(), [&ticks]() { ++ticks; }));
@@ -276,7 +298,7 @@ int main() {
   assert(total == 520 && received == 20 && readBuffer[0] == 'a' && readBuffer[19] == 'a');
   assert(RadioDefaults::readChunk(card, 520, readBuffer, sizeof(readBuffer), total, received) == RadioDefaults::ReadStatus::invalidRange);
   assert(RadioDefaults::readChunk(card, 0, readBuffer, 129, total, received) == RadioDefaults::ReadStatus::invalidRange);
-  card.files["/radio-backups/My settings.json"] = "untouched";
+  card.files["/baofeng_uv-5r_configurations/My settings.json"] = "untouched";
   unsigned initialWrites = card.writes;
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(first.data()), first.size()));
   assert(card.writes == initialWrites);
@@ -290,8 +312,8 @@ int main() {
   assert(card.rename(RadioDefaults::destination, RadioDefaults::previous));
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
   assert(card.files[RadioDefaults::destination] == second && !card.exists(RadioDefaults::previous));
-  assert(card.files["/radio-backups/My settings.json"] == "untouched");
-  const char *target = "/radio-backups/edit.json", *pending = "/radio-backups/.rr-edit-new-edit.json", *old = "/radio-backups/.rr-edit-old-edit.json";
+  assert(card.files["/baofeng_uv-5r_configurations/My settings.json"] == "untouched");
+  const char *target = "/baofeng_uv-5r_configurations/edit.json", *pending = "/baofeng_uv-5r_configurations/.rr-edit-new-edit.json", *old = "/baofeng_uv-5r_configurations/.rr-edit-old-edit.json";
   card.files[target] = "original"; card.files[pending] = "changed";
   card.failRenameFrom = pending;
   assert(!managedTextCommit(card, target, pending, old, true, [&](const char *path) { return card.files[path] == "changed"; }));

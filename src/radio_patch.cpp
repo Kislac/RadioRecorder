@@ -149,8 +149,26 @@ bool encodeChange(uint8_t *output, cJSON *change) {
   uint32_t channel = 0;
   cJSON *indexItem = cJSON_GetObjectItemCaseSensitive(change, "index");
   if (!strcmp(group, "channel")) {
-    if (!integer(indexItem, 127, channel) || output[8 + channel * 16] == 255) return false;
+    if (!integer(indexItem, 127, channel)) return false;
     base = 8 + channel * 16;
+    if (!strcmp(fieldItem->valuestring, "create") || !strcmp(fieldItem->valuestring, "delete")) {
+      uint32_t enabled = 0;
+      if (!integer(item, 1, enabled) || enabled != 1) return false;
+      bool create = !strcmp(fieldItem->valuestring, "create");
+      if (create && output[base] != 255) return false;
+      if (!create && output[base] == 255) return false;
+      memset(output + base, create ? 0 : 255, 16);
+      memset(output + 0x1008 + channel * 16, 255, 16);
+      if (create) {
+        const uint8_t receive[] = {0x00, 0x00, 0x55, 0x14};
+        memcpy(output + base, receive, sizeof(receive));
+        memset(output + base + 4, 255, 4);
+        output[base + 14] = 1;
+        output[base + 15] = 4;
+      }
+      return true;
+    }
+    if (output[base] == 255) return false;
   } else {
     if (indexItem) return false;
     if (!strcmp(group, "vfoA") || !strcmp(group, "vfoB")) {
@@ -247,7 +265,7 @@ bool radioProgrammingWriteJson(const String &payload, String &error) {
                (!skip || cJSON_IsBool(skip)) && (!verify || cJSON_IsBool(verify)) &&
                (!changedOnly || cJSON_IsBool(changedOnly)) &&
                cJSON_IsArray(changes) && cJSON_GetArraySize(changes) > 0 && cJSON_GetArraySize(changes) <= 32 &&
-               (!cJSON_IsTrue(changedOnly) || (cJSON_GetArraySize(changes) == 1 && (!verify || cJSON_IsTrue(verify))));
+               (!cJSON_IsTrue(changedOnly) || !verify || cJSON_IsTrue(verify));
   if (valid) {
     memcpy(prepared, source, length);
     for (cJSON *change = changes->child; change && valid; change = change->next) valid = encodeChange(prepared, change);

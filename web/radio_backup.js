@@ -1,4 +1,4 @@
-const radioBackupFolder = "/radio-backups";
+const radioBackupFolder = "/baofeng_uv-5r_configurations";
 
 function radioBackupFilename(name, now = new Date()) {
   name = name.trim();
@@ -13,6 +13,8 @@ function radioBackupFilename(name, now = new Date()) {
 
 function backupValue(state, group, field, index) {
   const source = group === "channel" ? state.channels.find(channel => channel.number === index) : state[group];
+  if (group === "channel" && field === "create") return source ? 1 : 0;
+  if (group === "channel" && field === "delete") return source ? 0 : 1;
   if (!source) return undefined;
   if (group === "channel" && field === "bandwidthRaw") return source.bandwidth === "Wide" ? 1 : source.bandwidth === "Narrow" ? 0 : undefined;
   if (group === "channel" && field === "scanRaw") return typeof source.scan === "boolean" ? Number(source.scan) : undefined;
@@ -40,11 +42,12 @@ function radioBackupData(state, category, schema) {
   return {format:"RadioRecorder radio backup", version:1, category, firmware:state.firmware.trim(), changes};
 }
 
-function radioBackupChanges(backup, state, schema) {
+function radioBackupChanges(backup, state, schema, replaceChannels = false) {
   if (!backup || backup.format !== "RadioRecorder radio backup" || backup.version !== 1 ||
       !["settings", "channels", "both"].includes(backup.category) || !Array.isArray(backup.changes) ||
       backup.changes.length > 2000 || backup.firmware !== state.firmware.trim()) throw Error("Invalid or incompatible radio backup.");
-  const seen = new Set(), changes = [];
+  if (replaceChannels && backup.category === "settings") throw Error("A channels backup is required for channel replacement.");
+  const seen = new Set(), changes = [], importedChannels = new Set(), createdChannels = new Set();
   for (const item of backup.changes) {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw Error("Invalid radio backup value.");
     const group = item.group, field = item.field;
@@ -53,7 +56,14 @@ function radioBackupChanges(backup, state, schema) {
     const definition = schema.find(entry => entry.group === (group === "vfoA" || group === "vfoB" ? "vfo" : group) && entry.field === field);
     const expectedKeys = group === "channel" ? ["group", "field", "value", "index"] : ["group", "field", "value"];
     if (!definition || Object.keys(item).length !== expectedKeys.length || !expectedKeys.every(key => Object.hasOwn(item, key)) ||
-        (group === "channel" && (!Number.isInteger(item.index) || !state.channels.some(channel => channel.number === item.index)))) throw Error("Backup contains an unsupported or missing channel or field.");
+        (group === "channel" && (!Number.isInteger(item.index) || item.index < 0 || item.index > 127))) throw Error("Backup contains an unsupported or missing channel or field.");
+    if (group === "channel") {
+      importedChannels.add(item.index);
+      if (!state.channels.some(channel => channel.number === item.index) && !createdChannels.has(item.index)) {
+        changes.push({group:"channel", field:"create", index:item.index, value:1});
+        createdChannels.add(item.index);
+      }
+    }
     const key = `${group}:${item.index ?? ""}:${field}`;
     if (seen.has(key)) throw Error("Backup contains duplicate fields.");
     seen.add(key);
@@ -67,6 +77,14 @@ function radioBackupChanges(backup, state, schema) {
     else if (definition.kind === "tone" && !(value <= 210 || value === 65535 || menuToneValues.includes(value))) throw Error("Invalid radio backup value.");
     const comparableValue = group === "channel" && field === "name" ? value.trimEnd() : value;
     if (backupValue(state, group, field, item.index) !== comparableValue) changes.push(value === item.value ? item : {...item, value});
+  }
+  for (const index of importedChannels) {
+    if (createdChannels.has(index) && schema.some(field => field.group === "channel" && !seen.has(`channel:${index}:${field.field}`))) {
+      throw Error("All channel fields are required to create or replace channels.");
+    }
+  }
+  if (replaceChannels) for (const channel of state.channels) if (!importedChannels.has(channel.number)) {
+    changes.push({group:"channel", field:"delete", index:channel.number, value:1});
   }
   return changes;
 }
@@ -131,7 +149,7 @@ function renderChannelChanges() {
 function stageRadioBackup(backup) {
   if (queuedChanges.length) throw Error("Discard or write pending changes before loading a backup.");
   if (!snapshot || !snapshot.writeSupported || !fieldSchema.length) throw Error("Read a supported radio first.");
-  const changes = radioBackupChanges(backup, snapshot, fieldSchema);
+  const changes = radioBackupChanges(backup, snapshot, fieldSchema, document.getElementById("radioBackupReplaceChannels").checked);
   realtimeEnabled.checked = false;
   document.getElementById("realtimeWarning").hidden = true;
   queuedChanges = changes;
@@ -159,6 +177,7 @@ function radioBackupUpdate(state) {
   document.getElementById("radioBackupFile").disabled = working;
   document.getElementById("radioBackupName").disabled = working;
   document.getElementById("radioBackupCategory").disabled = working;
+  document.getElementById("radioBackupReplaceChannels").disabled = working || busy;
 }
 
 if (typeof document !== "undefined") {

@@ -563,9 +563,9 @@ bool fileManagerTextFinish(String &error) {
 }
 
 bool fileManagerRecoverTextTransactions() {
-  if (!SD_MMC.exists("/radio-backups")) return true;
+  if (!SD_MMC.exists("/baofeng_uv-5r_configurations")) return true;
   for (unsigned attempt = 0; attempt < 256; ++attempt) {
-    File directory = SD_MMC.open("/radio-backups", FILE_READ);
+    File directory = SD_MMC.open("/baofeng_uv-5r_configurations", FILE_READ);
     if (!directory || !directory.isDirectory()) { directory.close(); return false; }
     String found;
     bool old = false;
@@ -581,15 +581,15 @@ bool fileManagerRecoverTextTransactions() {
     }
     directory.close();
     if (found.isEmpty()) return true;
-    String source = "/radio-backups/" + found;
+    String source = "/baofeng_uv-5r_configurations/" + found;
     if (!old) { if (!SD_MMC.remove(source)) return false; continue; }
-    String target = "/radio-backups/" + found.substring(strlen(".rr-edit-old-"));
+    String target = "/baofeng_uv-5r_configurations/" + found.substring(strlen(".rr-edit-old-"));
     std::string temporary, previous;
     if (!managedRadioTextPaths(target.c_str(), temporary, previous) || previous != source.c_str()) return false;
     if (SD_MMC.exists(target)) {
       String recovered;
       for (unsigned index = 0; index < 8; ++index) {
-        recovered = "/radio-backups/Recovered-" + String(esp_random(), HEX) + ".json";
+        recovered = "/baofeng_uv-5r_configurations/Recovered-" + String(esp_random(), HEX) + ".json";
         if (!SD_MMC.exists(recovered)) break;
         recovered = "";
       }

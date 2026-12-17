@@ -27,12 +27,19 @@ let bulkWrite = null;
 
 const fieldLabels = {squelch:"0 SQL", save:"3 SAVE", vox:"4 VOX", backlight:"6 ABR", dualWatch:"7 TDR", beep:"8 BEEP", timeoutRaw:"9 TOT", voiceRaw:"14 VOICE", dtmfSidetoneRaw:"16 DTMFST", scanResumeRaw:"18 SC-REV", pttIdRaw:"19 PTT-ID", pttDelayRaw:"20 PTT-LT", displayARaw:"21 MDF-A", displayBRaw:"22 MDF-B", busyLockRaw:"23 BCL", autoLockRaw:"24 AUTOLK", standbyLedRaw:"29 WT-LED", rxLedRaw:"30 RX-LED", txLedRaw:"31 TX-LED", alarmModeRaw:"32 AL-MOD", txPriorityRaw:"34 TDR-AB", tailEliminateRaw:"35 STE", repeaterTailRaw:"36 RP-STE", repeaterDelayRaw:"37 RPT-RL", powerOnModeRaw:"38 PONMSG", rogerRaw:"39 ROGER", frequencyHz:"Frequency · MHz", offsetHz:"26 OFFSET · MHz", rxHz:"RX · MHz", txHz:"TX · MHz", rxToneRaw:"RX DCS/CTCSS", txToneRaw:"TX DCS/CTCSS", shiftRaw:"25 SFT-D", signalCodeRaw:"17 S-CODE", stepRaw:"1 STEP", powerRaw:"2 TXP", bandwidthRaw:"5 W/N", name:"Channel name", scanRaw:"Scan", channelA:"Channel A", channelB:"Channel B", workModeRaw:"VFO/MR", activeLineRaw:"Active line", keypadLockRaw:"Keypad lock", fmRadioEnabledRaw:"FM radio", aniCode:"15 ANI-ID", alarmCode:"Alarm code", aniModeRaw:"ANI transmit", toneOnRaw:"DTMF tone duration", toneOffRaw:"DTMF gap"};
 const choices = {voiceRaw:["Off","English","Chinese"], save:["Off","1:1","1:2","1:3","1:4"], dtmfSidetoneRaw:["OFF","DT-ST","ANI-ST","DT+ANI"], scanResumeRaw:["TO","CO","SE"], pttIdRaw:["OFF","BOT","EOT","BOTH"], aniModeRaw:["OFF","BOT","EOT","BOTH"], displayARaw:["CH","NAME","FREQ"], displayBRaw:["CH","NAME","FREQ"], shiftRaw:["OFF","+","-"], powerRaw:["HIGH","LOW"], stepRaw:["2.5 kHz","5 kHz","6.25 kHz","10 kHz","12.5 kHz","20 kHz","25 kHz","50 kHz"], alarmModeRaw:["SITE","TONE","CODE"], txPriorityRaw:["OFF","A","B"], powerOnModeRaw:["FULL","MSG"], activeLineRaw:["A","B"], workModeRaw:["VFO","MR"]};
+Object.assign(fieldLabels, {create:"Create channel", delete:"Delete channel"});
 const queuedKey = change => `${change.group}:${change.index ?? ""}:${change.field}`;
 function formatQueuedValue(change) {
   if (change.value === null) return "TX OFF";
   const group = change.group.startsWith("vfo") ? "vfo" : change.group;
   const field = fieldSchema.find(item => item.group === group && item.field === change.field);
   return field?.kind === "frequency" ? (change.value / 1000000).toFixed(change.field === "offsetHz" ? 3 : 5) : change.value;
+}
+function radioChangeDescription(change) {
+  const label = fieldLabels[change.field] || change.field;
+  const translated = typeof window !== "undefined" && window.RR_I18N ? window.RR_I18N.translate(label) : label;
+  const prefix = change.group === "channel" ? `CH ${change.index}` : change.group;
+  return `${prefix} · ${translated}${change.field === "create" || change.field === "delete" ? "" : ": " + formatQueuedValue(change)}`;
 }
 
 function selectedField() {
@@ -107,12 +114,20 @@ function renderQueued() {
   list.replaceChildren();
   queuedChanges.forEach((change, index) => {
     const item = document.createElement("li");
-    const label = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${formatQueuedValue(change)}`;
+    const label = radioChangeDescription(change);
     item.append(document.createTextNode(label));
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => { queuedChanges.splice(index, 1); renderQueued(); });
+    remove.addEventListener("click", () => {
+      if (typeof removeChannelTransaction === "function" && removeChannelTransaction(change)) {
+        renderQueued(); return;
+      }
+      if (change.group === "channel" && queuedChanges.some(item => item.group === "channel" && item.index === change.index && item.field === "create")) {
+        queuedChanges = queuedChanges.filter(item => item.group !== "channel" || item.index !== change.index);
+      } else queuedChanges.splice(index, 1);
+      renderQueued();
+    });
     item.append(remove);
     list.append(item);
   });
@@ -121,6 +136,7 @@ function renderQueued() {
   writeRadio.disabled = busy || !queuedChanges.length || !wiring.checked;
   if (typeof syncMenuChanges === "function") syncMenuChanges();
   if (typeof renderChannelChanges === "function") renderChannelChanges();
+  if (snapshot && typeof renderChannels === "function") renderChannels(snapshot);
 }
 function queueMenuChange(change) {
   if (realtimeEnabled.checked) {
@@ -157,6 +173,7 @@ function radioEditorUpdate(state) {
   if (!available) return;
   editSnapshot = state;
   if (editorRevision !== state.revision) {
+    if (typeof channelMoves !== "undefined") channelMoves.clear();
     queuedChanges = bulkWrite ? bulkWrite.remaining.slice() : [];
     editorRevision = state.revision;
     if (state.operation !== "write") {
@@ -179,9 +196,11 @@ realtimeEnabled.addEventListener("change", () => {
     editError.textContent = "Discard or write pending changes before enabling real-time writing.";
   }
   document.getElementById("realtimeWarning").hidden = !realtimeEnabled.checked;
+  document.getElementById("realtimeModeStatus").textContent = realtimeEnabled.checked ? "Writing immediately" : "Staged changes";
 });
 async function startRealtimeWrite(change) {
-  realtimePending = {group:change.group, field:change.field};
+  const changes = Array.isArray(change) ? change : [change];
+  realtimePending = {group:changes[0].group, field:changes[0].field, index:changes[0].index};
   realtimeResult = null;
   editError.textContent = "";
   clearTimeout(timer);
@@ -189,7 +208,7 @@ async function startRealtimeWrite(change) {
   readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
   if (typeof setMenuBusy === "function") setMenuBusy(true);
   try {
-    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes:[change],skipPreflight:!preflightEnabled.checked,verifyAfterWrite:true,verifyChangedOnly:true})}));
+    render(await request("/api/radio/write?confirm=WRITE%20UV5R", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({revision:editorRevision,changes,skipPreflight:!preflightEnabled.checked,verifyAfterWrite:true,verifyChangedOnly:true})}));
   } catch (error) {
     render({state:"error", operation:"write", error:error.message, bytesRead:0, totalBytes:0});
   }
@@ -303,7 +322,7 @@ function showRadioConfirmation(action) {
   radioConfirmList.replaceChildren();
   for (const change of queuedChanges) {
     const item = document.createElement("li");
-    item.textContent = `${change.group}${change.index == null ? "" : ` ${change.index}`} · ${fieldLabels[change.field] || change.field}: ${formatQueuedValue(change)}`;
+    item.textContent = radioChangeDescription(change);
     radioConfirmList.append(item);
   }
   radioConfirmDialog.showModal();
@@ -328,12 +347,7 @@ document.getElementById("editForm").addEventListener("submit", event => {
   if (field.kind === "frequency" && value !== null) value = Math.round(value * 1000000);
   const change = {group:editGroup.value, field:field.field, value};
   if (change.group === "channel") change.index = Number(editChannel.value);
-  const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
-  next.push(change);
-  if (next.length > 2000 || !makeWriteBatch([change], editorRevision, !preflightEnabled.checked, verifyAfterWrite.checked).length) { editError.textContent = "At most 2000 changes may be staged."; return; }
-  queuedChanges = next;
-  editError.textContent = "";
-  renderQueued();
+  queueMenuChange(change);
 });
 writeRadio.addEventListener("click", () => showRadioConfirmation("write"));
 radioConfirmApply.addEventListener("click", async () => {
@@ -348,6 +362,7 @@ radioConfirmApply.addEventListener("click", async () => {
   }
   if (confirmation.action === "discard") {
     queuedChanges = [];
+    if (typeof channelMoves !== "undefined") channelMoves.clear();
     renderQueued();
     return;
   }

@@ -1251,6 +1251,9 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(self.request('/test.css')[0], 404)
 
     def test_radio_read_requires_confirmation_and_interlocks_ptt(self):
+        status, content, _ = self.request('/radio_channels.js')
+        self.assertEqual(status, 200)
+        self.assertIn(b'function channelRowChanges', content)
         self.assertEqual(json.loads(self.request('/api/radio')[1])["state"], "idle")
         self.assertEqual(self.request('/api/radio/image')[0], 409)
         self.assertEqual(self.request('/api/radio/read', 'GET')[0], 404)
@@ -1378,15 +1381,15 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertFalse(result["writeVerified"])
         self.assertEqual(device.api("GET", "/api/radio/image", {})[0], 409)
 
-    def test_radio_realtime_requires_one_change_and_block_verification(self):
+    def test_radio_realtime_supports_multiple_fields_and_requires_block_verification(self):
         device = PreviewDevice()
         device.radio_started = time.monotonic() - 3
         state = device.api("GET", "/api/radio", {})[1]
         self.assertEqual(state["readElapsedMs"], 2000)
         change = {"group": "settings", "field": "squelch", "value": 7}
-        patch = {"revision": state["revision"], "changes": [change], "skipPreflight": True,
+        patch = {"revision": state["revision"], "changes": [change, {"group": "settings", "field": "vox", "value": 2}], "skipPreflight": True,
                  "verifyAfterWrite": True, "verifyChangedOnly": True}
-        for invalid in ({**patch, "verifyAfterWrite": False}, {**patch, "changes": [change, change]},
+        for invalid in ({**patch, "verifyAfterWrite": False},
                         {**patch, "verifyChangedOnly": 1}):
             self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(invalid)})[0], 409)
         self.assertEqual(device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0], 202)
@@ -1395,13 +1398,35 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(state["verificationScope"], "changed-blocks")
         self.assertTrue(state["writeVerified"])
         self.assertEqual(state["settings"]["squelch"], 7)
+        self.assertEqual(state["settings"]["vox"], 2)
+
+    def test_radio_channel_creation_and_deletion_are_revision_bound(self):
+        device = PreviewDevice()
+        device.radio_started = time.monotonic() - 3
+        def write(changes):
+            state = device.api("GET", "/api/radio", {})[1]
+            patch = {"revision": state["revision"], "changes": changes, "verifyChangedOnly": True}
+            return device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0]
+        def change(field, value=1):
+            return {"group": "channel", "index": 127, "field": field, "value": value}
+        self.assertEqual(write([change("name", "NEW")]), 400)
+        self.assertEqual(write([change("create"), change("rxHz", 446006250), change("name", "New")]), 202)
+        device.radio_started -= 3
+        state = device.api("GET", "/api/radio", {})[1]
+        channel = next(item for item in state["channels"] if item["number"] == 127)
+        self.assertEqual((channel["name"], channel["rxHz"], channel["txHz"], channel["powerRaw"]), ("NEW", 446006250, None, 1))
+        self.assertEqual(write([change("create")]), 400)
+        self.assertEqual(write([change("delete")]), 202)
+        device.radio_started -= 3
+        self.assertNotIn(127, [item["number"] for item in device.api("GET", "/api/radio", {})[1]["channels"]])
+        self.assertEqual(write([change("delete")]), 400)
 
     def test_radio_default_backup_is_available_and_visible_from_root(self):
         device = PreviewDevice()
-        self.assertIn("/radio-backups/Default-PMR446.json", device.files)
-        self.assertIn("radio-backups", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
-        self.assertEqual(device.api("GET", "/api/files", {"dir": "/radio-backups"})[1]["items"][0]["name"], "Default-PMR446.json")
-        self.assertNotIn("/radio-backups/Default-PMR446.json", PreviewDevice("missing-sd").files)
+        self.assertIn("/baofeng_uv-5r_configurations/Default-PMR446.json", device.files)
+        self.assertIn("baofeng_uv-5r_configurations", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
+        self.assertEqual(device.api("GET", "/api/files", {"dir": "/baofeng_uv-5r_configurations"})[1]["items"][0]["name"], "Default-PMR446.json")
+        self.assertNotIn("/baofeng_uv-5r_configurations/Default-PMR446.json", PreviewDevice("missing-sd").files)
 
     def test_record_stop_and_audio_range(self):
         status, name, _ = self.request('/api/start', 'POST')
@@ -1475,7 +1500,7 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertTrue(all(item['directory'] for item in items[:25]))
         self.assertTrue(all(not item['directory'] for item in items[25:]))
         self.assertIn('/performance-logs', [item['path'] for item in items])
-        self.assertIn('/radio-backups', [item['path'] for item in items])
+        self.assertIn('/baofeng_uv-5r_configurations', [item['path'] for item in items])
         self.assertEqual(len({item['path'] for item in items}), 52)
 
     def test_same_second_names_do_not_overwrite_and_busy_delete_is_rejected(self):

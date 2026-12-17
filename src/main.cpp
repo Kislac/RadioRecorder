@@ -253,7 +253,9 @@ void setup() {
   initControls();
   bool sdReady = SD_MMC.setPins(39, 38, 40) && SD_MMC.begin("/sdcard", true, false) && SD_MMC.cardType() != CARD_NONE;
   appSetSdReady(sdReady);
-  bool recoveredText = !sdReady || fileManagerRecoverTextTransactions();
+  bool migratedConfigurations = !sdReady || RadioDefaults::migrateDirectory(SD_MMC);
+  if (!migratedConfigurations) Serial.println("Radio configuration directory migration failed; original files retained");
+  bool recoveredText = !sdReady || (migratedConfigurations && fileManagerRecoverTextTransactions());
   if (!recoveredText) Serial.println("Radio backup edit recovery failed");
   if (sdReady && recoveredText && !RadioDefaults::synchronize(SD_MMC, reinterpret_cast<const uint8_t *>(kRadioDefaultJson), sizeof(kRadioDefaultJson) - 1,
                                                []() { feedSystemWatchdog(); delay(1); }))

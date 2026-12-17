@@ -25,7 +25,7 @@
       <p id="radioBatchStatus" role="status" aria-live="polite"></p>
       <progress id="progress" value="0" max="6464" aria-label="Read progress"></progress>
       <p id="writeAvailability" role="status"></p>
-      <section class="radio-backups">
+      <section class="baofeng_uv-5r_configurations">
         <h2>Radio backups on SD</h2>
         <div class="radio-backup-actions">
           <label>Save contents<select id="radioBackupCategory"><option value="settings">Radio settings</option><option value="channels">Channels only</option><option value="both">Settings and channels</option></select></label>
@@ -34,13 +34,14 @@
           <label>Saved backup<select id="radioBackupFile"></select></label>
           <button id="radioBackupLoad" type="button" disabled>Load values</button>
         </div>
+        <label class="confirmation"><input id="radioBackupReplaceChannels" type="checkbox" /> Replace channel list: delete radio channels absent from this file</label>
         <p id="radioBackupProgress" class="radio-backup-progress" role="status" aria-live="polite" hidden><span class="radio-spinner" aria-hidden="true"></span><span id="radioBackupProgressText"></span></p>
         <p id="radioBackupStatus" role="status"></p>
         <p id="radioBackupWarning" class="warning" hidden>UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.</p>
       </section>
       <section id="result" hidden>
         <h2>Radio settings</h2>
-        <label class="confirmation"><input id="realtimeEnabled" type="checkbox" /> Real-time writing</label>
+        <div class="realtime-mode"><label class="confirmation"><input id="realtimeEnabled" type="checkbox" role="switch" /> Real-time writing</label><strong id="realtimeModeStatus">Staged changes</strong></div>
         <p id="realtimeWarning" class="warning" hidden>Changes are written immediately. Only changed blocks are read back; an old snapshot can overwrite other settings in those blocks.</p>
         <div class="table-scroll menu-scroll"><table class="settings-table"><thead><tr><th scope="col">#</th><th scope="col">Setting</th><th scope="col">Description</th><th scope="col">Current value</th><th scope="col">New value</th></tr></thead><tbody id="settingsTable"></tbody></table></div>
       <section id="editor" hidden>
@@ -63,7 +64,9 @@
       </section>
         <details><summary>DTMF codes and startup messages</summary><dl id="codes"></dl></details>
         <h2>Channels <span id="count"></span></h2>
-        <div class="table-scroll"><table><thead><tr><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>RX tone</th><th>TX tone</th><th>Bandwidth</th><th>Power</th><th>Scan</th><th>23 BCL</th><th>19 PTT-ID</th><th>17 S-CODE</th><th>New values</th></tr></thead><tbody id="channels"></tbody></table></div>
+        <div class="table-scroll"><table class="channels-table"><thead><tr><th aria-label="Channel actions"></th><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>RX tone</th><th>TX tone</th><th>Bandwidth</th><th>Power</th><th>Scan</th><th>23 BCL</th><th>19 PTT-ID</th><th>17 S-CODE</th><th>New values</th></tr></thead><tbody id="channels"></tbody></table></div>
+        <button id="addChannel" type="button" disabled><span aria-hidden="true">+</span> Add channel</button>
+        <p id="channelError" role="alert"></p>
       </section>
       <dialog id="radioConfirmDialog" aria-labelledby="radioConfirmTitle" aria-describedby="radioConfirmMessage">
         <h2 id="radioConfirmTitle"></h2>
@@ -80,6 +83,7 @@
     <script src="/radio.js"></script>
     <script src="/radio_edit.js"></script>
     <script src="/radio_table.js"></script>
+    <script src="/radio_channels.js"></script>
     <script src="/radio_backup.js"></script>
   </body>
 </html>

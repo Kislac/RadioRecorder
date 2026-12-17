@@ -283,6 +283,29 @@ int main(int argc, char **argv) {
     attach(channelChange, "index", number(0));
     assert(encodeChange(image, channelChange));
     assert(image[12] == 255 && image[15] == 255);
+    uint8_t lifecycle[sizeof(image)]; memcpy(lifecycle, image, sizeof(image));
+    auto channelEdit = [&](const char *field, uint32_t index, cJSON *value) {
+      cJSON *item = change("channel", field, value); attach(item, "index", number(index));
+      return encodeChange(lifecycle, item);
+    };
+    assert(channelEdit("delete", 127, number(1)));
+    for (size_t offset = 0; offset < 16; ++offset) {
+      assert(lifecycle[8 + 127 * 16 + offset] == 255);
+      assert(lifecycle[0x1008 + 127 * 16 + offset] == 255);
+    }
+    assert(!channelEdit("rxHz", 127, number(446006250)));
+    assert(!channelEdit("create", 128, number(1)));
+    assert(!channelEdit("create", 127, number(0)));
+    assert(channelEdit("create", 127, number(1)));
+    assert(!channelEdit("create", 127, number(1)));
+    assert(lifecycle[8 + 127 * 16 + 4] == 255 && lifecycle[8 + 127 * 16 + 14] == 1);
+    assert(channelEdit("rxHz", 127, number(446006250)));
+    assert(channelEdit("name", 127, text("Test")));
+    assert(!memcmp(lifecycle + 0x1008 + 127 * 16, "TEST", 4));
+    assert(!memcmp(lifecycle + 0x1808, image + 0x1808, sizeof(image) - 0x1808));
+    assert(channelEdit("delete", 127, number(1)));
+    assert(!channelEdit("delete", 127, number(1)));
+    assert(!memcmp(lifecycle, image, 8) && radioSerial.transmissions.empty());
     auto prepare = [&](const char *field) {
       cJSON *root = new cJSON; attach(root, "revision", text(radioProgrammingRevision().c_str()));
       cJSON *items = new cJSON; items->type = 3; attach(root, "changes", items);
@@ -299,11 +322,8 @@ int main(int argc, char **argv) {
     attach(parsedRequest, "skipPreflight", number(1));
     assert(!radioProgrammingWriteJson("{}", error));
     assert(!memcmp(image, before, sizeof(image)) && radioSerial.transmissions.empty());
-    prepare("vox");
-    cJSON *invalidTargeted = new cJSON; invalidTargeted->type = 5; attach(parsedRequest, "verifyChangedOnly", invalidTargeted);
-    assert(!radioProgrammingWriteJson("{}", error));
     prepare(nullptr);
-    invalidTargeted = new cJSON; invalidTargeted->type = 5; attach(parsedRequest, "verifyChangedOnly", invalidTargeted);
+    cJSON *invalidTargeted = new cJSON; invalidTargeted->type = 5; attach(parsedRequest, "verifyChangedOnly", invalidTargeted);
     cJSON *noVerify = new cJSON; noVerify->type = 6; attach(parsedRequest, "verifyAfterWrite", noVerify);
     assert(!radioProgrammingWriteJson("{}", error));
     prepare(nullptr);
@@ -312,6 +332,7 @@ int main(int argc, char **argv) {
       cJSON *verify = new cJSON; verify->type = 6; attach(parsedRequest, "verifyAfterWrite", verify);
     }
     if (scenario == "patch-targeted") {
+      attach(cJSON_GetObjectItemCaseSensitive(parsedRequest, "changes"), nullptr, change("settings", "vox", number(2)));
       cJSON *targeted = new cJSON; targeted->type = 5; attach(parsedRequest, "verifyChangedOnly", targeted);
     }
     assert(radioProgrammingWriteJson("{}", error));
@@ -701,10 +722,13 @@ for(const change of backup.changes){
 const context=vm.createContext({backup,state,schema,menuToneValues:[]});
 vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
 assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),0);
+vm.runInContext('state.channels.push({number:32})',context);
+assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema,true).find(change=>change.field==="delete").index',context),32);
+vm.runInContext('state.channels.pop()',context);
 vm.runInContext('state.settings.squelch=3',context);
 assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),1);
 vm.runInContext('state.channels.pop()',context);
-assert.throws(()=>vm.runInContext('radioBackupChanges(backup,state,schema)',context),/missing channel/);
+assert.throws(()=>vm.runInContext('radioBackupChanges(backup,state,schema)',context),/All channel fields/);
 """
         result = subprocess.run([node, "-e", script, json.dumps(radio_schema())], cwd=ROOT, capture_output=True,
                                 text=True, encoding="utf-8", timeout=10)
@@ -756,11 +780,56 @@ assert.throws(()=>run("radioBackupChanges(saved,state,schema)"),/group/);
 run("saved.changes[0].group='settings'; saved.changes.find(item=>item.field==='name').value='Basic'");
 assert.equal(run("radioBackupChanges(saved,state,schema).find(item=>item.field==='name').value"),'BASIC');
 assert.equal(run("saved.changes.find(item=>item.field==='name').value"),'Basic');
+run(`globalThis.full=radioBackupData(state,'channels',schema); state.channels.push({number:32,name:'EXTRA',scan:false});`);
+assert.equal(run("radioBackupChanges(full,state,schema).some(item=>item.field==='delete')"),false);
+assert.equal(run("radioBackupChanges(full,state,schema,true).find(item=>item.field==='delete').index"),32);
+run("state.channels=[]");
+assert.equal(run("radioBackupChanges(full,state,schema)[0].field"),'create');
+run("full.changes.pop()");
+assert.throws(()=>run("radioBackupChanges(full,state,schema)"),/All channel fields/);
+assert.throws(()=>run("radioBackupChanges({format:'RadioRecorder radio backup',version:1,category:'settings',firmware:state.firmware,changes:[]},state,schema,true)"),/channels backup/);
 console.log('PASS backup categories and validation');
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
                                 encoding="utf-8", timeout=10)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_channel_row_validates_all_fields_creation_and_slot_moves(self):
+      from scripts.preview_web import radio_schema
+      node = shutil.which("node")
+      if not node:
+        self.skipTest("Node.js required for channel editor regression")
+      script = r"""
+  const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+  const context=vm.createContext({menuToneValues:[885]});
+  vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+  context.document={getElementById(){return {addEventListener(){}}}};
+  vm.runInContext(fs.readFileSync('web/radio_channels.js','utf8'),context);
+  context.schema=JSON.parse(process.argv[1]).fields;
+  vm.runInContext(`globalThis.values={name:'Local',rxHz:145500000,txHz:null,rxToneRaw:0,txToneRaw:885,
+  bandwidthRaw:0,powerRaw:1,scanRaw:1,busyLockRaw:1,pttIdRaw:0,signalCodeRaw:14};
+  globalThis.state={firmware:'N5R2407BFB297',channels:[]};`,context);
+  const run=code=>vm.runInContext(code,context);
+  assert.equal(run('channelRowChanges(values,null,127,state,schema)[0].field'),'create');
+  assert.equal(run('channelRowChanges(values,null,127,state,schema).find(item=>item.field==="name").value'),'LOCAL');
+  assert.equal(run('channelRowChanges(values,null,127,state,schema).find(item=>item.field==="txHz").value'),null);
+  assert.throws(()=>run('channelRowChanges(values,null,128,state,schema)'),/0 and 127/);
+  run('state.channels=[{number:0}, {number:1}]');
+  assert.throws(()=>run('channelRowChanges(values,0,1,state,schema)'),/already in use/);
+  assert.equal(run('channelRowChanges(values,0,2,state,schema).at(-1).field'),'delete');
+  assert.equal(run('channelRowChanges(values,0,2,state,schema).at(-1).index'),0);
+  assert.throws(()=>run('channelRowChanges({...values,rxHz:200000000},0,0,state,schema)'),/Invalid/);
+  assert.throws(()=>run('channelRowChanges({...values,name:"TOO-LONG"},0,0,state,schema)'),/Invalid/);
+  run(`globalThis.queuedChanges=[{group:'channel',index:0,field:'delete',value:1},
+  {group:'channel',index:2,field:'create',value:1},{group:'channel',index:2,field:'name',value:'NEW'},
+  {group:'settings',field:'squelch',value:3}];channelMoves.set(2,0);`);
+  assert.equal(run("removeChannelTransaction({group:'channel',index:2})"),true);
+  assert.equal(run('queuedChanges.length'),1);
+  assert.equal(run('queuedChanges[0].group'),'settings');
+  """
+      result = subprocess.run([node, "-e", script, json.dumps(radio_schema())], cwd=ROOT, capture_output=True,
+                  text=True, encoding="utf-8", timeout=10)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_backup_refresh_ignores_outdated_responses(self):
         node = shutil.which("node")
@@ -779,10 +848,10 @@ vm.runInContext(`globalThis.requests=[];
 (async()=>{
   const first=vm.runInContext('refreshRadioBackups()',context);
   const second=vm.runInContext('refreshRadioBackups()',context);
-  const response=name=>({ok:true,status:200,json:async()=>({items:[{name,path:'/radio-backups/'+name}],next:null})});
+  const response=name=>({ok:true,status:200,json:async()=>({items:[{name,path:'/baofeng_uv-5r_configurations/'+name}],next:null})});
   context.requests[1](response('new.json')); await second;
   context.requests[0](response('old.json')); await first;
-  assert.deepEqual(Array.from(context.select.options,item=>item.value),['/radio-backups/new.json']);
+  assert.deepEqual(Array.from(context.select.options,item=>item.value),['/baofeng_uv-5r_configurations/new.json']);
 })().catch(error=>{console.error(error);process.exitCode=1});
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
