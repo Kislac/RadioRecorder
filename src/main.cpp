@@ -19,8 +19,10 @@
 #include "wav.h"
 #include "performance.h"
 #include <SD_MMC.h>
+#include <esp_system.h>
 
 void printSetupStatus() {
+  Serial.printf("Reset reason (esp_reset_reason): %u\n", static_cast<unsigned>(esp_reset_reason()));
   Serial.printf("Firmware: v%s\n", appFirmwareVersion().c_str());
   Serial.printf("Language: %s\n", appLanguage());
   Serial.printf("Recording mode: %s\n", recordingModeCode(automaticCurrentMode()));

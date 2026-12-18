@@ -4,6 +4,8 @@
 #include <WebSocketsServer.h>
 #include <WiFi.h>
 #include <cJSON.h>
+#include <esp_heap_caps.h>
+#include <esp_task_wdt.h>
 #include <functional>
 #include "web_server.h"
 #include "web_pages.h"
@@ -14,6 +16,7 @@
 #include "app_control.h"
 #include "language.h"
 #include "file_manager.h"
+#include "recording_scan.h"
 #include "automatic_record.h"
 #include "automatic_replay.h"
 #include "display.h"
@@ -28,6 +31,33 @@ static WebServer server(80);
 static WebSocketsServer audioSocket(81);
 static bool wifiReady = false;
 static bool routesReady = false;
+
+class HttpRequestTrace {
+ public:
+  HttpRequestTrace() : started_(millis()) {
+    snprintf(path_, sizeof(path_), "%s", server.uri().c_str());
+    Serial.printf("HTTP BEGIN path=%s uptime=%lu heap=%u min=%u largest=%u taskWdtSubscribed=%u\n", path_,
+      static_cast<unsigned long>(started_), freeHeap(),
+      static_cast<unsigned>(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
+      largestBlock(), esp_task_wdt_status(nullptr) == ESP_OK ? 1U : 0U);
+  }
+  ~HttpRequestTrace() {
+    Serial.printf("HTTP END path=%s elapsedMs=%lu heap=%u largest=%u\n", path_,
+      static_cast<unsigned long>(millis() - started_), freeHeap(), largestBlock());
+  }
+
+ private:
+  static unsigned freeHeap() { return static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)); }
+  static unsigned largestBlock() { return static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)); }
+  uint32_t started_;
+  char path_[64];
+};
+
+static void sendTracedPage(const char *page) {
+  HttpRequestTrace trace;
+  Serial.printf("HTTP PAGE bytes=%u\n", static_cast<unsigned>(strlen_P(page)));
+  server.send_P(200, "text/html; charset=utf-8", page);
+}
 
 bool webReady() { return wifiReady; }
 
@@ -90,32 +120,15 @@ String fileName(const File &file) {
   return name.substring(name.lastIndexOf('/') + 1);
 }
 
-bool visitRecordingFolder(const String &folder, const std::function<bool(const String &, size_t)> &visit,
-                          uint8_t depth, bool &continuing) {
-  if (depth > 16) return false;
-  uint32_t position = 0, lastYield = millis();
-  while (continuing) {
-    File directory = SD_MMC.open(folder, FILE_READ), entry;
-    if (!directory) return false;
-    for (uint32_t index = 0; index < position; ++index) { entry = directory.openNextFile(); entry.close(); }
-    entry = directory.openNextFile();
-    if (!entry) { directory.close(); break; }
-    ++position;
-    String name = fileName(entry), path = folder == "/" ? "/" + name : folder + "/" + name;
-    bool nested = entry.isDirectory(); size_t size = entry.size();
-    entry.close(); directory.close();
-    if (name.startsWith(".rr-") || !managedPathValid(path.c_str(), false)) continue;
-    if (nested) { if (!visitRecordingFolder(path, visit, depth + 1, continuing)) return false; }
-    else { name.toLowerCase(); if (name.endsWith(".wav") && size >= 44) continuing = visit(path, size); }
-    watchdogResetCurrentTask();
-    if (millis() - lastYield >= 5) { delay(1); lastYield = millis(); }
-  }
-  return true;
-}
-
 bool visitRecordings(const std::function<bool(const String &, size_t)> &visit) {
   bool continuing = true;
-  return visitRecordingFolder("/", visit, 0, continuing);
+  uint32_t lastYield = millis();
+  auto tick = [&]() {
+    watchdogResetCurrentTask();
+    if (millis() - lastYield >= 5) { delay(1); lastYield = millis(); }
+  };
+  auto visitor = [&](const std::string &path, size_t size) { return visit(String(path.c_str()), size); };
+  return visitRecordingTree(SD_MMC, "/", visitor, tick, continuing);
 }
 
 bool hasRecordings() {
@@ -125,6 +138,7 @@ bool hasRecordings() {
 }
 
 void sendStatus() {
+  HttpRequestTrace trace;
   wifiManagerNotifyActivity();
   CaptureState state = recorderState();
   bool ready = appSdReady() && recorderAdcReady() && recorderTaskReady();
@@ -350,6 +364,7 @@ void saveSettings() {
 }
 
 void sendRecordings() {
+  HttpRequestTrace trace;
   wifiManagerNotifyActivity();
   if (!appSdReady() || recorderState() != CaptureState::idle) {
     server.send(409, "text/plain", "SD unavailable or recording in progress");
@@ -357,30 +372,35 @@ void sendRecordings() {
   }
   uint32_t offset = max(0L, server.arg("offset").toInt());
   uint32_t total = 0;
-  if (!visitRecordings([&total](const String &, size_t) { ++total; return true; })) {
+  uint32_t scanStarted = millis();
+  RecordingTail<20> page;
+  if (!visitRecordings([&](const String &path, size_t size) {
+    if (offset == 0) page.push(path.c_str(), size);
+    ++total;
+    return true;
+  })) {
     server.send(500, "text/plain", "Cannot read SD card");
     return;
   }
+  Serial.printf("HTTP RECORDINGS total=%lu countMs=%lu\n", static_cast<unsigned long>(total),
+                static_cast<unsigned long>(millis() - scanStarted));
   const uint32_t end = offset < total ? total - offset : 0;
   const uint32_t start = end > 20 ? end - 20 : 0;
-  String names[20];
-  String paths[20];
-  size_t sizes[20];
   uint32_t index = 0;
-  uint32_t shown = 0;
-  if (start < end && !visitRecordings([&](const String &path, size_t size) {
+  if (offset != 0 && start < end && !visitRecordings([&](const String &path, size_t size) {
     if (index >= start && index < end) {
-      paths[shown] = path;
-      names[shown] = path.substring(path.lastIndexOf('/') + 1);
-      sizes[shown++] = size;
+      page.push(path.c_str(), size);
     }
     return ++index < end;
   })) { server.send(500, "text/plain", "Cannot read SD card"); return; }
+  uint32_t shown = page.size();
   String json = "{\"files\":[";
-  for (uint32_t item = shown; item > 0; --item) {
-    if (item < shown) json += ',';
-    json += "{\"name\":\"" + names[item - 1] + "\",\"path\":\"" + paths[item - 1] +
-            "\",\"bytes\":" + String(sizes[item - 1]) + "}";
+  for (uint32_t item = 0; item < shown; ++item) {
+    const RecordingEntry &entry = page.newest(item);
+    String path(entry.path.c_str());
+    if (item) json += ',';
+    json += "{\"name\":\"" + path.substring(path.lastIndexOf('/') + 1) + "\",\"path\":\"" + path +
+            "\",\"bytes\":" + String(entry.bytes) + "}";
   }
   json += offset + shown < total ? "],\"next\":" + String(offset + shown) + "}" : "],\"next\":null}";
   server.sendHeader("Cache-Control", "no-store");
@@ -392,6 +412,7 @@ bool safeSdPath(const String &path) {
 }
 
 void sendFiles() {
+  HttpRequestTrace trace;
   wifiManagerNotifyActivity();
   String directoryPath = server.hasArg("dir") ? server.arg("dir") : "/";
   ManagedFilePage page;
@@ -885,7 +906,7 @@ void initWeb() {
   server.on("/radio", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kRadioPage);
+    sendTracedPage(kRadioPage);
   });
   server.on("/api/radio", HTTP_GET, []() {
     wifiManagerNotifyActivity();
@@ -963,32 +984,32 @@ void initWeb() {
   server.on("/", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kPage);
+    sendTracedPage(kPage);
   });
   server.on("/files", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kFilesPage);
+    sendTracedPage(kFilesPage);
   });
   server.on("/automatic-replay", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kAutomaticReplayPage);
+    sendTracedPage(kAutomaticReplayPage);
   });
   server.on("/settings", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kSettingsPage);
+    sendTracedPage(kSettingsPage);
   });
   server.on("/test", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kTestPage);
+    sendTracedPage(kTestPage);
   });
   server.on("/dac-test", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
-    server.send_P(200, "text/html; charset=utf-8", kDacTestPage);
+    sendTracedPage(kDacTestPage);
   });
   server.on("/api/settings", HTTP_GET, sendSettings);
   server.on("/api/settings", HTTP_POST, saveSettings);

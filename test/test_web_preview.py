@@ -21,6 +21,50 @@ from scripts.web_assets import AssetReferences, PAGES, WEB_ROOT, generate_header
 
 
 class WebAssetTests(unittest.TestCase):
+    def test_home_requests_do_not_accumulate_while_previous_response_is_pending(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required for request backpressure regression")
+        script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('web/index.js','utf8');
+const pending=[],nodes=new Map();let calls=0;
+const context=vm.createContext({lastArchiveFetch:0,stateEl:{},recordAction:{},
+document:{querySelector(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)}},
+fetch(){calls++;return new Promise(resolve=>pending.push(resolve))}});
+vm.runInContext(source.slice(source.indexOf('let archiveRequestInFlight'),source.indexOf('lowpassToggle.addEventListener')),context);
+const run=code=>vm.runInContext(code,context);
+(async()=>{
+const archive=run('refreshArchive()');await run('refreshArchive()');assert.equal(calls,2);
+pending[0]({ok:false});pending[1]({ok:false});await archive;
+assert.equal(run('archiveRequestInFlight'),false);assert.ok(context.lastArchiveFetch>0);
+const status=run('refresh()');await run('refresh()');assert.equal(calls,3);
+pending[2]({ok:false});await status;assert.equal(run('statusRequestInFlight'),false);
+const retry=run('refresh()');assert.equal(calls,4);pending[3]({ok:false});await retry;
+assert.equal(run('statusRequestInFlight'),false);
+})().catch(error=>{console.error(error);process.exitCode=1});
+"""
+        result = subprocess.run([node, "-"], input=script, cwd=WEB_ROOT.parent, capture_output=True,
+                                text=True, encoding="utf-8", timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_http_freeze_trace_preserves_watchdog_and_traces_home_requests(self):
+        source = (WEB_ROOT.parent / "src" / "web_server.cpp").read_text(encoding="utf-8")
+        trace = source.split("class HttpRequestTrace {", 1)[1].split("bool webReady()", 1)[0]
+        for marker in ("HTTP BEGIN", "HTTP END", "HTTP PAGE", "elapsedMs=", "taskWdtSubscribed=",
+                       "heap_caps_get_largest_free_block", "esp_task_wdt_status(nullptr)"):
+            self.assertIn(marker, trace)
+        self.assertNotIn("watchdogResetCurrentTask", trace)
+        self.assertNotIn("esp_task_wdt_reset", trace)
+        for handler in ("sendStatus", "sendRecordings", "sendFiles"):
+            self.assertIn("void " + handler + "() {\n  HttpRequestTrace trace;", source)
+        for page in ("kPage", "kRadioPage", "kFilesPage", "kSettingsPage", "kTestPage", "kDacTestPage", "kAutomaticReplayPage"):
+            self.assertIn("sendTracedPage(" + page + ");", source)
+        main = (WEB_ROOT.parent / "src" / "main.cpp").read_text(encoding="utf-8")
+        self.assertIn("esp_reset_reason()", main)
+        self.assertIn("RecordingTail<20> page;", source)
+        self.assertIn("if (offset != 0 && start < end && !visitRecordings", source)
+
     def test_radio_write_and_discard_use_app_confirmation(self):
         document = (WEB_ROOT / "radio.html").read_text(encoding="utf-8")
         script = (WEB_ROOT / "radio_edit.js").read_text(encoding="utf-8")

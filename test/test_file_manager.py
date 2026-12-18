@@ -182,6 +182,7 @@ class FileRulesTests(unittest.TestCase):
 #include <set>
 #include "file_rules.h"
 #include "radio_defaults.h"
+#include "recording_scan.h"
 
 struct FakeFile {
   std::string *data = nullptr;
@@ -242,7 +243,81 @@ struct FakeFilesystem {
   }
 };
 
+struct ScanNode { std::string path; bool directory; size_t bytes; };
+struct ScanFile {
+  std::string path;
+  bool directory = false;
+  size_t bytes = 0;
+  const std::vector<ScanNode> *children = nullptr;
+  unsigned *calls = nullptr;
+  size_t position = 0;
+  bool valid = false;
+  explicit operator bool() const { return valid; }
+  bool isDirectory() const { return directory; }
+  size_t size() const { return bytes; }
+  const char *name() const { return path.c_str(); }
+  void close() { valid = false; }
+  std::string getNextFileName(bool *nested) {
+    ++*calls;
+    if (!children || position == children->size()) return "";
+    const ScanNode &node = (*children)[position++];
+    *nested = node.directory;
+    return node.path;
+  }
+};
+struct ScanFilesystem {
+  std::map<std::string, std::vector<ScanNode>> folders;
+  unsigned opens = 0, calls = 0, directoryOpens = 0, fileOpens = 0;
+  ScanFile open(const char *path, const char *) {
+    ++opens;
+    ScanFile result;
+    auto found = folders.find(path);
+    if (found != folders.end()) {
+      ++directoryOpens;
+      result.path = path; result.directory = result.valid = true; result.children = &found->second; result.calls = &calls;
+      return result;
+    }
+    for (const auto &folder : folders) for (const ScanNode &node : folder.second) if (!node.directory && node.path == path) {
+      ++fileOpens; result.path = path; result.bytes = node.bytes; result.valid = true; return result;
+    }
+    return result;
+  }
+};
+
 int main() {
+  RecordingTail<20> tail;
+  assert(tail.size() == 0);
+  for (unsigned index = 0; index < 1000; ++index) {
+    std::string path = "/file" + std::to_string(index) + ".wav";
+    tail.push(path.c_str(), index + 44);
+    assert(tail.size() <= 20);
+  }
+  for (unsigned index = 0; index < 20; ++index) {
+    assert(tail.newest(index).path == "/file" + std::to_string(999 - index) + ".wav");
+    assert(tail.newest(index).bytes == 1043 - index);
+  }
+  RecordingTail<20> shortTail;
+  shortTail.push("/first.wav", 50); shortTail.push("/second.wav", 60);
+  assert(shortTail.size() == 2 && shortTail.newest(0).path == "/second.wav" && shortTail.newest(1).path == "/first.wav");
+  ScanFilesystem tree;
+  for (unsigned index = 0; index < 1000; ++index) tree.folders["/"].push_back({"/file" + std::to_string(index) + ".wav", false, 64});
+  for (unsigned index = 0; index < 1000; ++index) tree.folders["/"].push_back({"/perf" + std::to_string(index) + ".txt", false, 64});
+  tree.folders["/"].push_back({"/Archive", true, 0});
+  tree.folders["/"].push_back({"/.rr-hidden.wav", false, 64});
+  tree.folders["/Archive"] = {{"/Archive/nested.WAV", false, 64}, {"/Archive/short.wav", false, 10}, {"/Archive/config.json", false, 100}};
+  unsigned visited = 0, scanTicks = 0;
+  bool continuing = true;
+  auto visit = [&](const std::string &, size_t size) { assert(size >= 44); ++visited; return true; };
+  auto tick = [&]() { ++scanTicks; };
+  assert(visitRecordingTree(tree, "/", visit, tick, continuing));
+  assert(visited == 1001 && tree.directoryOpens == 2 && tree.fileOpens == 1002 && tree.calls <= 2020 && scanTicks >= visited);
+  tree.calls = tree.opens = tree.directoryOpens = tree.fileOpens = 0; visited = 0; continuing = true;
+  auto stopEarly = [&](const std::string &, size_t) { return ++visited < 3; };
+  assert(visitRecordingTree(tree, "/", stopEarly, tick, continuing));
+  assert(!continuing && visited == 3 && tree.calls == 3 && tree.directoryOpens == 1 && tree.fileOpens == 3);
+  continuing = true;
+  assert(!visitRecordingTree(tree, "/missing", visit, tick, continuing));
+  assert(!visitRecordingTree(tree, "/", visit, tick, continuing, 17));
   assert(managedPathValid("/2026-11-01/record.wav"));
   std::string temporary, previous;
   assert(managedRadioTextPaths("/baofeng_uv-5r_configurations/My settings.json", temporary, previous));

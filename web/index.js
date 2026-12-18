@@ -305,7 +305,11 @@ addEventListener("resize", () => {
   if (meterRunning) drawSignal();
   if (micMeterRunning) drawSignal(micSignalChart, micSignalHistory, 32768);
 });
+let archiveRequestInFlight = false;
+let statusRequestInFlight = false;
 async function refreshArchive() {
+  if (archiveRequestInFlight) return;
+  archiveRequestInFlight = true;
   try {
     const [recordingsResponse, storageResponse] = await Promise.all([
       fetch("/api/recordings?offset=0", { cache: "no-store" }),
@@ -330,9 +334,14 @@ async function refreshArchive() {
   } catch {
     document.querySelector("#recentRecordings").textContent = "Recordings unavailable.";
     document.querySelector("#homeStorage").textContent = "UNAVAILABLE";
+  } finally {
+    archiveRequestInFlight = false;
+    lastArchiveFetch = Date.now();
   }
 }
 async function refresh() {
+  if (statusRequestInFlight) return;
+  statusRequestInFlight = true;
   try {
     const response = await fetch("/api/status", { cache: "no-store" });
     if (!response.ok) throw Error();
@@ -347,8 +356,7 @@ async function refresh() {
       ? data.wifi.apSsid + " / " + data.wifi.apIp : "OFF";
     document.querySelector("#homeSta").textContent = data.wifi?.staSsid && data.wifi?.staIp
       ? data.wifi.staSsid + " / " + data.wifi.staIp : "OFF";
-    if (data.state === "idle" && data.ready && !data.fileBusy && Date.now() - lastArchiveFetch > 15000) {
-      lastArchiveFetch = Date.now();
+    if (data.state === "idle" && data.ready && !data.fileBusy && !archiveRequestInFlight && Date.now() - lastArchiveFetch > 15000) {
       refreshArchive();
     }
     if (window.renderAutomaticRecording) window.renderAutomaticRecording(data.automatic);
@@ -415,6 +423,8 @@ async function refresh() {
   } catch {
     stateEl.textContent = "Connection lost";
     recordAction.disabled = true;
+  } finally {
+    statusRequestInFlight = false;
   }
 }
 lowpassToggle.addEventListener("change", async () => {
