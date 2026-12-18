@@ -17,7 +17,7 @@ Az ellenőrzések nélküli ACK csak átvételi nyugta, nem bizonyítja, hogy a 
 
 ## Csatornaszerkesztés
 
-A sor elején a ceruza kapcsolja szerkesztésre az oszlopokat. A pipa **egyszerre alkalmazza az egész sort**, az × elveti a még nem alkalmazott szerkesztést. A lap automatikus frissítése nem törli a gépelt értékeket. Az **Új csatorna** az első szabad helyet ajánlja fel; 0 és 127 között másik szabad CH is megadható.
+A sor elején a ceruza kapcsolja szerkesztésre az oszlopokat. A pipa **egyszerre alkalmazza az egész sort**, az × elveti a még nem alkalmazott szerkesztést. A lap automatikus frissítése nem törli a gépelt értékeket. Az oszlopok szerkesztéskor sem szélesednek ki; keskeny képernyőn ugyanaz a táblázat görgethető vízszintesen mindkét módban. Az **Új csatorna** az első szabad helyet ajánlja fel; 0 és 127 között másik szabad CH is megadható.
 
 Meglévő csatorna CH-számának megváltoztatása áthelyezés: új hely létrehozása és a régi törlése. Foglalt célhelyre nem ír rá. Az áthelyezés nem módosítja automatikusan a kijelző A/B kiválasztott csatornaszámát; azt szükség esetén külön állítsd át. Az új csatorna induló értékei vételre korlátozottak: 145,50000 MHz RX, tiltott TX, LOW, Narrow és kikapcsolt tónusok. A frekvenciát a saját használati esetedhez állítsd be; ez nem általános ajánlás rádiózásra.
 
@@ -49,6 +49,8 @@ Példa: több tucat csatorna rendezéséhez hagyd kikapcsolva, és egyben vizsg�
 ## Konfigurációk és csatornalista-csere
 
 A fájlok az SD **`/baofeng_uv-5r_configurations`** mappájában vannak. A régi `/radio-backups` mappát a firmware induláskor átnevezi, ha az új név még szabad. Ha mindkettő létezik, megőrzi mindkettőt; a régi fájlokat a Fájlkezelőből másold át ellenőrzött új néven. Semmilyen régi mentést nem ír felül automatikusan.
+
+A **Mentés SD-re** először választóablakot nyit. Válassz rádióbeállításokat, csatornabeállításokat vagy mindkettőt, és opcionálisan adj fájlnevet; név nélkül időbélyeg készül. A mentés csak az ablak mentési gombjával indul, a **Mégse** nem ír az SD-re. Újranyitáskor ismét választani kell a tartalomról. Az ablak megnyitása óta megváltozott rádióállapot esetén a mentés elutasított, hogy ne egy észrevétlenül lecserélt pillanatkép kerüljön a fájlba.
 
 | Betöltési mód | A fájlban szereplő csatorna | A fájlból hiányzó csatorna |
 | --- | --- | --- |

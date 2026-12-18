@@ -32,6 +32,18 @@ class WebAssetTests(unittest.TestCase):
         self.assertIn('confirmation.changes !== JSON.stringify(queuedChanges)', script)
         self.assertIn('confirmation.revision !== editorRevision', script)
 
+    def test_radio_save_scope_uses_dialog_and_channel_editor_keeps_fixed_tracks(self):
+        document = (WEB_ROOT / "radio.html").read_text(encoding="utf-8")
+        css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
+        self.assertIn('<dialog id="radioSaveDialog"', document)
+        self.assertNotIn('id="radioBackupCategory"', document)
+        self.assertEqual(document.count('name="radioSaveCategory"'), 3)
+        self.assertGreater(document.index('id="radioBackupName"'), document.index('id="radioSaveDialog"'))
+        self.assertIn('.channels-table { table-layout:fixed; min-width:1040px; }', css)
+        self.assertIn('width:100%; min-width:0; max-width:100%; height:36px;', css)
+        self.assertNotIn('width:120px; min-width:110px;', css)
+        self.assertIn('.channels-table td:last-child { white-space:normal; overflow-wrap:anywhere; }', css)
+
     def test_radio_warning_defines_high_contrast_foreground(self):
         css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
         self.assertIn("background: #fff3e8; color: #382015;", css)

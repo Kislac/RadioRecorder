@@ -28,8 +28,6 @@
       <section class="baofeng_uv-5r_configurations">
         <h2>Radio backups on SD</h2>
         <div class="radio-backup-actions">
-          <label>Save contents<select id="radioBackupCategory"><option value="settings">Radio settings</option><option value="channels">Channels only</option><option value="both">Settings and channels</option></select></label>
-          <label>Backup name (optional)<input id="radioBackupName" type="text" maxlength="60" /></label>
           <button id="radioBackupSave" type="button" disabled>Save to SD</button>
           <label>Saved backup<select id="radioBackupFile"></select></label>
           <button id="radioBackupLoad" type="button" disabled>Load values</button>
@@ -67,6 +65,16 @@
         <button id="addChannel" type="button" disabled><span aria-hidden="true">+</span> Add channel</button>
         <p id="channelError" role="alert"></p>
       </section>
+      <dialog id="radioSaveDialog" aria-labelledby="radioSaveTitle">
+        <h2 id="radioSaveTitle">Save configuration</h2>
+        <fieldset><legend>Save contents</legend>
+          <label class="confirmation"><input type="radio" name="radioSaveCategory" value="settings" /> Radio settings</label>
+          <label class="confirmation"><input type="radio" name="radioSaveCategory" value="channels" /> Channel settings</label>
+          <label class="confirmation"><input type="radio" name="radioSaveCategory" value="both" /> Both</label>
+        </fieldset>
+        <label class="radio-save-name">Backup name (optional)<input id="radioBackupName" type="text" maxlength="60" /></label>
+        <div class="radio-dialog-actions"><button id="radioSaveCancel" type="button" autofocus>Cancel</button><button id="radioSaveApply" type="button" disabled>Save to SD</button></div>
+      </dialog>
       <dialog id="radioLoadDialog" aria-labelledby="radioLoadTitle">
         <h2 id="radioLoadTitle">Load configuration</h2>
         <p id="radioLoadFilename" data-i18n-ignore></p>

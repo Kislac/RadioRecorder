@@ -761,7 +761,7 @@ assert.equal(run("radioBackupChanges(saved,state,schema).length"),2);
 run(`globalThis.queuedChanges=[]; globalThis.snapshot=state; globalThis.fieldSchema=schema;
   globalThis.realtimeEnabled={checked:true}; globalThis.editError={};
   globalThis.backupElements=new Map(); globalThis.busy=false;
-  globalThis.document={getElementById(id){if(!backupElements.has(id))backupElements.set(id,{hidden:false,textContent:'',value:'/file.json'});return backupElements.get(id)}}; globalThis.renderQueued=()=>{};
+  globalThis.document={querySelectorAll(){return []},getElementById(id){if(!backupElements.has(id))backupElements.set(id,{hidden:false,textContent:'',value:'/file.json'});return backupElements.get(id)}}; globalThis.renderQueued=()=>{};
   snapshot.writeSupported=true; stageRadioBackup(saved);`);
 assert.equal(run("queuedChanges.length"),2);
 assert.equal(run("realtimeEnabled.checked"),false);
@@ -829,6 +829,56 @@ console.log('PASS backup categories and validation');
   """
       result = subprocess.run([node, "-e", script, json.dumps(radio_schema())], cwd=ROOT, capture_output=True,
                   text=True, encoding="utf-8", timeout=10)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_save_dialog_requires_choice_cancel_is_read_only_and_saves_selected_scope(self):
+      node = shutil.which("node")
+      if not node:
+        self.skipTest("Node.js required for save dialog regression")
+      script = r"""
+  const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+  const elements=new Map(),written=[],errors=[];
+  function element(id){return {id,value:'',checked:false,disabled:false,options:[],events:{},
+  addEventListener(type,fn){this.events[type]=fn},replaceChildren(){this.options=[]},
+  showModal(){this.open=true},close(){this.open=false;this.events.close?.()}}}
+  const saveChoices=['settings','channels','both'].map(value=>Object.assign(element(value),{value}));
+  const loadChoices=['settings','channels','both'].map(value=>Object.assign(element(value),{value}));
+  const document={getElementById(id){if(!elements.has(id))elements.set(id,element(id));return elements.get(id)},
+  querySelectorAll(query){return query.includes('radioSaveCategory')?saveChoices:loadChoices},
+  querySelector(query){return this.querySelectorAll(query).find(input=>input.checked)}};
+  const context=vm.createContext({document,window:{addEventListener(){}},URLSearchParams,AbortSignal,Blob,
+  busy:false,wiring:{checked:true},queuedChanges:[],
+  snapshot:{state:'done',revision:'r1',firmware:'N5R2407BFB297',settings:{squelch:3},channels:[{number:0,name:'LOCAL'}]},
+  fieldSchema:[{group:'settings',field:'squelch',kind:'number',max:9},{group:'channel',field:'name',kind:'text',max:7}],
+  radioNotifyError(error){errors.push(error.message||error)},
+  addOption(select,value,label){select.options.push({value,label})},
+  async fetch(path,options){if(options?.method==='POST')written.push(JSON.parse(await options.body.text()));
+  return {ok:true,status:200,json:async()=>({items:[],next:null,revision:'files'})}}});
+  vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+  const click=id=>elements.get(id).events.click();
+  const choose=value=>{saveChoices.forEach(input=>input.checked=input.value===value);saveChoices.find(input=>input.value===value).events.change()};
+  (async()=>{
+  await vm.runInContext('refreshRadioBackups()',context);
+  click('radioBackupSave');assert.equal(elements.get('radioSaveDialog').open,true);
+  assert.equal(elements.get('radioSaveApply').disabled,true);assert.equal(written.length,0);
+  await click('radioSaveApply');assert.equal(written.length,0);
+  choose('channels');click('radioSaveCancel');assert.equal(written.length,0);
+  click('radioBackupSave');assert.equal(elements.get('radioSaveApply').disabled,true);
+  assert.ok(saveChoices.every(input=>!input.checked));choose('settings');
+  context.snapshot.revision='r2';await click('radioSaveApply');assert.equal(written.length,0);
+  assert.match(errors.at(-1),/state or pending/);click('radioSaveCancel');
+  for(const category of ['settings','channels','both']){
+  click('radioBackupSave');choose(category);assert.equal(elements.get('radioSaveApply').disabled,false);
+  await click('radioSaveApply');const saved=written.at(-1);assert.equal(saved.category,category);
+  assert.equal(saved.changes.length,category==='both'?2:1);
+  assert.ok(saved.changes.every(change=>category==='both'||(change.group==='channel')===(category==='channels')));
+  assert.equal(elements.get('radioSaveDialog').open,false);
+  }
+  assert.equal(written.length,3);
+  })().catch(error=>{console.error(error);process.exitCode=1});
+  """
+      result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                  encoding="utf-8", timeout=10)
       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_load_selection_filters_contents_without_mutating_backup(self):

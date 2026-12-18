@@ -36,11 +36,20 @@ tbody tr:nth-child(even) { background: #1c373a; }
 .realtime-mode .confirmation { font-size:18px; font-weight:bold; margin:0; }
 .realtime-mode:has(input:checked) { border-color:#ffb44c; color:#ffcd83; background:#493511; padding-inline:12px; }
 .realtime-mode input { accent-color:#cc6417; }
-.channels-table .channel-actions { min-width:90px; }
-.channel-icon { width:36px; height:36px; padding:0; margin:0 4px 0 0; font-size:21px; }
-.channels-table input:not([type="checkbox"]), .channels-table select { width:120px; min-width:110px; margin:0; }
-.channels-table input[data-channel-field="number"] { width:70px; min-width:70px; }
-.channels-table input[data-channel-field="name"] { width:105px; min-width:105px; }
+.channels-table { table-layout:fixed; min-width:1040px; }
+.channels-table th, .channels-table td { padding-inline:4px; }
+.channels-table th:nth-child(1), .channels-table th:nth-child(6), .channels-table th:nth-child(7), .channels-table th:nth-child(13), .channels-table th:nth-child(14) { width:8%; }
+.channels-table th:nth-child(2) { width:4%; }
+.channels-table th:nth-child(3), .channels-table th:nth-child(8), .channels-table th:nth-child(12) { width:7%; }
+.channels-table th:nth-child(4), .channels-table th:nth-child(5) { width:9%; }
+.channels-table th:nth-child(9), .channels-table th:nth-child(11) { width:6%; }
+.channels-table th:nth-child(10) { width:5%; }
+.channels-table td:last-child { white-space:normal; overflow-wrap:anywhere; }
+.channels-table .channel-actions { min-width:0; }
+.channel-icon { width:32px; height:36px; padding:0; margin:0 4px 0 0; font-size:21px; }
+.channels-table input:not([type="checkbox"]), .channels-table select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; height:36px; margin:0; padding:4px; font:inherit; font-size:12px; }
+.channels-table input[data-channel-field="number"] { appearance:textfield; -moz-appearance:textfield; }
+.channels-table input[data-channel-field="number"]::-webkit-inner-spin-button, .channels-table input[data-channel-field="number"]::-webkit-outer-spin-button { appearance:none; margin:0; }
 .channel-editing { outline:2px solid var(--accent); outline-offset:-2px; }
 .channel-deleted td:not(:last-child) { opacity:.55; text-decoration:line-through; }
 #channelError { min-height:1.5em; color:#ffb1a1; }
@@ -55,13 +64,15 @@ tbody tr:nth-child(even) { background: #1c373a; }
 .setting-result.failure { color: #ff6c70; animation: radio-result-in .25s ease-out; }
 @keyframes radio-result-in { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
 .radio-commit-actions button { margin-top: 0; }
-#discardChanges, #radioConfirmCancel, #radioLoadCancel { background: transparent; color: var(--text); border-color: var(--border); }
-#radioConfirmDialog, #radioLoadDialog { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 650px); overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
-#radioConfirmDialog::backdrop, #radioLoadDialog::backdrop { background: #000a; }
-#radioConfirmDialog h2, #radioLoadDialog h2 { margin: 0 0 14px; font-size: 22px; }
+#discardChanges, #radioConfirmCancel, #radioLoadCancel, #radioSaveCancel { background: transparent; color: var(--text); border-color: var(--border); }
+#radioConfirmDialog, #radioLoadDialog, #radioSaveDialog { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 650px); overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+#radioConfirmDialog::backdrop, #radioLoadDialog::backdrop, #radioSaveDialog::backdrop { background: #000a; }
+#radioConfirmDialog h2, #radioLoadDialog h2, #radioSaveDialog h2 { margin: 0 0 14px; font-size: 22px; }
 #radioLoadFilename { overflow-wrap:anywhere; color:var(--muted); }
-#radioLoadDialog fieldset { display:grid; gap:14px; margin:16px 0; padding:16px; border:1px solid var(--border); }
-#radioLoadDialog legend { padding:0 6px; }
+#radioLoadDialog fieldset, #radioSaveDialog fieldset { display:grid; gap:14px; margin:16px 0; padding:16px; border:1px solid var(--border); }
+#radioLoadDialog legend, #radioSaveDialog legend { padding:0 6px; }
+.radio-save-name { display:grid; gap:6px; }
+.radio-save-name input { width:100%; min-width:0; }
 #radioLoadReplaceLabel { padding-top:12px; border-top:1px solid var(--border); }
 .radio-toast { position:fixed; inset:16px 16px auto auto; z-index:10000; margin:0; width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:16px; border:1px solid #e6a16c; border-left:4px solid #ffb44c; border-radius:6px; background:#392b22; color:#fff1df; box-shadow:0 8px 24px #0006; }
 .radio-toast:not([hidden]) { display:flex; align-items:flex-start; gap:12px; }

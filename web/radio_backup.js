@@ -186,23 +186,41 @@ function radioBackupUpdate(state) {
   document.getElementById("radioBackupLoad").disabled = working || busy || !document.getElementById("radioBackupFile").value;
   document.getElementById("radioBackupFile").disabled = working;
   document.getElementById("radioBackupName").disabled = working;
-  document.getElementById("radioBackupCategory").disabled = working;
+  for (const input of document.querySelectorAll('input[name="radioSaveCategory"]')) input.disabled = working;
 }
 
 if (typeof document !== "undefined") {
   const backupStatus = document.getElementById("radioBackupStatus");
+  const saveDialog = document.getElementById("radioSaveDialog");
+  let saveRevision = null;
   document.getElementById("radioBackupFile").addEventListener("change", () => radioBackupUpdate({}));
-  document.getElementById("radioBackupSave").addEventListener("click", async () => {
+  document.getElementById("radioBackupSave").addEventListener("click", () => {
     if (radioBackupBusy || !snapshot || busy) return;
-    radioBackupAction = "save";
-    radioBackupBusy = true;
-    backupStatus.textContent = "";
-    radioBackupUpdate({});
+    saveRevision = snapshot.revision;
+    for (const input of document.querySelectorAll('input[name="radioSaveCategory"]')) input.checked = false;
+    document.getElementById("radioSaveApply").disabled = true;
+    saveDialog.showModal();
+  });
+  for (const input of document.querySelectorAll('input[name="radioSaveCategory"]')) input.addEventListener("change", () => {
+    document.getElementById("radioSaveApply").disabled = !document.querySelector('input[name="radioSaveCategory"]:checked');
+  });
+  document.getElementById("radioSaveCancel").addEventListener("click", () => saveDialog.close());
+  saveDialog.addEventListener("close", () => { saveRevision = null; });
+  document.getElementById("radioSaveApply").addEventListener("click", async () => {
+    if (radioBackupBusy || busy) return;
     try {
-      const category = document.getElementById("radioBackupCategory").value;
+      if (!snapshot || saveRevision === null || snapshot.revision !== saveRevision) throw Error("Radio state or pending changes changed. Review them and try again.");
+      const category = document.querySelector('input[name="radioSaveCategory"]:checked')?.value;
+      const name = document.getElementById("radioBackupName").value;
+      radioBackupFilename(name);
       const backup = radioBackupData(snapshot, category, fieldSchema);
       radioBackupChanges(backup, snapshot, fieldSchema);
-      const filename = await uploadRadioBackup(backup, document.getElementById("radioBackupName").value);
+      saveDialog.close();
+      radioBackupAction = "save";
+      radioBackupBusy = true;
+      backupStatus.textContent = "";
+      radioBackupUpdate({});
+      const filename = await uploadRadioBackup(backup, name);
       await refreshRadioBackups();
       document.getElementById("radioBackupFile").value = `${radioBackupFolder}/${filename}`;
       backupStatus.textContent = "Backup saved to SD.";
