@@ -22,17 +22,21 @@ function dismissRadioToast() {
   if (typeof toast.hidePopover === "function" && toast.matches(":popover-open")) toast.hidePopover();
   toast.hidden = true;
 }
-function radioNotifyError(error, automatic = false) {
+function showRadioToast(error, kind, automatic = false) {
   const message = error?.message || String(error);
   if (automatic && message === lastAutomaticError) return;
   if (automatic) lastAutomaticError = message;
   const toast = document.getElementById("radioToast");
+  toast.dataset.kind = kind;
+  toast.setAttribute("role", kind === "success" ? "status" : "alert");
   document.getElementById("radioToastText").textContent = typeof window !== "undefined" && window.RR_I18N ? window.RR_I18N.translate(message) : message;
   toast.hidden = false;
   if (typeof toast.showPopover === "function") toast.showPopover();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(dismissRadioToast, 10000);
 }
+function radioNotifyError(error, automatic = false) { showRadioToast(error, "error", automatic); }
+function radioNotifySuccess(message) { showRadioToast(message, "success"); }
 document.getElementById("radioToastClose").addEventListener("click", dismissRadioToast);
 
 const mhz = value => value == null ? "—" : (value / 1000000).toFixed(5);

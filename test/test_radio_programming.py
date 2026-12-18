@@ -211,16 +211,15 @@ int main(int argc, char **argv) {
       if (group == "channel") attach(item, "index", number(index));
       if (!encodeChange(image, item)) { std::cerr << "Unsupported default: " << group << " " << field << std::endl; return 1; }
     }
-    uint32_t zeroRx = 0, zeroTx = 0;
-    assert(frequency(image + 8, zeroRx) && frequency(image + 12, zeroTx));
-    assert(zeroRx == 420420000U && zeroTx == zeroRx && (image[8 + 14] & 3) == 0);
-    assert(!memcmp(image + 0x1008, "BASIC", 5));
+    assert(image[8] == 0);
+    for (size_t offset = 1; offset < 16; ++offset) assert(image[8 + offset] == 255);
+    for (size_t offset = 0; offset < 16; ++offset) assert(image[0x1008 + offset] == 255);
     for (unsigned channel = 1; channel <= 16; ++channel) {
       size_t offset = 8 + channel * 16;
       uint32_t rx = 0, tx = 0;
       assert(frequency(image + offset, rx) && frequency(image + offset + 4, tx));
       assert(rx == 446006250U + (channel - 1) * 12500U && tx == rx);
-      assert((image[offset + 14] & 3) == 1 && !(image[offset + 15] & 0x40));
+      assert((image[offset + 14] & 3) == 0 && !(image[offset + 15] & 0x40));
       assert(image[offset + 8] == 0 && image[offset + 9] == 0 && image[offset + 10] == 0 && image[offset + 11] == 0);
     }
     std::cout << "PASS default-fields" << std::endl;
@@ -723,7 +722,7 @@ const context=vm.createContext({backup,state,schema,menuToneValues:[]});
 vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
 assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),0);
 vm.runInContext('state.channels.push({number:32})',context);
-assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema,true).find(change=>change.field==="delete").index',context),32);
+assert.deepEqual(Array.from(vm.runInContext('radioBackupChanges(backup,state,schema,true).filter(change=>change.field==="delete").map(change=>change.index)',context)),[0,32]);
 vm.runInContext('state.channels.pop()',context);
 vm.runInContext('state.settings.squelch=3',context);
 assert.equal(vm.runInContext('radioBackupChanges(backup,state,schema).length',context),1);
@@ -837,7 +836,7 @@ console.log('PASS backup categories and validation');
         self.skipTest("Node.js required for save dialog regression")
       script = r"""
   const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-  const elements=new Map(),written=[],errors=[];
+  const elements=new Map(),written=[],errors=[],successes=[];
   function element(id){return {id,value:'',checked:false,disabled:false,options:[],events:{},
   addEventListener(type,fn){this.events[type]=fn},replaceChildren(){this.options=[]},
   showModal(){this.open=true},close(){this.open=false;this.events.close?.()}}}
@@ -851,6 +850,7 @@ console.log('PASS backup categories and validation');
   snapshot:{state:'done',revision:'r1',firmware:'N5R2407BFB297',settings:{squelch:3},channels:[{number:0,name:'LOCAL'}]},
   fieldSchema:[{group:'settings',field:'squelch',kind:'number',max:9},{group:'channel',field:'name',kind:'text',max:7}],
   radioNotifyError(error){errors.push(error.message||error)},
+  radioNotifySuccess(message){successes.push(message)},
   addOption(select,value,label){select.options.push({value,label})},
   async fetch(path,options){if(options?.method==='POST')written.push(JSON.parse(await options.body.text()));
   return {ok:true,status:200,json:async()=>({items:[],next:null,revision:'files'})}}});
@@ -875,6 +875,7 @@ console.log('PASS backup categories and validation');
   assert.equal(elements.get('radioSaveDialog').open,false);
   }
   assert.equal(written.length,3);
+  assert.deepEqual(successes,Array(3).fill('Backup saved to SD.'));
   })().catch(error=>{console.error(error);process.exitCode=1});
   """
       result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
@@ -913,7 +914,7 @@ console.log('PASS backup categories and validation');
       script = r"""
   const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
   const nodes=new Map(),timers=[];
-  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',open:false,
+  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',open:false,dataset:{},setAttribute(key,value){this[key]=value},
   events:{},addEventListener(type,fn){this.events[type]=fn},matches(){return this.open},showPopover(){this.open=true},hidePopover(){this.open=false}});return nodes.get(id)}};
   const context=vm.createContext({document,window:{RR_I18N:{translate:text=>'HU '+text}},
   setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){}});
@@ -929,6 +930,9 @@ console.log('PASS backup categories and validation');
   run("radioNotifyError('Pending changes')");assert.equal(timers.length,2);
   timers.at(-1)();assert.equal(nodes.get('radioToast').hidden,true);
   run("lastAutomaticError='';radioNotifyError('Pending changes',true)");assert.equal(timers.length,3);
+  run("radioNotifySuccess('Backup saved to SD.')");
+  assert.equal(nodes.get('radioToast').dataset.kind,'success');assert.equal(nodes.get('radioToast').role,'status');
+  assert.equal(nodes.get('radioToastText').textContent,'HU Backup saved to SD.');
   """
       result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
                   encoding="utf-8", timeout=10)
@@ -971,7 +975,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const elements = new Map();
 function element(tag) {
-  return {tag, children:[], events:{}, checked:false, disabled:false, hidden:false, textContent:'', value:'',
+  return {tag, children:[], events:{}, dataset:{}, checked:false, disabled:false, hidden:false, textContent:'', value:'',
     classList:{toggle(){},add(){}},
     append(...items){this.children.push(...items);}, replaceChildren(){this.children=[];},
     addEventListener(name,fn){this.events[name]=fn;}, setAttribute(){},

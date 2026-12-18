@@ -52,6 +52,10 @@ A fájlok az SD **`/baofeng_uv-5r_configurations`** mappájában vannak. A régi
 
 A **Mentés SD-re** először választóablakot nyit. Válassz rádióbeállításokat, csatornabeállításokat vagy mindkettőt, és opcionálisan adj fájlnevet; név nélkül időbélyeg készül. A mentés csak az ablak mentési gombjával indul, a **Mégse** nem ír az SD-re. Újranyitáskor ismét választani kell a tartalomról. Az ablak megnyitása óta megváltozott rádióállapot esetén a mentés elutasított, hogy ne egy észrevétlenül lecserélt pillanatkép kerüljön a fájlba.
 
+A sikeres mentést zöld toast is jelzi. A hiba- és sikerértesítések alul középen, mobilon az alsó navigáció fölött jelennek meg, és bezárhatók.
+
+A jelenlegi default csak a CH1–CH16 helyek PMR01–PMR16 adatait tartalmazza, HIGH adóteljesítménnyel (`powerRaw: 0`). CH0-ra nem ad beállítást: normál betöltéskor az megmarad, csatornalista-cserénél törlésre kerül. A HIGH érték nem teszi jogszerűvé az engedélymentes PMR446-adást UV-5R-rel; a jogszabályi és készülékmegfelelőséget külön ellenőrizd. Az alapfájl módosítása és az ESP firmware-feltöltése önmagában nem programozza át a rádió EEPROM-ját.
+
 | Betöltési mód | A fájlban szereplő csatorna | A fájlból hiányzó csatorna |
 | --- | --- | --- |
 | Normál, alapértelmezett | A megadott mezői módosulnak. Új hely csak teljes csatornamező-készletből hozható létre. | Változatlan marad. |

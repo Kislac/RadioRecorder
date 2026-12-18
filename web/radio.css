@@ -74,7 +74,9 @@ tbody tr:nth-child(even) { background: #1c373a; }
 .radio-save-name { display:grid; gap:6px; }
 .radio-save-name input { width:100%; min-width:0; }
 #radioLoadReplaceLabel { padding-top:12px; border-top:1px solid var(--border); }
-.radio-toast { position:fixed; inset:16px 16px auto auto; z-index:10000; margin:0; width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:16px; border:1px solid #e6a16c; border-left:4px solid #ffb44c; border-radius:6px; background:#392b22; color:#fff1df; box-shadow:0 8px 24px #0006; }
+.radio-toast { position:fixed; inset:auto auto calc(16px + env(safe-area-inset-bottom, 0px)) 50%; transform:translateX(-50%); z-index:10000; margin:0; width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 100px); overflow:auto; padding:16px; border:1px solid #e6a16c; border-left:4px solid #ffb44c; border-radius:6px; background:#392b22; color:#fff1df; box-shadow:0 8px 24px #0006; }
+.radio-toast[data-kind="success"] { background:#173a2b; color:#e4ffef; border-color:#6ed4a0; }
+@media (max-width: 700px) { .radio-toast { bottom:calc(112px + env(safe-area-inset-bottom, 0px)); } }
 .radio-toast:not([hidden]) { display:flex; align-items:flex-start; gap:12px; }
 .radio-toast span { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.5; }
 #radioToastClose { flex:0 0 32px; width:32px; height:32px; padding:0; margin:0; font-size:24px; color:inherit; border-color:currentColor; background:transparent; }

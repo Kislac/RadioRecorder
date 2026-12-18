@@ -224,6 +224,7 @@ if (typeof document !== "undefined") {
       await refreshRadioBackups();
       document.getElementById("radioBackupFile").value = `${radioBackupFolder}/${filename}`;
       backupStatus.textContent = "Backup saved to SD.";
+      radioNotifySuccess("Backup saved to SD.");
     } catch (error) { radioNotifyError(error); }
     finally { radioBackupBusy = false; radioBackupUpdate({}); }
   });

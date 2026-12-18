@@ -43,6 +43,9 @@ class WebAssetTests(unittest.TestCase):
         self.assertIn('width:100%; min-width:0; max-width:100%; height:36px;', css)
         self.assertNotIn('width:120px; min-width:110px;', css)
         self.assertIn('.channels-table td:last-child { white-space:normal; overflow-wrap:anywhere; }', css)
+        self.assertIn('inset:auto auto calc(16px + env(safe-area-inset-bottom, 0px)) 50%; transform:translateX(-50%);', css)
+        self.assertIn('.radio-toast[data-kind="success"]', css)
+        self.assertIn('bottom:calc(112px + env(safe-area-inset-bottom, 0px));', css)
 
     def test_radio_warning_defines_high_contrast_foreground(self):
         css = (WEB_ROOT / "radio.css").read_text(encoding="utf-8")
