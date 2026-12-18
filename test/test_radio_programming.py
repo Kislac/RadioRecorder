@@ -201,19 +201,34 @@ int main(int argc, char **argv) {
     std::cout << "PASS stage" << std::endl;
     return 0;
   }
-  if (scenario == "default-fields") {
+  if (scenario == "default-fields" || scenario == "kislac-fields") {
     memset(image, 0xFF, sizeof(image));
     for (unsigned index = 0; index <= 16; ++index) image[8 + index * 16] = 0;
     std::string group, field, value;
     int index;
-    while (std::cin >> group >> index >> field >> value) {
-      cJSON *item = change(group.c_str(), field.c_str(), field == "name" ? text(value.c_str()) : number(std::stoul(value)));
+    std::string changeLine;
+    while (std::getline(std::cin, changeLine)) {
+      std::istringstream input(changeLine);
+      assert(input >> group >> index >> field);
+      std::getline(input, value);
+      if (!value.empty() && value.front() == ' ') value.erase(0, 1);
+      cJSON *item = change(group.c_str(), field.c_str(), field == "name" || group == "startup" ? text(value.c_str()) : number(std::stoul(value)));
       if (group == "channel") attach(item, "index", number(index));
       if (!encodeChange(image, item)) { std::cerr << "Unsupported default: " << group << " " << field << std::endl; return 1; }
     }
-    assert(image[8] == 0);
-    for (size_t offset = 1; offset < 16; ++offset) assert(image[8 + offset] == 255);
-    for (size_t offset = 0; offset < 16; ++offset) assert(image[0x1008 + offset] == 255);
+    if (scenario == "kislac-fields") {
+      uint32_t zeroRx = 0, zeroTx = 0;
+      assert(frequency(image + 8, zeroRx) && frequency(image + 12, zeroTx));
+      assert(zeroRx == 420420000U && zeroTx == zeroRx && !(image[8 + 15] & 0x40));
+      assert(image[0xE2E] == 0 && image[0xE45] == 0 && image[0xE46] == 0 && image[0xE47] == 0);
+    } else {
+      assert(image[8] == 0);
+      for (size_t offset = 1; offset < 16; ++offset) assert(image[8 + offset] == 255);
+      for (size_t offset = 0; offset < 16; ++offset) assert(image[0x1008 + offset] == 255);
+    }
+    assert(image[0xE4E] == 1 && image[0xE40] == 1);
+    assert(!memcmp(image + 0x1828, scenario == "kislac-fields" ? "CLR SKY" : "Welcome", 7));
+    assert(!memcmp(image + 0x182F, "PMR446", 6));
     for (unsigned channel = 1; channel <= 16; ++channel) {
       size_t offset = 8 + channel * 16;
       uint32_t rx = 0, tx = 0;
@@ -222,7 +237,7 @@ int main(int argc, char **argv) {
       assert((image[offset + 14] & 3) == 0 && !(image[offset + 15] & 0x40));
       assert(image[offset + 8] == 0 && image[offset + 9] == 0 && image[offset + 10] == 0 && image[offset + 11] == 0);
     }
-    std::cout << "PASS default-fields" << std::endl;
+    std::cout << "PASS " << scenario << std::endl;
     return 0;
   }
   if (scenario == "connection" || scenario == "connection-idle" || scenario == "connection-failure" || scenario == "connection-refused") {
@@ -305,6 +320,16 @@ int main(int argc, char **argv) {
     assert(channelEdit("delete", 127, number(1)));
     assert(!channelEdit("delete", 127, number(1)));
     assert(!memcmp(lifecycle, image, 8) && radioSerial.transmissions.empty());
+    uint8_t messageImage[sizeof(image)]; memcpy(messageImage, image, sizeof(image));
+    assert(encodeChange(messageImage, change("startup", "line1", text("KISLAC"))));
+    assert(encodeChange(messageImage, change("startup", "line2", text("PMR446"))));
+    assert(!memcmp(messageImage + 0x1828, "KISLAC", 6) && messageImage[0x182E] == 255);
+    assert(!memcmp(messageImage + 0x182F, "PMR446", 6) && messageImage[0x1835] == 255);
+    assert(!memcmp(messageImage, image, 0x1828) && !memcmp(messageImage + 0x1836, image + 0x1836, sizeof(image) - 0x1836));
+    assert(!encodeChange(messageImage, change("startup", "line1", text("TOO-LONG"))));
+    assert(!encodeChange(messageImage, change("startup", "line1", text("BAD\n"))));
+    assert(!encodeChange(messageImage, change("startup", "line1", text("\xC3\x81"))));
+    assert(!encodeChange(messageImage, change("startup", "alternateLine1", text("NO"))));
     auto prepare = [&](const char *field) {
       cJSON *root = new cJSON; attach(root, "revision", text(radioProgrammingRevision().c_str()));
       cJSON *items = new cJSON; items->type = 3; attach(root, "changes", items);
@@ -469,7 +494,7 @@ int main(int argc, char **argv) {
         const auto &packet = radioSerial.transmissions.back();
         assert(packet.size() == 20 && packet[0] == 0x58 && writeStage == WriteStage::writing);
         uint16_t target = packet[1] * 256 + packet[2];
-        assert(target == 0xE20 || ((scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged") && target == 0xE30));
+        assert(target == 0xE20 || ((scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged") && target == 0xE30) || (scenario.find("message") != std::string::npos && target == 0x1EE0));
         if (scenario != "write-verifybad" && scenario != "write-targeted-bad") std::copy(packet.begin() + 4, packet.end(), memory.begin() + target);
         ++writes;
         previousCommandWasWrite = true;
@@ -551,7 +576,13 @@ int main(int argc, char **argv) {
     assert(radioProgrammingCanWrite());
     uint8_t desired[sizeof(image)];
     memcpy(desired, image, sizeof(image));
-    desired[0xE28] = 7;
+    bool messageOnly = scenario.find("message-only") != std::string::npos;
+    desired[0xE28] = messageOnly ? image[0xE28] : 7;
+    bool messageWrite = scenario.find("message") != std::string::npos;
+    if (messageWrite) {
+      assert(encodeChange(desired, change("startup", "line1", text("KISLAC"))));
+      assert(encodeChange(desired, change("startup", "line2", text("PMR446"))));
+    }
     if (scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged") desired[0xE38] = 2;
     String revision = radioProgrammingRevision();
     String error;
@@ -562,6 +593,11 @@ int main(int argc, char **argv) {
     desired[0xCF8] ^= 1;
     assert(!radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error));
     desired[0xCF8] ^= 1;
+    for (size_t protectedOffset : {0x1808, 0x1818, 0x1827, 0x1836, 0x1838, 0xDF8}) {
+      desired[protectedOffset] ^= 1;
+      assert(!radioProgrammingWriteImage(desired, sizeof(desired), revision.c_str(), error));
+      desired[protectedOffset] ^= 1;
+    }
     if (scenario == "write-changed") memory[0x100] ^= 1;
     bool targeted = scenario.find("write-targeted") == 0;
     bool skipPreflight = scenario == "write-skip-preflight" || scenario == "write-skip-both" || scenario == "write-skip-ident-mismatch" || scenario == "write-skip-dropped" || scenario == "write-staged" || (targeted && scenario != "write-targeted-preflight");
@@ -599,12 +635,12 @@ int main(int argc, char **argv) {
       assert(addresses.size() == (skipPreflight ? 0U : 104U));
       radioProgrammingJson(false);
       assert(strings["state"] == "unverified");
-    } else if (scenario == "write" || scenario == "write-multiple" || scenario == "write-staged" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-bad") || scenario.find("write-no-readack") == 0) {
-      unsigned expected = scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged" ? 2 : 1;
+    } else if (scenario == "write" || scenario == "write-message" || scenario == "write-multiple" || scenario == "write-staged" || scenario == "write-skip-preflight" || scenario == "write-skip-dropped" || (targeted && scenario != "write-targeted-bad") || scenario.find("write-no-readack") == 0) {
+      unsigned expected = messageOnly ? 1 : messageWrite || scenario == "write-multiple" || scenario == "write-targeted-multiple" || scenario == "write-staged" ? 2 : 1;
       assert(writeVerified && phase == Phase::done && writes == expected && bytesWritten == expected * 16);
       assert(!memcmp(image, desired, sizeof(image)));
       if (targeted) {
-        assert(addresses.size() == expected + (skipPreflight ? 0U : 104U) && addresses.back() == (scenario == "write-targeted-multiple" ? 0xE30 : 0xE20) && sizes.back() == 16);
+        assert(addresses.size() == expected + (skipPreflight ? 0U : 104U) && addresses.back() == (messageWrite ? 0x1EE0 : scenario == "write-targeted-multiple" ? 0xE30 : 0xE20) && sizes.back() == 16);
         radioProgrammingJson(false);
         assert(strings["verificationScope"] == "changed-blocks");
       } else if (skipPreflight) assert(addresses.size() == (scenario == "write-skip-dropped" ? 104U : 101U) && addresses.front() == 0);
@@ -654,7 +690,7 @@ class RadioProtocolTests(unittest.TestCase):
     def test_actual_firmware_uart_state_machine(self):
         for scenario in ("modern", "legacy", "ident12", "fragmented", "dropped", "wrap", "silent",
                          "badident", "refused", "badheader", "badsize", "badack", "short",
-                         "write", "write-multiple", "write-staged", "write-skip-preflight", "write-skip-dropped", "write-targeted", "write-targeted-preflight", "write-targeted-no-readack", "write-targeted-multiple", "write-targeted-bad", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
+                         "write", "write-message", "write-targeted-message", "write-targeted-message-only", "write-multiple", "write-staged", "write-skip-preflight", "write-skip-dropped", "write-targeted", "write-targeted-preflight", "write-targeted-no-readack", "write-targeted-multiple", "write-targeted-bad", "write-skip-verification", "write-skip-both", "write-skip-ident-mismatch", "write-no-readack", "write-no-readack-fragmented", "write-verify-short",
                          "write-changed", "write-verifybad", "write-badack", "write-silent"):
             with self.subTest(scenario=scenario):
                 result = subprocess.run([str(self.executable), scenario], capture_output=True, text=True,
@@ -669,12 +705,18 @@ class RadioProtocolTests(unittest.TestCase):
                                         timeout=5, env=self.environment)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("PASS " + scenario, result.stdout)
-      defaults = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"))
+      defaults = json.loads((ROOT / "configurations" / "radio-defaults.json").read_text(encoding="utf-8"))
       lines = ["{} {} {} {}".format(entry["group"], entry.get("index", -1), entry["field"], entry["value"]) for entry in defaults["changes"]]
       result = subprocess.run([str(self.executable), "default-fields"], input="\n".join(lines), capture_output=True,
                               text=True, timeout=5, env=self.environment)
       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
       self.assertIn("PASS default-fields", result.stdout)
+      variant = json.loads((ROOT / "configurations" / "Kislac_WithPMR446.json").read_text(encoding="utf-8"))
+      lines = ["{} {} {} {}".format(entry["group"], entry.get("index", -1), entry["field"], entry["value"]) for entry in variant["changes"]]
+      result = subprocess.run([str(self.executable), "kislac-fields"], input="\n".join(lines), capture_output=True,
+              text=True, timeout=5, env=self.environment)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+      self.assertIn("PASS kislac-fields", result.stdout)
 
     def test_captured_image_decodes_menu_settings_without_uart(self):
         capture = ROOT / "docs" / "uv5r-readonly.img"
@@ -709,9 +751,9 @@ class RadioMenuWebTests(unittest.TestCase):
             self.skipTest("Node.js required for browser backup regression")
         script = r"""
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const backup=JSON.parse(fs.readFileSync('radio-defaults.json','utf8'));
+const backup=JSON.parse(fs.readFileSync('configurations/radio-defaults.json','utf8'));
 const schema=JSON.parse(process.argv[1]).fields;
-const state={firmware:'N5R2407BFB297',settings:{},vfoA:{},vfoB:{},channels:[]};
+const state={firmware:'N5R2407BFB297',settings:{},vfoA:{},vfoB:{},startup:{},channels:[]};
 for(let index=0;index<=16;index++)state.channels.push({number:index});
 for(const change of backup.changes){
   const target=change.group==='channel'?state.channels.find(item=>item.number===change.index):state[change.group];
@@ -787,6 +829,17 @@ assert.equal(run("radioBackupChanges(full,state,schema)[0].field"),'create');
 run("full.changes.pop()");
 assert.throws(()=>run("radioBackupChanges(full,state,schema)"),/All channel fields/);
 assert.throws(()=>run("radioBackupChanges({format:'RadioRecorder radio backup',version:1,category:'settings',firmware:state.firmware,changes:[]},state,schema,true)"),/channels backup/);
+run(`globalThis.messageSchema=[{group:'startup',field:'line1',kind:'text',max:7}];
+globalThis.messageState={firmware:state.firmware,channels:[],startup:{line1:'KISLAC'}};
+globalThis.messageBackup={format:'RadioRecorder radio backup',version:1,category:'settings',firmware:state.firmware,
+changes:[{group:'startup',field:'line1',value:'KISLAC '}]};`);
+assert.equal(run('radioBackupChanges(messageBackup,messageState,messageSchema).length'),0);
+run("messageBackup.changes[0].value=''");
+assert.equal(run('radioBackupChanges(messageBackup,messageState,messageSchema)[0].value'),'');
+run("messageBackup.changes[0].value='TOO-LONG'");
+assert.throws(()=>run('radioBackupChanges(messageBackup,messageState,messageSchema)'),/Invalid/);
+run("messageBackup.changes[0].value='\\u00c1'");
+assert.throws(()=>run('radioBackupChanges(messageBackup,messageState,messageSchema)'),/Invalid/);
 console.log('PASS backup categories and validation');
 """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
@@ -1147,7 +1200,7 @@ vm.runInContext(fs.readFileSync('web/radio_table.js','utf8'),context);
 context.state={revision:'12345678',writeSupported:true,firmware:'N5R2407BFB297',settings:{squelch:5},vfoA:{stepRaw:5,rxToneRaw:1},vfoB:{stepRaw:4,rxToneRaw:885}};
 vm.runInContext('renderRadioMenu(state)',context);
 const rows=elements.get('settingsTable').children;
-assert.equal(rows.length,56);
+assert.equal(rows.length,58);
 rows.slice(0,41).forEach((row,index)=>assert.equal(row.dataset.menu,index));
 assert.equal(rows[41].dataset.menu,'—');
 assert.equal(rows[1].children[1].textContent,'STEP');
@@ -1166,6 +1219,14 @@ assert.equal(context.queuedChanges[0].group,'vfoA');
 context.state.settings.squelch=255;
 vm.runInContext('renderRadioMenu(state,true)',context);
 assert.equal(elements.get('settingsTable').children[0].children[3].children[0].textContent,'255');
+context.fieldSchema.push({group:'startup',field:'line1',max:7,kind:'text'});
+context.state.startup={line1:'OLD',line2:''};
+vm.runInContext('renderRadioMenu(state,true)',context);
+const message=elements.get('settingsTable').children[41].children[4].children[0].children[0];
+assert.equal(message.maxLength,7);assert.equal(message.pattern,'[ -~]*');
+message.value='KISLAC';message.events.change();
+assert.equal(context.queuedChanges.at(-1).group,'startup');
+message.value='';message.events.change();assert.equal(context.queuedChanges.at(-1).value,'');
 console.log('PASS unified menu');
         """
         result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,

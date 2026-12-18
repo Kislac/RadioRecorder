@@ -51,7 +51,7 @@ function radioBackupChanges(backup, state, schema, replaceChannels = false) {
   for (const item of backup.changes) {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw Error("Invalid radio backup value.");
     const group = item.group, field = item.field;
-    if (!["settings", "vfoA", "vfoB", "channel", "dtmf"].includes(group)) throw Error("Invalid radio backup group.");
+    if (!["settings", "vfoA", "vfoB", "channel", "dtmf", "startup"].includes(group)) throw Error("Invalid radio backup group.");
     if ((group === "channel" && backup.category === "settings") || (group !== "channel" && backup.category === "channels")) throw Error("Invalid radio backup category.");
     const definition = schema.find(entry => entry.group === (group === "vfoA" || group === "vfoB" ? "vfo" : group) && entry.field === field);
     const expectedKeys = group === "channel" ? ["group", "field", "value", "index"] : ["group", "field", "value"];
@@ -69,13 +69,13 @@ function radioBackupChanges(backup, state, schema, replaceChannels = false) {
     seen.add(key);
     const value = group === "channel" && field === "name" && typeof item.value === "string" ? item.value.toUpperCase() : item.value;
     if (definition.kind === "text") {
-      const alphabet = group === "channel" ? /^[A-Z0-9 !@#$%^&*()+\-=\[\]:";'<>?,./]*$/ : field === "aniCode" ? /^[0-9]*$/ : /^[0-9 *#ABCD]*$/;
+      const alphabet = group === "channel" ? /^[A-Z0-9 !@#$%^&*()+\-=\[\]:";'<>?,./]*$/ : group === "startup" ? /^[\x20-\x7e]*$/ : field === "aniCode" ? /^[0-9]*$/ : /^[0-9 *#ABCD]*$/;
       if (typeof value !== "string" || value.length > definition.max || !alphabet.test(value)) throw Error("Invalid radio backup value.");
     } else if (value === null && group === "channel" && field === "txHz") {
     } else if (!Number.isInteger(value) || value < 0 || value > definition.max) throw Error("Invalid radio backup value.");
     else if (definition.kind === "frequency" && (field === "offsetHz" ? value % 1000 !== 0 : value % 10 !== 0 || !((value >= 130000000 && value <= 176000000) || (value >= 400000000 && value <= 520000000)))) throw Error("Invalid radio backup value.");
     else if (definition.kind === "tone" && !(value <= 210 || value === 65535 || menuToneValues.includes(value))) throw Error("Invalid radio backup value.");
-    const comparableValue = group === "channel" && field === "name" ? value.trimEnd() : value;
+    const comparableValue = group === "startup" || group === "channel" && field === "name" ? value.trimEnd() : value;
     if (backupValue(state, group, field, item.index) !== comparableValue) changes.push(value === item.value ? item : {...item, value});
   }
   for (const index of importedChannels) {

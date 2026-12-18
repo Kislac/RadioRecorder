@@ -179,12 +179,13 @@ document.querySelector("#dialogCancel").addEventListener("click", () => fileDial
 document.querySelector("#destinationParent").addEventListener("click", () => browseDestination(destinationFolder.slice(0, destinationFolder.lastIndexOf('/')) || "/").catch(showDialogError));
 
 const textEditorDialog = document.querySelector("#textEditorDialog"), textEditorContent = document.querySelector("#textEditorContent");
+const managedRadioConfigurations = new Set(["/baofeng_uv-5r_configurations/default-pmr446.json", "/baofeng_uv-5r_configurations/kislac_withpmr446.json"]);
 let textEditorPath = "", textEditorRevision = "", textEditorOriginal = "", textEditorBusy = false;
 async function openTextEditor(item) {
   if (operationActive || textEditorBusy) return;
   textEditorPath = item.path; textEditorRevision = ""; textEditorOriginal = ""; textEditorContent.value = "";
   document.querySelector("#textEditorTitle").textContent = item.name;
-  document.querySelector("#textEditorDefaultWarning").hidden = item.path.toLowerCase() !== "/baofeng_uv-5r_configurations/default-pmr446.json";
+  document.querySelector("#textEditorDefaultWarning").hidden = !managedRadioConfigurations.has(item.path.toLowerCase());
   document.querySelector("#textEditorStatus").textContent = "Loading file...";
   document.querySelector("#textEditorSave").disabled = true; document.querySelector("#textEditorCopy").disabled = true;
   textEditorContent.disabled = true; textEditorBusy = true; textEditorDialog.showModal();
@@ -235,7 +236,7 @@ async function saveTextEditor(copy) {
     if (actual !== textEditorContent.value) throw Error("Saved file differs from the submitted text.");
     textEditorPath = destination; textEditorRevision = updated.headers.get("X-RR-Revision"); textEditorOriginal = actual;
     document.querySelector("#textEditorTitle").textContent = destination.split("/").pop();
-    document.querySelector("#textEditorDefaultWarning").hidden = destination.toLowerCase() !== "/baofeng_uv-5r_configurations/default-pmr446.json";
+    document.querySelector("#textEditorDefaultWarning").hidden = !managedRadioConfigurations.has(destination.toLowerCase());
     document.querySelector("#textEditorStatus").textContent = "File saved.";
     await load(true);
   } catch (error) { document.querySelector("#textEditorStatus").textContent = error.message; }

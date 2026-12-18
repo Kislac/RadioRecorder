@@ -42,6 +42,8 @@ const menuDefinitions = [
   ["RESET", "Reset action", "Radio keypad action, not a stored value. Reset is not supported here."]
 ];
 const additionalDefinitions = [
+  ["MSG 1", "Startup message 1", "Up to seven printable ASCII characters. Displayed at power-on when PONMSG is MSG.", "startup", "line1"],
+  ["MSG 2", "Startup message 2", "Up to seven printable ASCII characters. Displayed at power-on when PONMSG is MSG.", "startup", "line2"],
   ["FIRMWARE", "Firmware", "Firmware identification read from the radio. This field is read-only.", "root", "firmware"],
   ["VFO FREQ", "VFO frequency", "The receive frequency of VFO A and B in MHz; changing it also selects the corresponding band.", "vfo", "frequencyHz"],
   ["DISPLAY", "Active display line", "Selects whether line A or B is active.", "settings", "activeLineRaw"],
@@ -131,7 +133,7 @@ function createMenuControl(state, group, field, kind, schema) {
   } else {
     input.type = schema.kind === "text" ? "text" : "number";
     input.placeholder = "Unchanged";
-    if (schema.kind === "text") { input.maxLength = schema.max; input.pattern = "[0-9]*"; }
+    if (schema.kind === "text") { input.maxLength = schema.max; input.pattern = group === "startup" ? "[ -~]*" : "[0-9]*"; }
     else {
       input.min = "0";
       input.max = String(schema.kind === "frequency" ? schema.max / 1000000 : schema.max);
@@ -140,7 +142,7 @@ function createMenuControl(state, group, field, kind, schema) {
   }
   input.disabled = busy;
   input.addEventListener("change", () => {
-    if (input.value === "") { clearMenuChange(group, field); return; }
+    if (input.value === "" && group !== "startup") { clearMenuChange(group, field); return; }
     if (!input.reportValidity()) return;
     let value = schema.kind === "text" ? input.value : Number(input.value);
     if (schema.kind === "frequency") value = Math.round(value * 1000000);

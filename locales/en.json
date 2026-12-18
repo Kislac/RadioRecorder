@@ -632,6 +632,8 @@
     "Save as copy": "Save as copy",
     "Load configuration": "Load configuration",
     "Save configuration": "Save configuration",
+    "Startup messages": "Startup messages",
+    "Up to seven printable ASCII characters. Displayed at power-on when PONMSG is MSG.": "Up to seven printable ASCII characters. Displayed at power-on when PONMSG is MSG.",
     "Load contents": "Load contents",
     "Channel settings": "Channel settings",
     "Both": "Both",

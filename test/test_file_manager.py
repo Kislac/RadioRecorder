@@ -313,6 +313,18 @@ int main() {
   assert(RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(second.data()), second.size()));
   assert(card.files[RadioDefaults::destination] == second && !card.exists(RadioDefaults::previous));
   assert(card.files["/baofeng_uv-5r_configurations/My settings.json"] == "untouched");
+  auto synchronizeKislac = [&](const std::string &content) {
+    return RadioDefaults::synchronize(card, reinterpret_cast<const uint8_t *>(content.data()), content.size(), RadioDefaults::Noop(),
+      RadioDefaults::kislacDestination, RadioDefaults::kislacTemporary, RadioDefaults::kislacPrevious);
+  };
+  assert(synchronizeKislac(first));
+  assert(card.files[RadioDefaults::kislacDestination] == first && card.files[RadioDefaults::destination] == second);
+  card.failRenameFrom = RadioDefaults::kislacTemporary;
+  assert(!synchronizeKislac(second));
+  assert(card.files[RadioDefaults::kislacDestination] == first && !card.exists(RadioDefaults::kislacPrevious));
+  card.failRenameFrom.clear();
+  assert(synchronizeKislac(second));
+  assert(card.files[RadioDefaults::kislacDestination] == second && card.files[RadioDefaults::destination] == second);
   const char *target = "/baofeng_uv-5r_configurations/edit.json", *pending = "/baofeng_uv-5r_configurations/.rr-edit-new-edit.json", *old = "/baofeng_uv-5r_configurations/.rr-edit-old-edit.json";
   card.files[target] = "original"; card.files[pending] = "changed";
   card.failRenameFrom = pending;

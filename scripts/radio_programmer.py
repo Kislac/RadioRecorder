@@ -125,7 +125,7 @@ def load_patch(path):
     for change in changes:
         if (not isinstance(change, dict) or not {"group", "field", "value"} <= set(change) or
                 not set(change) <= {"group", "field", "value", "index"} or
-                change["group"] not in ("settings", "vfoA", "vfoB", "channel", "dtmf") or
+                change["group"] not in ("settings", "vfoA", "vfoB", "channel", "dtmf", "startup") or
                 not isinstance(change["field"], str)):
             raise ValueError("Invalid change; use the ESP schema for supported fields")
         if change["group"] == "channel":

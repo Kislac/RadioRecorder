@@ -27,7 +27,7 @@ let bulkWrite = null;
 
 const fieldLabels = {squelch:"0 SQL", save:"3 SAVE", vox:"4 VOX", backlight:"6 ABR", dualWatch:"7 TDR", beep:"8 BEEP", timeoutRaw:"9 TOT", voiceRaw:"14 VOICE", dtmfSidetoneRaw:"16 DTMFST", scanResumeRaw:"18 SC-REV", pttIdRaw:"19 PTT-ID", pttDelayRaw:"20 PTT-LT", displayARaw:"21 MDF-A", displayBRaw:"22 MDF-B", busyLockRaw:"23 BCL", autoLockRaw:"24 AUTOLK", standbyLedRaw:"29 WT-LED", rxLedRaw:"30 RX-LED", txLedRaw:"31 TX-LED", alarmModeRaw:"32 AL-MOD", txPriorityRaw:"34 TDR-AB", tailEliminateRaw:"35 STE", repeaterTailRaw:"36 RP-STE", repeaterDelayRaw:"37 RPT-RL", powerOnModeRaw:"38 PONMSG", rogerRaw:"39 ROGER", frequencyHz:"Frequency · MHz", offsetHz:"26 OFFSET · MHz", rxHz:"RX · MHz", txHz:"TX · MHz", rxToneRaw:"RX DCS/CTCSS", txToneRaw:"TX DCS/CTCSS", shiftRaw:"25 SFT-D", signalCodeRaw:"17 S-CODE", stepRaw:"1 STEP", powerRaw:"2 TXP", bandwidthRaw:"5 W/N", name:"Channel name", scanRaw:"Scan", channelA:"Channel A", channelB:"Channel B", workModeRaw:"VFO/MR", activeLineRaw:"Active line", keypadLockRaw:"Keypad lock", fmRadioEnabledRaw:"FM radio", aniCode:"15 ANI-ID", alarmCode:"Alarm code", aniModeRaw:"ANI transmit", toneOnRaw:"DTMF tone duration", toneOffRaw:"DTMF gap"};
 const choices = {voiceRaw:["Off","English","Chinese"], save:["Off","1:1","1:2","1:3","1:4"], dtmfSidetoneRaw:["OFF","DT-ST","ANI-ST","DT+ANI"], scanResumeRaw:["TO","CO","SE"], pttIdRaw:["OFF","BOT","EOT","BOTH"], aniModeRaw:["OFF","BOT","EOT","BOTH"], displayARaw:["CH","NAME","FREQ"], displayBRaw:["CH","NAME","FREQ"], shiftRaw:["OFF","+","-"], powerRaw:["HIGH","LOW"], stepRaw:["2.5 kHz","5 kHz","6.25 kHz","10 kHz","12.5 kHz","20 kHz","25 kHz","50 kHz"], alarmModeRaw:["SITE","TONE","CODE"], txPriorityRaw:["OFF","A","B"], powerOnModeRaw:["FULL","MSG"], activeLineRaw:["A","B"], workModeRaw:["VFO","MR"]};
-Object.assign(fieldLabels, {create:"Create channel", delete:"Delete channel"});
+Object.assign(fieldLabels, {create:"Create channel", delete:"Delete channel", line1:"Startup message 1", line2:"Startup message 2"});
 const queuedKey = change => `${change.group}:${change.index ?? ""}:${change.field}`;
 function formatQueuedValue(change) {
   if (change.value === null) return "TX OFF";
@@ -80,7 +80,11 @@ function renderEditValue() {
     control = document.createElement("input");
     control.type = field.kind === "text" ? "text" : field.max === 1 ? "checkbox" : "number";
     if (control.type === "checkbox") control.checked = current === 1;
-    else if (field.kind === "text") { control.maxLength = field.max; control.value = (current || "").trim(); }
+    else if (field.kind === "text") {
+      control.maxLength = field.max;
+      if (editGroup.value === "startup") control.pattern = "[ -~]*";
+      control.value = editGroup.value === "startup" ? (current || "").trimEnd() : (current || "").trim();
+    }
     else {
       control.min = "0";
       control.max = String(field.kind === "frequency" ? field.max / 1000000 : field.max);
@@ -292,7 +296,7 @@ function advanceBulkWrite(state) {
   if (bulkWrite.phase !== "writing") return;
   if (state.state !== "done" || state.operation !== "write" || !state.writeVerified || state.revision === bulkWrite.revision) return;
   const matches = typeof backupValue === "function" && bulkWrite.current.every(change => {
-    const expected = change.group === "channel" && change.field === "name" ? change.value.trimEnd() : change.value;
+    const expected = change.group === "startup" || change.group === "channel" && change.field === "name" ? change.value.trimEnd() : change.value;
     return backupValue(state, change.group, change.field, change.index) === expected;
   });
   if (!matches) {

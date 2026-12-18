@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
   <title id="title">Local MAX98357A and separate speaker connections</title>
-  <desc id="desc">Local amplifier BCLK GPIO42, LRC GPIO41 and DIN GPIO11. Vin receives checked USB 5 V, SD receives ESP 3V3, GND receives ESP GND. SPK+ and SPK- go only to opposite ends of a 4 ohm speaker; neither output is GND.</desc>
+  <desc id="desc">Local amplifier BCLK GPIO42, RC GPIO41 (I2S WS/LRC signal) and DIN GPIO11. Vin receives checked USB 5 V, SD receives ESP 3V3, GND receives ESP GND. SPK+ and SPK- go only to opposite ends of a 4 ohm speaker; neither output is GND.</desc>
   <defs><style>
     .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; }
     .label { fill: #25353a; font: 19px sans-serif; }
@@ -13,7 +13,7 @@
   <text x="52" y="80" class="note">Camera disconnected; check GPIO11 on the actual board.</text>
   <text x="54" y="136" class="heading">SOURCE</text><text x="765" y="136" class="heading">AMPLIFIER PIN / LOAD</text>
   <text x="54" y="183" class="label">ESP GPIO42</text><path class="wire" d="M330 189 H742"/><text x="765" y="183" class="label">BCLK</text>
-  <text x="54" y="243" class="label">ESP GPIO41</text><path class="wire" d="M330 249 H742"/><text x="765" y="243" class="label">LRC / WS</text>
+  <text x="54" y="243" class="label">ESP GPIO41</text><path class="wire" d="M330 249 H742"/><text x="765" y="243" class="label">RC (WS / LRC signal)</text>
   <text x="54" y="303" class="label">ESP GPIO11</text><path class="wire" d="M330 309 H742"/><text x="765" y="303" class="label">DIN</text>
   <text x="54" y="363" class="label">Verified USB 5 V</text><path class="wire" d="M330 369 H742"/><text x="765" y="363" class="label">Vin</text>
   <text x="54" y="423" class="label">ESP 3V3</text><path class="wire" d="M330 429 H742"/><text x="765" y="423" class="label">SD (enable)</text>

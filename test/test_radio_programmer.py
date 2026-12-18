@@ -146,3 +146,6 @@ class RadioClientTests(unittest.TestCase):
             content = {"revision": "12345678", "changes": [{"group": "settings", "field": "squelch", "value": 4}]}
             path.write_text(json.dumps(content))
             self.assertEqual(load_patch(path), content)
+            content["changes"] = [{"group": "startup", "field": "line1", "value": "KISLAC"}]
+            path.write_text(json.dumps(content))
+            self.assertEqual(load_patch(path), content)

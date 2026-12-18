@@ -1367,7 +1367,7 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(device.api("POST", "/api/radio/stage", stage)[0], 200)
         self.assertEqual(device.radio_write_sessions, 0)
         self.assertEqual(device.api("POST", "/api/radio/stage", {**stage, "token": "fedcba9876543210"})[0], 409)
-        changes = json.loads((WEB_ROOT.parent / "radio-defaults.json").read_text(encoding="utf-8"))["changes"]
+        changes = json.loads((WEB_ROOT.parent / "configurations" / "radio-defaults.json").read_text(encoding="utf-8"))["changes"]
         for sequence, start in enumerate(range(0, len(changes), 32)):
             chunk = {"confirm": "WRITE UV5R", "action": "append", "token": token, "revision": revision,
                      "sequence": sequence, "changes": changes[start:start + 32]}
@@ -1415,6 +1415,25 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(state["settings"]["squelch"], 7)
         self.assertEqual(state["settings"]["vox"], 2)
 
+    def test_radio_startup_messages_are_editable_and_adjacent_fields_protected(self):
+        device = PreviewDevice()
+        device.radio_started = time.monotonic() - 3
+        def write(changes):
+            state = device.api("GET", "/api/radio", {})[1]
+            patch = {"revision": state["revision"], "changes": changes, "verifyChangedOnly": True}
+            return device.api("POST", "/api/radio/write", {"confirm": "WRITE UV5R", "patch": json.dumps(patch)})[0]
+        for field, value in (("line1", "TOO-LONG"), ("line1", "BAD\n"), ("alternateLine1", "NO")):
+            self.assertEqual(write([{"group": "startup", "field": field, "value": value}]), 400)
+        before = device.api("GET", "/api/radio", {})[1]["startup"].copy()
+        self.assertEqual(write([{"group": "startup", "field": "line1", "value": "KISLAC "},
+                                {"group": "startup", "field": "line2", "value": ""}]), 202)
+        device.radio_started -= 3
+        state = device.api("GET", "/api/radio", {})[1]
+        self.assertTrue(state["writeVerified"])
+        self.assertEqual((state["startup"]["line1"], state["startup"]["line2"]), ("KISLAC", ""))
+        self.assertEqual(state["startup"]["alternateLine1"], before["alternateLine1"])
+        self.assertEqual(state["firmware"], "N5R2407BFB297")
+
     def test_radio_channel_creation_and_deletion_are_revision_bound(self):
         device = PreviewDevice()
         device.radio_started = time.monotonic() - 3
@@ -1440,7 +1459,8 @@ class PreviewHttpTests(unittest.TestCase):
         device = PreviewDevice()
         self.assertIn("/baofeng_uv-5r_configurations/Default-PMR446.json", device.files)
         self.assertIn("baofeng_uv-5r_configurations", [entry["name"] for entry in device.api("GET", "/api/files", {})[1]["items"]])
-        self.assertEqual(device.api("GET", "/api/files", {"dir": "/baofeng_uv-5r_configurations"})[1]["items"][0]["name"], "Default-PMR446.json")
+        self.assertEqual({item["name"] for item in device.api("GET", "/api/files", {"dir": "/baofeng_uv-5r_configurations"})[1]["items"]},
+                 {"Default-PMR446.json", "Kislac_WithPMR446.json"})
         self.assertNotIn("/baofeng_uv-5r_configurations/Default-PMR446.json", PreviewDevice("missing-sd").files)
 
     def test_record_stop_and_audio_range(self):

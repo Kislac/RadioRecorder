@@ -28,6 +28,7 @@ DEFAULT_EPOCH = 946684800
 
 def radio_schema():
     groups = {
+        "startup": {"line1": 7, "line2": 7},
         "settings": {"squelch": 9, "save": 4, "vox": 10, "backlight": 24, "dualWatch": 1,
                      "beep": 1, "timeoutRaw": 39, "voiceRaw": 2, "dtmfSidetoneRaw": 3,
                      "scanResumeRaw": 2, "pttIdRaw": 3, "pttDelayRaw": 50, "displayARaw": 2,
@@ -46,7 +47,7 @@ def radio_schema():
         "dtmf": {"aniCode": 5, "alarmCode": 3, "aniModeRaw": 3, "toneOnRaw": 195, "toneOffRaw": 195,
                  **{f"code{index}": 5 for index in range(1, 16)}}}
     return {"fields": [{"group": group, "field": field, "max": maximum,
-                         "kind": "text" if field in ("name", "aniCode", "alarmCode") or field.startswith("code")
+                         "kind": "text" if field in ("name", "aniCode", "alarmCode", "line1", "line2") or field.startswith("code")
                          else "tone" if field.endswith("ToneRaw") else "frequency" if field.endswith("Hz") else "number"}
                         for group, values in groups.items() for field, maximum in values.items()]}
 
@@ -82,6 +83,8 @@ def radio_change_error(changes, state):
         if field["kind"] == "text":
             if not isinstance(value, str) or len(value) > field["max"] or not value.isascii():
                 return "Invalid text"
+            if group == "startup" and any(ord(letter) < 32 or ord(letter) > 126 for letter in value):
+                return "Invalid text"
         elif value is None and group == "channel" and change["field"] == "txHz":
             pass
         elif type(value) is not int or not 0 <= value <= field["max"]:
@@ -106,6 +109,8 @@ def apply_radio_changes(state, changes):
             target["bandwidth"] = "Wide" if value else "Narrow"
         elif change["group"] == "channel" and field == "scanRaw":
             target["scan"] = bool(value)
+        elif change["group"] == "startup":
+            target[field] = value.rstrip()
         else:
             target[field] = value.upper() if change["group"] == "channel" and field == "name" else value
     state["channels"].sort(key=lambda channel: channel["number"])
@@ -188,7 +193,8 @@ class PreviewDevice:
         self.directories = {"/Archive", "/performance-logs"}
         if self.sd_ready:
             self.directories.add("/baofeng_uv-5r_configurations")
-            self.files["/baofeng_uv-5r_configurations/Default-PMR446.json"] = (ROOT / "radio-defaults.json").read_bytes()
+            self.files["/baofeng_uv-5r_configurations/Default-PMR446.json"] = (ROOT / "configurations" / "radio-defaults.json").read_bytes()
+            self.files["/baofeng_uv-5r_configurations/Kislac_WithPMR446.json"] = (ROOT / "configurations" / "Kislac_WithPMR446.json").read_bytes()
         self.file_manager = PreviewFileManager(self)
         self.recording_name = self.next_recording_name(self.record_source) if self.recording else ""
         self.playing = ""

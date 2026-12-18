@@ -57,19 +57,45 @@ class IsolatedAudioWiringTests(unittest.TestCase):
         self.assertIn("C3", rx_labels)
         self.assertIn("DC bias", tx_labels)
         self.assertIn("BCLK=GPIO18, WS=GPIO13, DIN=GPIO15", tx_labels)
-        self.assertIn("GPIO42 = BCLK, GPIO41 = LRC/WS", gpio_map)
-        self.assertIn("GPIO18 = BCLK, GPIO13 = LRC/WS, GPIO15 = DIN", gpio_map)
+        for wiring in ("BCLK → GPIO42", "RC → GPIO41 (WS/LRC)", "BCLK → GPIO18",
+                   "RC → GPIO13 (WS/LRC)", "DIN → GPIO15"):
+            self.assertIn(wiring, gpio_map)
         self.assertIn("középleágazás", docs)
         self.assertIn("multiméterrel", docs)
 
     def test_both_max98357a_modules_list_physical_pin_labels(self):
         gpio_map = (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8")
-        for label in ("| LRC |", "| BCLK |", "| DIN |", "| GAIN |", "| SD |", "| GND |", "| Vin |"):
-            self.assertTrue(label in gpio_map, label)
-        self.assertIn("| SD | ESP 3V3 | ESP 3V3 |", gpio_map)
-        self.assertIn("| BCLK | GPIO42 | GPIO18 |", gpio_map)
-        self.assertIn("| LRC | GPIO41 | GPIO13 |", gpio_map)
-        self.assertIn("| DIN | GPIO11 | GPIO15 |", gpio_map)
+        pin_table = gpio_map.split("A MAX98357A modulon olvasható fizikai feliratok", 1)[1].split("Az `SD`", 1)[0]
+        pins = [tuple(cell.strip() for cell in row.strip().strip("|").split("|"))
+                for row in pin_table.splitlines() if row.startswith("| ")]
+        self.assertEqual([row[0] for row in pins[2:]],
+                         ["1. RC", "2. BCLK", "3. DIN", "4. GAIN", "5. SD", "6. GND", "7. Vin"])
+        for pin, local, radio in (("5. SD", "ESP 3V3", "ESP 3V3"), ("2. BCLK", "GPIO42", "GPIO18"),
+                                  ("1. RC", "GPIO41", "GPIO13"), ("3. DIN", "GPIO11", "GPIO15")):
+            self.assertIn((pin, local, radio), pins)
+
+    def test_gpio_map_lists_component_pins_without_splitting_gain_rows(self):
+        gpio_map = (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8")
+        table = gpio_map.split("## Jelenlegi kiosztás", 1)[1].split("A MAX98357A modulon", 1)[0]
+        rows = [row for row in table.splitlines() if row.startswith("| ")]
+        self.assertTrue(all(row.count("|") == 4 for row in rows), "Each device needs three columns")
+        self.assertIn("| Eszköz / jel | Alkatrész pinje → bekötés | Kiegészítő információ / állapot |", rows)
+        self.assertFalse(any(row.startswith("| GAIN_SLOT") for row in rows))
+        local = next(row for row in rows if row.startswith("| Helyi MAX98357A"))
+        radio = next(row for row in rows if row.startswith("| Második MAX98357A"))
+        for label in ("1. RC → GPIO41 (WS/LRC)", "2. BCLK → GPIO42", "3. DIN → GPIO11",
+                  "4. GAIN → javasolt: szabadon", "5. SD → ESP 3V3", "6. GND → ESP GND",
+                  "7. Vin → ellenőrzött USB 5 V"):
+            self.assertIn(label, local.split("|")[2])
+        self.assertIn("SPK+ / SPK- → a külön hangszóró", local.split("|")[3])
+        self.assertIn("GND 100 kΩ-on át → +15 dB", local.split("|")[3])
+        self.assertIn("VDD 100 kΩ-on át → +3 dB", local.split("|")[3])
+        for label in ("1. RC → GPIO13 (WS/LRC)", "2. BCLK → GPIO18", "3. DIN → GPIO15",
+                  "4. GAIN → javasolt: szabadon", "5. SD → ESP 3V3", "6. GND → ESP GND",
+                  "7. Vin → ellenőrzött USB 5 V"):
+            self.assertIn(label, radio.split("|")[2])
+        self.assertIn("GPIO17 (ESP TX)", table)
+        self.assertIn("GPIO16 (ESP RX)", table)
 
     def test_component_diagrams_cover_each_module_and_isolated_audio(self):
         path = WIRING / "connection-diagrams.md"
@@ -104,6 +130,8 @@ class IsolatedAudioWiringTests(unittest.TestCase):
         self.assertIn("radio-transmit-isolated.svg", diagrams)
         self.assertIn("NOT APPROVED", self.diagram("radio-max98357a.svg")[2])
         self.assertIn("NOT PERMANENT", self.diagram("radio-uart.svg")[2])
+        for diagram in ("local-max98357a.svg", "radio-max98357a.svg"):
+            self.assertIn("RC (WS / LRC signal)", self.diagram(diagram)[2])
         _, speaker_parts, _ = self.diagram("local-speaker.svg")
         self.assertIn("voice-coil", speaker_parts)
         self.assertIn("cone", speaker_parts)

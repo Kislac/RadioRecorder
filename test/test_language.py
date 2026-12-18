@@ -20,7 +20,7 @@ class LanguageTests(unittest.TestCase):
         from scripts.web_assets import generate_radio_defaults
         import json
         import tempfile
-        expected = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"))
+        expected = json.loads((ROOT / "configurations" / "radio-defaults.json").read_text(encoding="utf-8"))
         self.assertEqual(expected["firmware"], "N5R2407BFB297")
         keys = [(item["group"], item.get("index"), item["field"]) for item in expected["changes"]]
         self.assertEqual(len(keys), len(set(keys)))
@@ -29,6 +29,9 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(settings[field], 0)
         self.assertEqual((settings["displayARaw"], settings["displayBRaw"]), (1, 1))
         self.assertEqual((settings["tailEliminateRaw"], settings["repeaterTailRaw"]), (1, 5))
+        self.assertEqual((settings["powerOnModeRaw"], settings["autoLockRaw"]), (1, 1))
+        self.assertEqual({entry["field"]: entry["value"] for entry in expected["changes"] if entry["group"] == "startup"},
+                 {"line1": "Welcome", "line2": "PMR446"})
         channel_zero = {entry["field"]: entry["value"] for entry in expected["changes"]
                         if entry["group"] == "channel" and entry["index"] == 0}
         self.assertEqual(channel_zero, {})
@@ -44,12 +47,30 @@ class LanguageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generated = generate_radio_defaults(Path(folder) / "defaults.h").read_text(encoding="utf-8")
         self.assertEqual(json.loads(generated.split('R"RR_DEFAULT(', 1)[1].split(')RR_DEFAULT"', 1)[0]), expected)
+        variant = json.loads((ROOT / "configurations" / "Kislac_WithPMR446.json").read_text(encoding="utf-8"))
+        expected_variant = json.loads(json.dumps(expected))
+        for change in expected_variant["changes"]:
+            if change["group"] == "settings" and change["field"] in ("backlight", "standbyLedRaw", "rxLedRaw", "txLedRaw"):
+                change["value"] = 0
+            elif change["group"] == "startup" and change["field"] == "line1":
+                change["value"] = "CLR SKY"
+        channel = {"rxHz": 420420000, "txHz": 420420000, "name": "KISLAC", "bandwidthRaw": 0, "powerRaw": 0,
+                   "rxToneRaw": 0, "txToneRaw": 0, "scanRaw": 1, "busyLockRaw": 0, "pttIdRaw": 0, "signalCodeRaw": 0}
+        expected_variant["changes"].extend({"group": "channel", "index": 0, "field": field, "value": value} for field, value in channel.items())
+        self.assertEqual(variant, expected_variant)
+        self.assertEqual(json.loads(generated.split('R"RR_KISLAC(', 1)[1].split(')RR_KISLAC"', 1)[0]), variant)
+        for filename, document in (("radio-defaults.json", expected), ("Kislac_WithPMR446.json", variant)):
+            path = ROOT / "configurations" / filename
+            change_lines = [line.strip().removesuffix(",") for line in path.read_text(encoding="utf-8").splitlines()
+                            if line.lstrip().startswith('{"group":')]
+            self.assertEqual([json.loads(line) for line in change_lines], document["changes"])
+            self.assertFalse((ROOT / filename).exists())
 
     def test_radio_menu_descriptions_and_check_have_translations(self):
         catalog = load_languages()["hu"]["web"]
         table = (ROOT / "web/radio_table.js").read_text(encoding="utf-8")
         definitions = re.findall(r'^  \["[^"]+", "([^"]+)", "([^"]+)"', table, re.MULTILINE)
-        self.assertEqual(len(definitions), 56)
+        self.assertEqual(len(definitions), 58)
         for description, details in definitions:
             with self.subTest(description=description):
                 if description != "Firmware":

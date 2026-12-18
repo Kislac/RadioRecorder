@@ -130,16 +130,19 @@ def generate_header(destination):
     return destination
 
 
-def radio_default_payload():
-    defaults = json.loads((ROOT / "radio-defaults.json").read_text(encoding="utf-8"), object_pairs_hook=unique_language_object)
+def radio_default_payload(filename="radio-defaults.json"):
+    defaults = json.loads((ROOT / "configurations" / filename).read_text(encoding="utf-8"), object_pairs_hook=unique_language_object)
     return json.dumps(defaults, ensure_ascii=True, separators=(",", ":"))
 
 
 def generate_radio_defaults(destination):
-    payload = radio_default_payload()
-    if ')RR_DEFAULT"' in payload:
-        raise ValueError("C++ raw string delimiter occurs in radio defaults")
-    content = '#pragma once\nstatic const char kRadioDefaultJson[] PROGMEM = R"RR_DEFAULT(' + payload + ')RR_DEFAULT";\n'
+    content = "#pragma once\n"
+    for filename, symbol, delimiter in (("radio-defaults.json", "kRadioDefaultJson", "RR_DEFAULT"),
+                                         ("Kislac_WithPMR446.json", "kRadioKislacJson", "RR_KISLAC")):
+        payload = radio_default_payload(filename)
+        if ')' + delimiter + '"' in payload:
+            raise ValueError("C++ raw string delimiter occurs in radio defaults")
+        content += 'static const char ' + symbol + '[] PROGMEM = R"' + delimiter + '(' + payload + ')' + delimiter + '";\n'
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     if not destination.exists() or destination.read_text(encoding="utf-8") != content:

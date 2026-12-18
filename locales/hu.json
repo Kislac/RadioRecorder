@@ -632,6 +632,8 @@
     "Save as copy": "Mentés másolatként",
     "Load configuration": "Konfiguráció betöltése",
     "Save configuration": "Konfiguráció mentése",
+    "Startup messages": "Indítási üzenetek",
+    "Up to seven printable ASCII characters. Displayed at power-on when PONMSG is MSG.": "Legfeljebb hét nyomtatható ASCII-karakter. PONMSG = MSG esetén bekapcsoláskor jelenik meg.",
     "Load contents": "Mit töltsünk be?",
     "Channel settings": "Csatornabeállítások",
     "Both": "Mindkettő",

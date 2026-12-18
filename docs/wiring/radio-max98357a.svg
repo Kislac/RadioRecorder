@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" role="img" aria-labelledby="title desc">
   <title id="title">Radio MAX98357A module pins and proposed isolated transmit load</title>
-  <desc id="desc">Radio amplifier BCLK GPIO18, LRC GPIO13, DIN GPIO15, Vin checked USB 5 V, SD ESP 3V3, GND ESP GND. SPK+ through trial 470 ohm resistor and one full T2 winding back to SPK-. Separate radio winding and MIC interface need measurement; no direct wire across transformer barrier.</desc>
+  <desc id="desc">Radio amplifier BCLK GPIO18, RC GPIO13 (I2S WS/LRC signal), DIN GPIO15, Vin checked USB 5 V, SD ESP 3V3, GND ESP GND. SPK+ through trial 470 ohm resistor and one full T2 winding back to SPK-. Separate radio winding and MIC interface need measurement; no direct wire across transformer barrier.</desc>
   <defs><style>
     .wire { fill: none; stroke: #25353a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .boundary { fill: none; stroke: #a64c38; stroke-width: 2; stroke-dasharray: 8 7; }
@@ -14,7 +14,7 @@
   <text x="52" y="80" class="note">NOT APPROVED for permanent radio connection: check MIC bias and class-D loading.</text>
   <text x="54" y="135" class="heading">ESP SIDE</text><text x="765" y="135" class="heading">AMPLIFIER PIN</text>
   <text x="54" y="184" class="label">ESP GPIO18</text><path class="wire" d="M330 190 H742"/><text x="765" y="184" class="label">BCLK</text>
-  <text x="54" y="242" class="label">ESP GPIO13</text><path class="wire" d="M330 248 H742"/><text x="765" y="242" class="label">LRC / WS</text>
+  <text x="54" y="242" class="label">ESP GPIO13</text><path class="wire" d="M330 248 H742"/><text x="765" y="242" class="label">RC (WS / LRC signal)</text>
   <text x="54" y="300" class="label">ESP GPIO15</text><path class="wire" d="M330 306 H742"/><text x="765" y="300" class="label">DIN</text>
   <text x="54" y="358" class="label">Verified USB 5 V</text><path class="wire" d="M330 364 H742"/><text x="765" y="358" class="label">Vin</text>
   <text x="54" y="416" class="label">ESP 3V3</text><path class="wire" d="M330 422 H742"/><text x="765" y="416" class="label">SD (enable)</text>

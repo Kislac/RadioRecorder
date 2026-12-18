@@ -9,6 +9,9 @@ static constexpr const char *directory = "/baofeng_uv-5r_configurations";
 static constexpr const char *destination = "/baofeng_uv-5r_configurations/Default-PMR446.json";
 static constexpr const char *temporary = "/baofeng_uv-5r_configurations/.rr-default.tmp";
 static constexpr const char *previous = "/baofeng_uv-5r_configurations/.rr-default.old";
+static constexpr const char *kislacDestination = "/baofeng_uv-5r_configurations/Kislac_WithPMR446.json";
+static constexpr const char *kislacTemporary = "/baofeng_uv-5r_configurations/.rr-kislac.tmp";
+static constexpr const char *kislacPrevious = "/baofeng_uv-5r_configurations/.rr-kislac.old";
 
 struct Noop { void operator()() const {} };
 enum class ReadStatus { ok, missing, invalidRange, failed };
@@ -53,46 +56,47 @@ bool matches(Filesystem &filesystem, const char *path, const uint8_t *content, s
 }
 
 template <typename Filesystem, typename Tick = Noop>
-bool synchronize(Filesystem &filesystem, const uint8_t *content, size_t length, Tick tick = Tick()) {
+bool synchronize(Filesystem &filesystem, const uint8_t *content, size_t length, Tick tick = Tick(),
+                 const char *destinationPath = destination, const char *temporaryPath = temporary, const char *previousPath = previous) {
   if (!content || !length) return false;
   if (!filesystem.exists(directory) && !filesystem.mkdir(directory)) return false;
   auto folder = filesystem.open(directory, "r");
   if (!folder || !folder.isDirectory()) { folder.close(); return false; }
   folder.close();
-  if (filesystem.exists(previous)) {
-    if (filesystem.exists(destination)) {
-      if (matches(filesystem, destination, content, length, tick)) {
-        if (!filesystem.remove(previous)) return false;
+  if (filesystem.exists(previousPath)) {
+    if (filesystem.exists(destinationPath)) {
+      if (matches(filesystem, destinationPath, content, length, tick)) {
+        if (!filesystem.remove(previousPath)) return false;
       } else {
-        if (!filesystem.remove(destination) || !filesystem.rename(previous, destination)) return false;
+        if (!filesystem.remove(destinationPath) || !filesystem.rename(previousPath, destinationPath)) return false;
       }
-    } else if (!filesystem.rename(previous, destination)) return false;
+    } else if (!filesystem.rename(previousPath, destinationPath)) return false;
   }
-  if (matches(filesystem, destination, content, length, tick)) return true;
-  if (filesystem.exists(temporary) && !filesystem.remove(temporary)) return false;
-  auto file = filesystem.open(temporary, "w");
+  if (matches(filesystem, destinationPath, content, length, tick)) return true;
+  if (filesystem.exists(temporaryPath) && !filesystem.remove(temporaryPath)) return false;
+  auto file = filesystem.open(temporaryPath, "w");
   if (!file || file.isDirectory()) { file.close(); return false; }
   for (size_t offset = 0; offset < length;) {
     size_t count = length - offset < 256 ? length - offset : 256;
-    if (file.write(content + offset, count) != count) { file.close(); filesystem.remove(temporary); return false; }
+    if (file.write(content + offset, count) != count) { file.close(); filesystem.remove(temporaryPath); return false; }
     offset += count;
     tick();
   }
   file.flush();
   file.close();
-  if (!matches(filesystem, temporary, content, length, tick)) { filesystem.remove(temporary); return false; }
-  bool hadPrevious = filesystem.exists(destination);
-  if (hadPrevious && !filesystem.rename(destination, previous)) { filesystem.remove(temporary); return false; }
-  if (!filesystem.rename(temporary, destination)) {
-    if (hadPrevious) filesystem.rename(previous, destination);
-    filesystem.remove(temporary);
+  if (!matches(filesystem, temporaryPath, content, length, tick)) { filesystem.remove(temporaryPath); return false; }
+  bool hadPrevious = filesystem.exists(destinationPath);
+  if (hadPrevious && !filesystem.rename(destinationPath, previousPath)) { filesystem.remove(temporaryPath); return false; }
+  if (!filesystem.rename(temporaryPath, destinationPath)) {
+    if (hadPrevious) filesystem.rename(previousPath, destinationPath);
+    filesystem.remove(temporaryPath);
     return false;
   }
-  if (!matches(filesystem, destination, content, length, tick)) {
-    filesystem.remove(destination);
-    if (hadPrevious) filesystem.rename(previous, destination);
+  if (!matches(filesystem, destinationPath, content, length, tick)) {
+    filesystem.remove(destinationPath);
+    if (hadPrevious) filesystem.rename(previousPath, destinationPath);
     return false;
   }
-  return !hadPrevious || filesystem.remove(previous);
+  return !hadPrevious || filesystem.remove(previousPath);
 }
 }

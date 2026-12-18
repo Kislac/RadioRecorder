@@ -92,17 +92,20 @@ void beginAttempt() {
 
 void finishRead();
 
+uint16_t nextWritableOffset(uint16_t offset) { return offset + 16 == 0x1808 ? 0x1828 : offset + 16; }
+uint16_t writableAddress(uint16_t offset) { return offset < 0x1808 ? offset - 8 : 0x1EC0 + offset - 0x1808; }
+
 void nextVerifyBlock() {
-  while (writeCursor < 0x1808 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor += 16;
-  if (writeCursor == 0x1808) { finishRead(); return; }
-  uint16_t target = writeCursor - 8;
-  writeCursor += 16;
+  while (writeCursor < 0x1838 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor = nextWritableOffset(writeCursor);
+  if (writeCursor == 0x1838) { finishRead(); return; }
+  uint16_t target = writableAddress(writeCursor);
+  writeCursor = nextWritableOffset(writeCursor);
   requestBlock(target, 16);
 }
 
 void nextWriteBlock() {
-  while (writeCursor < 0x1808 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor += 16;
-  if (writeCursor == 0x1808) {
+  while (writeCursor < 0x1838 && !memcmp(baselineImage + writeCursor, desiredImage + writeCursor, 16)) writeCursor = nextWritableOffset(writeCursor);
+  if (writeCursor == 0x1838) {
     if (!verificationEnabled) {
       phase = Phase::unverified;
       releaseUart();
@@ -120,7 +123,7 @@ void nextWriteBlock() {
     requestBlock(0, 64);
     return;
   }
-  uint16_t target = writeCursor - 8;
+  uint16_t target = writableAddress(writeCursor);
   uint8_t packet[20] = {0x58, static_cast<uint8_t>(target >> 8), static_cast<uint8_t>(target), 16};
   memcpy(packet + 4, desiredImage + writeCursor, 16);
   received = 0;
@@ -286,13 +289,14 @@ bool radioProgrammingWriteImage(const uint8_t *desired, size_t length, const cha
   if (verifyChangedOnly && !verifyAfterWrite) { error = "Changed-block verification must be enabled"; return false; }
   if (!revision || radioProgrammingRevision() != revision) { error = "Stale radio revision; read again"; return false; }
   if (!desired || length != sizeof(image) || memcmp(desired, image, 8) ||
-      memcmp(desired + 0x1808, image + 0x1808, sizeof(image) - 0x1808) ||
+      memcmp(desired + 0x1808, image + 0x1808, 0x20) ||
+      memcmp(desired + 0x1836, image + 0x1836, sizeof(image) - 0x1836) ||
       memcmp(desired + 0xCF8, image + 0xCF8, 16) || memcmp(desired + 0xDF8, image + 0xDF8, 16)) {
     error = "Protected image region or incompatible image";
     return false;
   }
   uint16_t changed = 0;
-  for (size_t offset = 8; offset < 0x1808; offset += 16) if (memcmp(desired + offset, image + offset, 16)) changed += 16;
+  for (uint16_t offset = 8; offset < 0x1838; offset = nextWritableOffset(offset)) if (memcmp(desired + offset, image + offset, 16)) changed += 16;
   if (!changed) { error = "No changes"; return false; }
   memcpy(baselineImage, image, length);
   memcpy(desiredImage, desired, length);
@@ -350,7 +354,7 @@ void radioProgrammingPoll() {
   if (phase == Phase::writeAck) {
     if (received == 1 && reply[0] == 0x06) {
       bytesWritten += 16;
-      writeCursor += 16;
+      writeCursor = nextWritableOffset(writeCursor);
       phase = Phase::writePause;
       deadline = now + 50;
     } else if (received || expired(now)) {

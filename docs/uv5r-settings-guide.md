@@ -67,7 +67,11 @@ Példa: a fájl CH0–CH16 helyeket ír le, a rádió CH0–CH32 helyeket tartal
 
 A fájl betöltése mindig csak sorba állít, és kikapcsolja az azonnali módot. A törlés a rádióban csak az **Írás a rádióba** külön jóváhagyása után történik. A törlés a csatornarekeszt és a hozzá tartozó nevet üríti, nem gyári reset és nem kalibrációtörlés.
 
-A `Default-PMR446.json` firmware által kezelt fájl: a webes módosítását a következő indulás felülírja. Tartós saját változathoz **Mentés másolatként** kell. A projektbeli [radio-defaults.json](../radio-defaults.json) módosítása csak új firmware build/feltöltés után változtatja meg a beágyazott alapot. A jelenlegi alap részleges mezőlistákat is tartalmaz, ezért nem minden üres csatornahely létrehozására alkalmas; teljes, rádióból mentett csatornakonfiguráció használható ehhez.
+A `Default-PMR446.json` és a `Kislac_WithPMR446.json` firmware által kezelt fájl: webes módosításukat a következő indulás felülírja. Tartós saját változathoz **Mentés másolatként** kell. Forrásaik a [configurations/radio-defaults.json](../configurations/radio-defaults.json) és a [configurations/Kislac_WithPMR446.json](../configurations/Kislac_WithPMR446.json), egységesen egy beállítás/sor formátumban; módosításuk csak új firmware build/feltöltés után változtatja meg a beágyazott alapot. A PMR-csatornák részleges mezőlistái nem minden üres hely létrehozására alkalmasak; teljes, rádióból mentett csatornakonfiguráció használható ehhez. A Kislac-változat CH0-ja teljes mezőkészletet tartalmaz.
+
+A két konfiguráció PONMSG = MSG és AUTOLK = ON értéket ad. A default indítószövege `Welcome` / `PMR446`, a Kislac-változaté `CLR SKY` / `PMR446`. A `Clear Sky` kilenc karaktere nem fér egy hétkarakteres sorba, ezért a rövidített felirat szerepel. Ez nem egyedi vagy hitelesített készülékazonosító. Az AUTOLK a rádió inaktivitás utáni automatikus billentyűzára, nem azonnali zárolási parancs. A Kislac-változatban CH0 = 420,42000 MHz RX/TX, Narrow, HIGH, kikapcsolt tónusokkal; ABR, WT-LED, RX-LED és TX-LED mind OFF. A 420,42000 MHz használhatóságát és az adási jogosultságot külön kell ellenőrizni; a konfiguráció betöltése nem indít adást.
+
+Az **MSG 1 / MSG 2** sorokban a normál indítószöveg egyenként legfeljebb hét nyomtatható ASCII-karakterre módosítható. Ékezetes karakter nem támogatott; üres mező alkalmazása törli az adott sort. A módosítás a többi mezőhöz hasonlóan sorba állítható vagy azonnali módban írható, és a beállításokat tartalmazó JSON-mentésekbe is bekerül. Az alternatív „6 + bekapcsolás” szövegek és a firmware-azonosító továbbra sem írhatók. A tényleges megjelenéshez PONMSG = MSG és a rádió következő bekapcsolása szükséges.
 
 ## A rádió 0–40 menüpontja
 
@@ -113,7 +117,7 @@ A VFO A/B frekvenciamód és a tárolt memóriahelyek beállításai eltérnek. 
 | 35 STE | Adásvégi zajzárcsattanás csökkentése. | Kompatibilis rádiópárnál segíthet, eltérő rendszernél teszteld, ne tekintsd általános zajszűrésnek. |
 | 36 RP-STE | Átjátszóhoz tartozó adásvégi zajcsökkentés OFF/1–10. | Ismert kompatibilitás nélkül OFF a kiszámítható kiindulás. |
 | 37 RPT-RL | Átjátszós adásvégi késleltetés, OFF vagy 100–1000 ms. | Csak ha az adott rendszer igényli; feleslegesen hosszabbíthatja a zárást. |
-| 38 PONMSG | Indulókijelzés FULL vagy MSG. | MSG a tárolt indulóüzenetet mutatja; az üzenetek itt csak olvashatók. |
+| 38 PONMSG | Indulókijelzés FULL vagy MSG. | MSG a tárolt indulóüzenetet mutatja; a két normál sor az MSG 1 / MSG 2 mezőben szerkeszthető. |
 | 39 ROGER | Adásvégi hangjelzés. | Közös és átjátszós használatnál jellemzően OFF, hacsak nincs rá külön igény. |
 | 40 RESET | Gyári visszaállítási művelet. | A web nem hajtja végre. Nem megfelelő hibaelhárítási első lépés, mert beállításokat veszthetsz el. |
 
@@ -129,7 +133,7 @@ A VFO A/B frekvenciamód és a tárolt memóriahelyek beállításai eltérnek. 
 - **ANI transmit:** az ANI automatikus küldési módja, külön az egyes csatornák PTT-ID-jétől.
 - **DTMF tone duration / gap:** a tárolt értékből `50 + 10 × érték` ms. Például 3 = 80 ms. A fogadó rendszer követelménye szerint hangold.
 - **Alarm code:** legfeljebb három karakteres riasztási kód; nem általános hívócsatorna-beállítás.
-- **Firmware, startup, globális STEP/SHIFT/BAND, RX ROGER és egyes engedélyezési jelzők:** információs, csak olvasható adatok. A hiányzó vagy ismeretlen érték nem feltétlenül hibás rádió.
+- **Firmware, alternatív indulószövegek, globális STEP/SHIFT/BAND, RX ROGER és egyes engedélyezési jelzők:** információs, csak olvasható adatok. A két normál MSG-sor szerkeszthető. A hiányzó vagy ismeretlen érték nem feltétlenül hibás rádió.
 
 A JSON frekvenciái egész Hz-ek: `145500000` = 145,50000 MHz. A TX `null` adástiltás. A tónus `885` = 88,5 Hz; `0`/`65535` = OFF. A DCS nyers 1–105 normál, 106–210 fordított kódindex, nem közvetlenül a feliratozott DCS-szám. S-CODE index 0–14 = felületi 1–15. Csatorna W/N: 0 Narrow / 1 Wide; VFO W/N: 0 Wide / 1 Narrow. A két kódolást ne cseréld fel.
 

@@ -260,6 +260,9 @@ void setup() {
   if (sdReady && recoveredText && !RadioDefaults::synchronize(SD_MMC, reinterpret_cast<const uint8_t *>(kRadioDefaultJson), sizeof(kRadioDefaultJson) - 1,
                                                []() { feedSystemWatchdog(); delay(1); }))
     Serial.println("Radio default backup: SD synchronization failed");
+  if (sdReady && recoveredText && !RadioDefaults::synchronize(SD_MMC, reinterpret_cast<const uint8_t *>(kRadioKislacJson), sizeof(kRadioKislacJson) - 1,
+      []() { feedSystemWatchdog(); delay(1); }, RadioDefaults::kislacDestination, RadioDefaults::kislacTemporary, RadioDefaults::kislacPrevious))
+    Serial.println("Kislac radio configuration: SD synchronization failed");
   initAutomaticReplay(sdReady);
   if (sdReady) recorderSetRecordingsPresent(hasRecordings());
   performancePrimeLogCount();

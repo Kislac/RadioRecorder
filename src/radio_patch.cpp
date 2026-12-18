@@ -19,7 +19,7 @@ bool stageBusy() {
   return stageActive;
 }
 
-enum class Encoding { byte, word, frequency, digits, text, dtmf };
+enum class Encoding { byte, word, frequency, digits, text, dtmf, message };
 struct Field {
   const char *group;
   const char *name;
@@ -30,6 +30,8 @@ struct Field {
   Encoding encoding;
 };
 const Field fields[] = {
+  {"startup", "line1", 0x1828, 7, 0, 0, Encoding::message},
+  {"startup", "line2", 0x182F, 7, 0, 0, Encoding::message},
   {"settings", "squelch", 0xE28, 9, 255, 0, Encoding::byte},
   {"settings", "save", 0xE2B, 4, 255, 0, Encoding::byte},
   {"settings", "vox", 0xE2C, 10, 255, 0, Encoding::byte},
@@ -181,6 +183,14 @@ bool encodeChange(uint8_t *output, cJSON *change) {
     if (!strcmp(candidate.group, group) && !strcmp(candidate.name, fieldItem->valuestring)) field = &candidate;
   if (!field) return false;
   uint16_t offset = base + field->offset;
+  if (field->encoding == Encoding::message) {
+    if (!cJSON_IsString(item) || strlen(item->valuestring) > field->maximum) return false;
+    for (const unsigned char *letter = reinterpret_cast<const unsigned char *>(item->valuestring); *letter; ++letter)
+      if (*letter < 32 || *letter > 126) return false;
+    memset(output + offset, 255, field->maximum);
+    memcpy(output + offset, item->valuestring, strlen(item->valuestring));
+    return true;
+  }
   if (field->encoding == Encoding::text || field->encoding == Encoding::dtmf) {
     if (!cJSON_IsString(item) || strlen(item->valuestring) > field->maximum) return false;
     const char *alphabet = field->encoding == Encoding::text ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !@#$%^&*()+-=[]:\";'<>?,./" :
@@ -238,7 +248,7 @@ String radioPatchSchemaJson() {
     cJSON_AddStringToObject(item, "group", field.group);
     cJSON_AddStringToObject(item, "field", field.name);
     cJSON_AddNumberToObject(item, "max", field.maximum);
-    cJSON_AddStringToObject(item, "kind", field.encoding == Encoding::text || field.encoding == Encoding::dtmf ? "text" :
+    cJSON_AddStringToObject(item, "kind", field.encoding == Encoding::text || field.encoding == Encoding::dtmf || field.encoding == Encoding::message ? "text" :
       field.encoding == Encoding::word ? "tone" : field.encoding == Encoding::frequency || field.encoding == Encoding::digits ? "frequency" : "number");
     cJSON_AddItemToArray(list, item);
   }
