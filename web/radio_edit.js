@@ -140,14 +140,17 @@ function renderQueued() {
 }
 function queueMenuChange(change) {
   if (realtimeEnabled.checked) {
-    if (busy || !wiring.checked || editor.hidden || queuedChanges.length) return false;
+    if (busy || !wiring.checked || editor.hidden || queuedChanges.length) {
+      if (!busy) radioNotifyError("Confirm wiring and clear pending changes first.");
+      return false;
+    }
     startRealtimeWrite(change);
     return true;
   }
   const next = queuedChanges.filter(item => queuedKey(item) !== queuedKey(change));
   next.push(change);
   if (next.length > 2000 || !makeWriteBatch([change], editorRevision, !preflightEnabled.checked, verifyAfterWrite.checked).length) {
-    editError.textContent = "At most 2000 changes may be staged.";
+    radioNotifyError("At most 2000 changes may be staged.");
     return false;
   }
   queuedChanges = next;
@@ -193,7 +196,7 @@ wiring.addEventListener("change", renderQueued);
 realtimeEnabled.addEventListener("change", () => {
   if (realtimeEnabled.checked && queuedChanges.length) {
     realtimeEnabled.checked = false;
-    editError.textContent = "Discard or write pending changes before enabling real-time writing.";
+    radioNotifyError("Discard or write pending changes before enabling real-time writing.");
   }
   document.getElementById("realtimeWarning").hidden = !realtimeEnabled.checked;
   document.getElementById("realtimeModeStatus").textContent = realtimeEnabled.checked ? "Writing immediately" : "Staged changes";
@@ -268,7 +271,7 @@ async function sendNextBulkBatch() {
       busy = false;
       wiring.disabled = false;
       readRadio.disabled = checkRadio.disabled = !wiring.checked;
-      editError.textContent = error.message;
+      radioNotifyError(error);
       document.getElementById("radioBatchStatus").textContent = "Radio changes were not written.";
       if (typeof setMenuBusy === "function") setMenuBusy(false);
       renderQueued();
@@ -357,7 +360,7 @@ radioConfirmApply.addEventListener("click", async () => {
   if (busy || confirmation.revision !== editorRevision || confirmation.changes !== JSON.stringify(queuedChanges) ||
       (confirmation.action === "write" && (confirmation.skipPreflight !== !preflightEnabled.checked || confirmation.verifyAfterWrite !== verifyAfterWrite.checked)) ||
       !queuedChanges.length || (confirmation.action === "write" && (!wiring.checked || editor.hidden))) {
-    editError.textContent = "Radio state or pending changes changed. Review them and try again.";
+    radioNotifyError("Radio state or pending changes changed. Review them and try again.");
     return;
   }
   if (confirmation.action === "discard") {
@@ -388,4 +391,4 @@ request("/api/radio/schema").then(schema => {
   fieldSchema = schema.fields;
   if (snapshot) radioEditorUpdate(snapshot);
   if (snapshot && typeof renderRadioMenu === "function") renderRadioMenu(snapshot, true);
-}).catch(error => { editError.textContent = error.message; });
+}).catch(error => { radioNotifyError(error); });

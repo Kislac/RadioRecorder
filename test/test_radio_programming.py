@@ -831,6 +831,59 @@ console.log('PASS backup categories and validation');
                   text=True, encoding="utf-8", timeout=10)
       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_load_selection_filters_contents_without_mutating_backup(self):
+      node = shutil.which("node")
+      if not node:
+        self.skipTest("Node.js required for load selection regression")
+      script = r"""
+  const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+  const context=vm.createContext({});
+  vm.runInContext(fs.readFileSync('web/radio_backup.js','utf8'),context);
+  vm.runInContext(`globalThis.backup={format:'RadioRecorder radio backup',version:1,category:'both',firmware:'N5R2407BFB297',changes:[
+  {group:'settings',field:'squelch',value:4},{group:'vfoA',field:'powerRaw',value:1},
+  {group:'dtmf',field:'aniCode',value:'123'}, {group:'channel',index:0,field:'name',value:'LOCAL'}]}`,context);
+  const run=code=>vm.runInContext(code,context);
+  assert.equal(run("selectRadioBackupContents(backup,'settings').changes.length"),3);
+  assert.equal(run("selectRadioBackupContents(backup,'channels',true).changes.length"),1);
+  assert.equal(run("selectRadioBackupContents(backup,'both').changes.length"),4);
+  assert.equal(run("backup.category"),'both'); assert.equal(run("backup.changes.length"),4);
+  assert.throws(()=>run("selectRadioBackupContents(backup,'settings',true)"),/channels backup/);
+  assert.throws(()=>run("selectRadioBackupContents({...backup,category:'settings'},'channels')"),/selected contents/);
+  assert.throws(()=>run("selectRadioBackupContents({...backup,category:'channels'},'both')"),/selected contents/);
+  assert.throws(()=>run("selectRadioBackupContents(backup,undefined)"),/selected contents/);
+  """
+      result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                  encoding="utf-8", timeout=10)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_radio_error_toast_translation_dismissal_and_poll_deduplication(self):
+      node = shutil.which("node")
+      if not node:
+        self.skipTest("Node.js required for toast regression")
+      script = r"""
+  const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+  const nodes=new Map(),timers=[];
+  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',open:false,
+  events:{},addEventListener(type,fn){this.events[type]=fn},matches(){return this.open},showPopover(){this.open=true},hidePopover(){this.open=false}});return nodes.get(id)}};
+  const context=vm.createContext({document,window:{RR_I18N:{translate:text=>'HU '+text}},
+  setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){}});
+  const source=fs.readFileSync('web/radio.js','utf8');
+  vm.runInContext(source.slice(source.indexOf('let toastTimer;'),source.indexOf('const mhz =')),context);
+  const run=code=>vm.runInContext(code,context);
+  run("radioNotifyError('Pending changes',true)");
+  assert.equal(nodes.get('radioToastText').textContent,'HU Pending changes');
+  assert.equal(nodes.get('radioToast').hidden,false);assert.equal(nodes.get('radioToast').open,true);
+  run("radioNotifyError('Pending changes',true)");assert.equal(timers.length,1);
+  nodes.get('radioToastClose').events.click();assert.equal(nodes.get('radioToast').hidden,true);
+  run("radioNotifyError('Pending changes',true)");assert.equal(timers.length,1);
+  run("radioNotifyError('Pending changes')");assert.equal(timers.length,2);
+  timers.at(-1)();assert.equal(nodes.get('radioToast').hidden,true);
+  run("lastAutomaticError='';radioNotifyError('Pending changes',true)");assert.equal(timers.length,3);
+  """
+      result = subprocess.run([node, "-"], input=script, cwd=ROOT, capture_output=True, text=True,
+                  encoding="utf-8", timeout=10)
+      self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_backup_refresh_ignores_outdated_responses(self):
         node = shutil.which("node")
         if not node:
@@ -877,10 +930,10 @@ function element(tag) {
 }
 const document={getElementById(id){if(!elements.has(id))elements.set(id,element(id));return elements.get(id);},
   createElement:element,createTextNode:text=>({textContent:text})};
-const calls=[];
+const calls=[], errors=[];
 const wiring=element('wiring');wiring.checked=true;
 const context=vm.createContext({document,wiring,busy:false,snapshot:null,timer:0,requireRadioRead:false,recoveryReadStarted:false,partialBulkWrite:false,readRadio:element('readRadio'),checkRadio:element('checkRadio'),
-  clearTimeout(){},setTimeout(){return 1;},poll(){},render(){},dtcs:[],
+  clearTimeout(){},setTimeout(){return 1;},poll(){},render(){},dtcs:[],radioNotifyError(error){errors.push(error.message||error);},
   request(path,options){if(path==='/api/radio/schema')return new Promise(()=>{});calls.push({path,options});return Promise.resolve({state:'writing'});}});
 vm.runInContext(fs.readFileSync('web/radio_edit.js','utf8'),context);
 const evaluate=code=>vm.runInContext(code,context);
@@ -924,7 +977,7 @@ write.events.click();
 wiring.checked=false;
 apply.events.click();
 assert.equal(calls.length,0);
-assert.match(elements.get('editError').textContent,/changed/);
+assert.match(errors.at(-1),/changed/);
 wiring.checked=true;
 write.events.click();
 evaluate("editorRevision='changed'");

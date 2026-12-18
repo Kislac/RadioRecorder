@@ -55,10 +55,18 @@ tbody tr:nth-child(even) { background: #1c373a; }
 .setting-result.failure { color: #ff6c70; animation: radio-result-in .25s ease-out; }
 @keyframes radio-result-in { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
 .radio-commit-actions button { margin-top: 0; }
-#discardChanges, #radioConfirmCancel { background: transparent; color: var(--text); border-color: var(--border); }
-#radioConfirmDialog { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 650px); overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
-#radioConfirmDialog::backdrop { background: #000a; }
-#radioConfirmDialog h2 { margin: 0 0 14px; font-size: 22px; }
+#discardChanges, #radioConfirmCancel, #radioLoadCancel { background: transparent; color: var(--text); border-color: var(--border); }
+#radioConfirmDialog, #radioLoadDialog { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 650px); overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+#radioConfirmDialog::backdrop, #radioLoadDialog::backdrop { background: #000a; }
+#radioConfirmDialog h2, #radioLoadDialog h2 { margin: 0 0 14px; font-size: 22px; }
+#radioLoadFilename { overflow-wrap:anywhere; color:var(--muted); }
+#radioLoadDialog fieldset { display:grid; gap:14px; margin:16px 0; padding:16px; border:1px solid var(--border); }
+#radioLoadDialog legend { padding:0 6px; }
+#radioLoadReplaceLabel { padding-top:12px; border-top:1px solid var(--border); }
+.radio-toast { position:fixed; inset:16px 16px auto auto; z-index:10000; margin:0; width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:16px; border:1px solid #e6a16c; border-left:4px solid #ffb44c; border-radius:6px; background:#392b22; color:#fff1df; box-shadow:0 8px 24px #0006; }
+.radio-toast:not([hidden]) { display:flex; align-items:flex-start; gap:12px; }
+.radio-toast span { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+#radioToastClose { flex:0 0 32px; width:32px; height:32px; padding:0; margin:0; font-size:24px; color:inherit; border-color:currentColor; background:transparent; }
 #radioConfirmList { padding-left: 20px; overflow-wrap: anywhere; }
 .radio-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 20px; }
 .radio-dialog-actions button { margin: 0; }

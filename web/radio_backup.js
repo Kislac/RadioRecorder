@@ -146,10 +146,19 @@ function renderChannelChanges() {
   }
 }
 
-function stageRadioBackup(backup) {
+function selectRadioBackupContents(backup, category, replaceChannels = false) {
+  if (!backup || backup.format !== "RadioRecorder radio backup" || backup.version !== 1 ||
+      !["settings", "channels", "both"].includes(backup.category) || !Array.isArray(backup.changes)) throw Error("Invalid or incompatible radio backup.");
+  if (!["settings", "channels", "both"].includes(category) ||
+      backup.category !== "both" && backup.category !== category) throw Error("The backup does not contain the selected contents.");
+  if (replaceChannels && category === "settings") throw Error("A channels backup is required for channel replacement.");
+  return {...backup, category, changes:backup.changes.filter(change => category === "both" || (change?.group === "channel") === (category === "channels"))};
+}
+
+function stageRadioBackup(backup, replaceChannels = false) {
   if (queuedChanges.length) throw Error("Discard or write pending changes before loading a backup.");
   if (!snapshot || !snapshot.writeSupported || !fieldSchema.length) throw Error("Read a supported radio first.");
-  const changes = radioBackupChanges(backup, snapshot, fieldSchema, document.getElementById("radioBackupReplaceChannels").checked);
+  const changes = radioBackupChanges(backup, snapshot, fieldSchema, replaceChannels);
   realtimeEnabled.checked = false;
   document.getElementById("realtimeWarning").hidden = true;
   queuedChanges = changes;
@@ -164,10 +173,11 @@ function radioBackupUpdate(state) {
   if (pendingRadioBackup && state.state === "error") {
     pendingRadioBackup = null;
     document.getElementById("radioBackupStatus").textContent = "Radio read failed; backup was not loaded.";
+    radioNotifyError("Radio read failed; backup was not loaded.");
   } else if (pendingRadioBackup && state.state === "done" && snapshot && fieldSchema.length) {
     const backup = pendingRadioBackup;
     pendingRadioBackup = null;
-    try { stageRadioBackup(backup); } catch (error) { document.getElementById("radioBackupStatus").textContent = error.message; }
+    try { stageRadioBackup(backup.backup, backup.replaceChannels); } catch (error) { radioNotifyError(error); }
   }
   const working = radioBackupBusy || Boolean(pendingRadioBackup);
   document.getElementById("radioBackupProgress").hidden = !working;
@@ -177,7 +187,6 @@ function radioBackupUpdate(state) {
   document.getElementById("radioBackupFile").disabled = working;
   document.getElementById("radioBackupName").disabled = working;
   document.getElementById("radioBackupCategory").disabled = working;
-  document.getElementById("radioBackupReplaceChannels").disabled = working || busy;
 }
 
 if (typeof document !== "undefined") {
@@ -197,13 +206,13 @@ if (typeof document !== "undefined") {
       await refreshRadioBackups();
       document.getElementById("radioBackupFile").value = `${radioBackupFolder}/${filename}`;
       backupStatus.textContent = "Backup saved to SD.";
-    } catch (error) { backupStatus.textContent = error.message; }
+    } catch (error) { radioNotifyError(error); }
     finally { radioBackupBusy = false; radioBackupUpdate({}); }
   });
   document.getElementById("radioBackupLoad").addEventListener("click", async () => {
     if (radioBackupBusy || busy) return;
-    if (!wiring.checked) { backupStatus.textContent = "Confirm radio wiring before loading."; return; }
-    if (queuedChanges.length) { backupStatus.textContent = "Discard or write pending changes before loading a backup."; return; }
+    if (!wiring.checked) { radioNotifyError("Confirm radio wiring before loading."); return; }
+    if (queuedChanges.length) { radioNotifyError("Discard or write pending changes before loading a backup."); return; }
     radioBackupAction = "load";
     radioBackupBusy = true;
     backupStatus.textContent = "";
@@ -214,11 +223,47 @@ if (typeof document !== "undefined") {
       const text = await response.text();
       if (text.length > 262144) throw Error("Radio backup is too large.");
       const backup = JSON.parse(text);
-      if (snapshot && snapshot.state === "done") stageRadioBackup(backup);
-      else { pendingRadioBackup = backup; backupStatus.textContent = "Reading radio before loading backup..."; readRadio.click(); }
-    } catch (error) { backupStatus.textContent = error.message; }
+      openRadioLoadDialog(backup, document.getElementById("radioBackupFile").selectedOptions[0]?.textContent || "");
+    } catch (error) { radioNotifyError(error); }
     finally { radioBackupBusy = false; radioBackupUpdate({}); }
   });
-  window.addEventListener("focus", () => { if (!radioBackupBusy && !busy) refreshRadioBackups().catch(error => { backupStatus.textContent = error.message; }); });
-  refreshRadioBackups().catch(error => { backupStatus.textContent = error.message; });
+  const loadDialog = document.getElementById("radioLoadDialog");
+  let loadChoice = null;
+  function openRadioLoadDialog(backup, filename) {
+    selectRadioBackupContents(backup, backup.category);
+    loadChoice = backup;
+    document.getElementById("radioLoadFilename").textContent = filename;
+    for (const input of document.querySelectorAll('input[name="radioLoadCategory"]')) {
+      input.checked = false;
+      input.disabled = backup.category !== "both" && input.value !== backup.category;
+    }
+    document.getElementById("radioBackupReplaceChannels").checked = false;
+    updateLoadChoice();
+    loadDialog.showModal();
+  }
+  function updateLoadChoice() {
+    const category = document.querySelector('input[name="radioLoadCategory"]:checked')?.value;
+    const includesChannels = category === "channels" || category === "both";
+    document.getElementById("radioLoadApply").disabled = !category;
+    document.getElementById("radioLoadReplaceLabel").hidden = !includesChannels;
+    if (!includesChannels) document.getElementById("radioBackupReplaceChannels").checked = false;
+  }
+  for (const input of document.querySelectorAll('input[name="radioLoadCategory"]')) input.addEventListener("change", updateLoadChoice);
+  document.getElementById("radioLoadCancel").addEventListener("click", () => loadDialog.close());
+  loadDialog.addEventListener("close", () => { loadChoice = null; });
+  document.getElementById("radioLoadApply").addEventListener("click", () => {
+    if (radioBackupBusy || busy || !loadChoice) return;
+    try {
+      if (!wiring.checked) throw Error("Confirm radio wiring before loading.");
+      if (queuedChanges.length) throw Error("Discard or write pending changes before loading a backup.");
+      const category = document.querySelector('input[name="radioLoadCategory"]:checked')?.value;
+      const replaceChannels = document.getElementById("radioBackupReplaceChannels").checked;
+      const backup = selectRadioBackupContents(loadChoice, category, replaceChannels);
+      loadDialog.close();
+      if (snapshot && snapshot.state === "done") stageRadioBackup(backup, replaceChannels);
+      else { pendingRadioBackup = {backup, replaceChannels}; backupStatus.textContent = "Reading radio before loading backup..."; readRadio.click(); }
+    } catch (error) { radioNotifyError(error); }
+  });
+  window.addEventListener("focus", () => { if (!radioBackupBusy && !busy) refreshRadioBackups().catch(error => radioNotifyError(error, true)); });
+  refreshRadioBackups().catch(error => radioNotifyError(error, true));
 }

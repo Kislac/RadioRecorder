@@ -55,6 +55,8 @@ A fájlok az SD **`/baofeng_uv-5r_configurations`** mappájában vannak. A régi
 | Normál, alapértelmezett | A megadott mezői módosulnak. Új hely csak teljes csatornamező-készletből hozható létre. | Változatlan marad. |
 | Csatornalista cseréje | A megadott mezői módosulnak; a kihagyott mezők meglévő helyen megmaradnak. | Törlés kerül a függő listába. |
 
+Az **Értékek betöltése** először választóablakot nyit: **Rádióbeállítások**, **Csatornabeállítások** vagy **Mindkettő**. Csak a fájlban rendelkezésre álló tartalom választható, és kötelező választani. A csere checkbox csak csatornák választásakor látható; csak beállításokra váltva és új megnyitáskor is törlődik a pipája. A **Mégse** nem állít sorba semmit. A hibák, köztük a függő módosítások miatti tiltás, bezárható, 10 másodpercig látható toast értesítésben jelennek meg; ugyanaz a folyamatos automatikus hiba nem ismétlődik minden lekérdezésnél.
+
 Példa: a fájl CH0–CH16 helyeket ír le, a rádió CH0–CH32 helyeket tartalmaz. Normál betöltéskor CH17–CH32 megmarad. A csere kapcsolóval CH17–CH32 törlése is megjelenik az írás előtti listában. A csere a pontos azonosítóhalmazt veszi: ha a fájlból CH5 is hiányzik, az is törlendő, nem csak a legnagyobb szám utáni helyek. Üres csatornalistájú fájllal a csere minden meglévő csatornát törlésre jelöl; ezért a megerősítő lista ellenőrzése elengedhetetlen. Csak beállításokat tartalmazó fájllal a csere elutasított.
 
 A fájl betöltése mindig csak sorba állít, és kikapcsolja az azonnali módot. A törlés a rádióban csak az **Írás a rádióba** külön jóváhagyása után történik. A törlés a csatornarekeszt és a hozzá tartozó nevet üríti, nem gyári reset és nem kalibrációtörlés.

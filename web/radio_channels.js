@@ -31,7 +31,7 @@ function channelIcon(symbol, title, action) {
   button.addEventListener("click", action);
   return button;
 }
-function channelError(error) { document.getElementById("channelError").textContent = error.message; }
+function channelError(error) { radioNotifyError(error); }
 function editChannelRow(channel, isNew = false) {
   if (busy || channelDraft || !snapshot?.writeSupported) return;
   const values = channelValues(channel);

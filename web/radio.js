@@ -14,6 +14,26 @@ let readClock = null;
 let requireRadioRead = false;
 let recoveryReadStarted = false;
 let partialBulkWrite = false;
+let toastTimer;
+let lastAutomaticError = "";
+function dismissRadioToast() {
+  const toast = document.getElementById("radioToast");
+  clearTimeout(toastTimer);
+  if (typeof toast.hidePopover === "function" && toast.matches(":popover-open")) toast.hidePopover();
+  toast.hidden = true;
+}
+function radioNotifyError(error, automatic = false) {
+  const message = error?.message || String(error);
+  if (automatic && message === lastAutomaticError) return;
+  if (automatic) lastAutomaticError = message;
+  const toast = document.getElementById("radioToast");
+  document.getElementById("radioToastText").textContent = typeof window !== "undefined" && window.RR_I18N ? window.RR_I18N.translate(message) : message;
+  toast.hidden = false;
+  if (typeof toast.showPopover === "function") toast.showPopover();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(dismissRadioToast, 10000);
+}
+document.getElementById("radioToastClose").addEventListener("click", dismissRadioToast);
 
 const mhz = value => value == null ? "—" : (value / 1000000).toFixed(5);
 const dtcs = [23,25,26,31,32,36,43,47,51,53,54,65,71,72,73,74,114,115,116,122,125,131,132,134,143,145,152,155,156,162,165,172,174,205,212,223,225,226,243,244,245,246,251,252,255,261,263,265,266,271,274,306,311,315,325,331,332,343,346,351,356,364,365,371,411,412,413,423,431,432,445,446,452,454,455,462,464,465,466,503,506,516,523,526,532,546,565,606,612,624,627,631,632,645,654,662,664,703,712,723,731,732,734,743,754];
@@ -67,6 +87,7 @@ function renderCodes(state) {
   renderDefinitions(document.getElementById("codes"), values);
 }
 function showError(error) {
+  radioNotifyError(error, true);
   radioStatusText.textContent = error.message;
   radioStatus.classList.add("error");
 }
@@ -116,6 +137,9 @@ function render(state) {
   radioStatus.classList.toggle("error", state.state === "error" || state.state === "unverified");
   const stage = state.stage === "preparing" ? "Preparing radio" : state.stage === "preflight" ? "Preflight" : state.stage === "write" ? "Writing" : state.stage === "verify" ? "Verification" : "Reading";
   radioStatusText.textContent = state.state === "unverified" ? "Write acknowledged but not verified. Read the radio again before further changes." : state.state === "error" ? state.error : busy ? `${stage}: ${progress.value} / ${progress.max} bytes` : state.state === "done" ? `${state.writeVerified ? state.verificationScope === "changed-blocks" ? "Changed blocks verified" : "Write verified" : "Read complete"} · ${state.firmware}` : "No radio read yet.";
+  if (state.state === "error" || state.state === "unverified") radioNotifyError(radioStatusText.textContent, true);
+  else if (state.connectionState === "error") radioNotifyError(`Connection failed: ${state.connectionError}`, true);
+  else lastAutomaticError = "";
   const clockNow = performance.now();
   const previousElapsed = readClock?.active && state.state === "reading" ? readClock.elapsed + Math.max(0, clockNow - readClock.updated) : 0;
   readClock = state.operation === "read" && Number.isFinite(state.readElapsedMs) && (state.readElapsedMs > 0 || state.state === "reading") ? {elapsed:Math.max(state.readElapsedMs, previousElapsed), updated:clockNow, active:state.state === "reading"} : null;
@@ -147,7 +171,7 @@ checkRadio.addEventListener("click", async () => {
   busy = true;
   readRadio.disabled = checkRadio.disabled = wiring.disabled = true;
   try { render(await request("/api/radio/check?confirm=1", { method: "POST" })); }
-  catch (error) { busy = false; wiring.disabled = false; readRadio.disabled = checkRadio.disabled = !wiring.checked; document.getElementById("connectionStatus").textContent = error.message; }
+  catch (error) { busy = false; wiring.disabled = false; readRadio.disabled = checkRadio.disabled = !wiring.checked; document.getElementById("connectionStatus").textContent = error.message; radioNotifyError(error); }
   timer = setTimeout(poll, 500);
 });
 readRadio.addEventListener("click", async () => {

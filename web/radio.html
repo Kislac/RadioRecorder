@@ -34,7 +34,6 @@
           <label>Saved backup<select id="radioBackupFile"></select></label>
           <button id="radioBackupLoad" type="button" disabled>Load values</button>
         </div>
-        <label class="confirmation"><input id="radioBackupReplaceChannels" type="checkbox" /> Replace channel list: delete radio channels absent from this file</label>
         <p id="radioBackupProgress" class="radio-backup-progress" role="status" aria-live="polite" hidden><span class="radio-spinner" aria-hidden="true"></span><span id="radioBackupProgressText"></span></p>
         <p id="radioBackupStatus" role="status"></p>
         <p id="radioBackupWarning" class="warning" hidden>UV-5R transmission on PMR446 is generally not permitted under licence-exempt PMR446 rules, even on LOW. Check compliance before transmitting.</p>
@@ -68,6 +67,18 @@
         <button id="addChannel" type="button" disabled><span aria-hidden="true">+</span> Add channel</button>
         <p id="channelError" role="alert"></p>
       </section>
+      <dialog id="radioLoadDialog" aria-labelledby="radioLoadTitle">
+        <h2 id="radioLoadTitle">Load configuration</h2>
+        <p id="radioLoadFilename" data-i18n-ignore></p>
+        <fieldset><legend>Load contents</legend>
+          <label class="confirmation"><input type="radio" name="radioLoadCategory" value="settings" /> Radio settings</label>
+          <label class="confirmation"><input type="radio" name="radioLoadCategory" value="channels" /> Channel settings</label>
+          <label class="confirmation"><input type="radio" name="radioLoadCategory" value="both" /> Both</label>
+        </fieldset>
+        <label id="radioLoadReplaceLabel" class="confirmation" hidden><input id="radioBackupReplaceChannels" type="checkbox" /> Replace channel list: delete radio channels absent from this file</label>
+        <div class="radio-dialog-actions"><button id="radioLoadCancel" type="button" autofocus>Cancel</button><button id="radioLoadApply" type="button" disabled>Load values</button></div>
+      </dialog>
+      <div id="radioToast" class="radio-toast" role="alert" aria-atomic="true" popover="manual" hidden><span id="radioToastText"></span><button id="radioToastClose" type="button" aria-label="Dismiss notification" title="Dismiss notification">&#215;</button></div>
       <dialog id="radioConfirmDialog" aria-labelledby="radioConfirmTitle" aria-describedby="radioConfirmMessage">
         <h2 id="radioConfirmTitle"></h2>
         <p id="radioConfirmMessage"></p>
