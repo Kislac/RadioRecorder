@@ -4,6 +4,7 @@
 #include "app_control.h"
 #include "playback.h"
 #include "recorder.h"
+#include "recording_scan.h"
 #include "watchdog.h"
 #include "wifi_manager.h"
 #include "performance.h"
@@ -91,6 +92,7 @@ bool mutationReady(String &error) {
   if (!appSdReady() || recorderState() != CaptureState::idle || playbackGetState() != PlaybackState::idle || fileManagerBusy()) {
     error = "SD, recorder, playback or file operation busy"; return false;
   }
+  recordingFilesChanged();
   return true;
 }
 

@@ -310,15 +310,17 @@ let statusRequestInFlight = false;
 async function refreshArchive() {
   if (archiveRequestInFlight) return;
   archiveRequestInFlight = true;
+  let pending = false;
   try {
-    const [recordingsResponse, storageResponse] = await Promise.all([
-      fetch("/api/recordings?offset=0", { cache: "no-store" }),
-      fetch("/api/files?dir=%2F", { cache: "no-store" }),
-    ]);
-    if (!recordingsResponse.ok || !storageResponse.ok) throw Error();
+    const recordingsResponse = await fetch("/api/recordings?offset=0", { cache: "no-store", signal:AbortSignal.timeout(10000) });
+    if (!recordingsResponse.ok) throw Error();
     const recordings = await recordingsResponse.json();
-    const storage = await storageResponse.json();
+    pending = recordingsResponse.status === 202 || recordings.scanning;
     const list = document.querySelector("#recentRecordings");
+    if (recordingsResponse.status === 202) {
+      if (!list.childElementCount) list.textContent = "Scanning recordings...";
+      return;
+    }
     list.replaceChildren();
     for (const file of recordings.files.slice(0, 3)) {
       const link = document.createElement("a"), label = document.createElement("span"), detail = document.createElement("small");
@@ -328,22 +330,22 @@ async function refreshArchive() {
       label.append(detail); link.append(label); list.append(link);
     }
     if (!list.childElementCount) list.textContent = "No recordings yet.";
-    const free = storage.capacity - storage.used;
-    document.querySelector("#homeStorage").textContent = storage.capacity > 0
+    const free = recordings.capacity - recordings.used;
+    document.querySelector("#homeStorage").textContent = recordings.capacity > 0
       ? (free / (1024 ** 3)).toFixed(1) + " GiB FREE" : "UNAVAILABLE";
   } catch {
     document.querySelector("#recentRecordings").textContent = "Recordings unavailable.";
     document.querySelector("#homeStorage").textContent = "UNAVAILABLE";
   } finally {
     archiveRequestInFlight = false;
-    lastArchiveFetch = Date.now();
+    lastArchiveFetch = Date.now() - (pending ? 14000 : 0);
   }
 }
 async function refresh() {
   if (statusRequestInFlight) return;
   statusRequestInFlight = true;
   try {
-    const response = await fetch("/api/status", { cache: "no-store" });
+    const response = await fetch("/api/status", { cache: "no-store", signal:AbortSignal.timeout(10000) });
     if (!response.ok) throw Error();
     const data = await response.json();
     firmwareVersion.textContent = "v" + data.version;

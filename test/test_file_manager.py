@@ -109,6 +109,8 @@ class FileRulesTests(unittest.TestCase):
       manager.capacity = 8 * 1024**3
       device.files["/odd123456_123456.wav"] = device.wav
       self.assertEqual(device.api("GET", "/api/files", {})[0], 200)
+      self.assertEqual(device.api("GET", "/api/recordings", {})[0], 202)
+      self.assertEqual(device.api("GET", "/api/recordings", {})[0], 202)
       self.assertIn("/Copied/new.wav", [item["path"] for item in device.api("GET", "/api/recordings", {})[1]["files"]])
 
     def test_http_streaming_zip_and_upload_jobs(self):
@@ -255,6 +257,7 @@ struct ScanFile {
   explicit operator bool() const { return valid; }
   bool isDirectory() const { return directory; }
   size_t size() const { return bytes; }
+  int64_t getLastWrite() const { return 0; }
   const char *name() const { return path.c_str(); }
   void close() { valid = false; }
   std::string getNextFileName(bool *nested) {
@@ -286,6 +289,23 @@ struct ScanFilesystem {
 
 int main() {
   RecordingTail<20> tail;
+  RecordingPageWindow<20> ordered;
+  for (unsigned index = 0; index < 1000; ++index) {
+    unsigned timestamp = (index * 47) % 1000;
+    std::string path = "/shuffled" + std::to_string(index) + ".wav";
+    ordered.push(path.c_str(), 64, timestamp);
+    assert(ordered.size() <= 20);
+  }
+  for (unsigned index = 0; index < 20; ++index) assert(ordered.newest(index).modified == 999 - index);
+  RecordingPageWindow<20> secondPage;
+  const RecordingEntry &cursor = ordered.newest(19);
+  for (unsigned index = 0; index < 1000; ++index) {
+    RecordingEntry entry; entry.path = "/shuffled" + std::to_string(index) + ".wav"; entry.modified = (index * 47) % 1000;
+    if (recordingBefore(cursor, entry)) secondPage.push(entry.path.c_str(), 64, entry.modified);
+  }
+  for (unsigned index = 0; index < 20; ++index) assert(secondPage.newest(index).modified == 979 - index);
+  assert(recordingTimestamp("/2026-12-18/RadioMan261218_170000.wav", 0) > recordingTimestamp("/2026-12-17/RadioMan261217_230000.wav", 2000000000));
+  assert(recordingTimestamp("/renamed.wav", 1790000000) == 1790000000);
   assert(tail.size() == 0);
   for (unsigned index = 0; index < 1000; ++index) {
     std::string path = "/file" + std::to_string(index) + ".wav";
@@ -311,6 +331,25 @@ int main() {
   auto tick = [&]() { ++scanTicks; };
   assert(visitRecordingTree(tree, "/", visit, tick, continuing));
   assert(visited == 1001 && tree.directoryOpens == 2 && tree.fileOpens == 1002 && tree.calls <= 2020 && scanTicks >= visited);
+  IncrementalRecordingScan<ScanFilesystem> incremental;
+  incremental.start(); visited = 0;
+  auto incrementalVisit = [&](const std::string &path, size_t bytes, int64_t) { return visit(path, bytes); };
+  unsigned slices = 0;
+  while (incremental.active()) {
+    unsigned previousCalls = tree.calls;
+    incremental.step(tree, 4, incrementalVisit);
+    assert(tree.calls - previousCalls <= 4);
+    ++slices;
+  }
+  assert(incremental.complete() && !incremental.failed() && visited == 1001 && slices > 500);
+  assert(incremental.visited() == 2005);
+  incremental.start(); incremental.step(tree, 1, incrementalVisit); incremental.cancel();
+  assert(!incremental.active() && !incremental.complete() && !incremental.failed());
+  static IncrementalRecordingScan<ScanFilesystem> *activeScan = &incremental;
+  recordingChangeCallback() = []() { activeScan->cancel(); };
+  incremental.start(); incremental.step(tree, 1, incrementalVisit); recordingFilesChanged();
+  assert(!incremental.active() && incremental.visited() == 0);
+  recordingChangeCallback() = nullptr;
   tree.calls = tree.opens = tree.directoryOpens = tree.fileOpens = 0; visited = 0; continuing = true;
   auto stopEarly = [&](const std::string &, size_t) { return ++visited < 3; };
   assert(visitRecordingTree(tree, "/", stopEarly, tick, continuing));

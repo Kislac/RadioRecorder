@@ -32,6 +32,92 @@ static WebSocketsServer audioSocket(81);
 static bool wifiReady = false;
 static bool routesReady = false;
 
+struct RecordingPageCache {
+  RecordingPageWindow<20> items;
+  uint32_t total = 0, offset = 0, hash = 2166136261U, completedAt = 0;
+  uint64_t capacity = 0, used = 0;
+  bool valid = false;
+};
+static RecordingPageCache latestRecordings, olderRecordings, pendingRecordings;
+static IncrementalRecordingScan<decltype(SD_MMC)> recordingScan;
+static uint32_t recordingScanStarted = 0, recordingScanBaseHash = 0;
+static RecordingEntry recordingScanCursor;
+static bool recordingScanCursorSeen = false;
+static bool recordingScanError = false;
+
+static String recordingPageRevision(const RecordingPageCache &page) { return String(page.hash, HEX) + "-" + String(page.total); }
+static bool recordingScanAllowed() {
+  return appSdReady() && recorderState() == CaptureState::idle && playbackGetState() == PlaybackState::idle &&
+    !fileManagerBusy() && !automaticAnyArmed() && !radioProgrammingBusy() && liveAudioClient() < 0 && !pttTestActive();
+}
+static void invalidateRecordingPages() {
+  recordingScan.cancel();
+  latestRecordings = RecordingPageCache(); olderRecordings = RecordingPageCache(); pendingRecordings = RecordingPageCache();
+  recordingScanError = false;
+}
+static bool startRecordingPage(uint32_t offset, const String &after = "") {
+  if (recordingScan.active() || !recordingScanAllowed() || (offset && !latestRecordings.valid)) return true;
+  recordingScanCursor = RecordingEntry();
+  if (offset && offset < latestRecordings.total) {
+    if (!after.isEmpty()) {
+      int separator = after.indexOf(':');
+      if (separator <= 0 || separator > 12 || !managedPathValid(after.substring(separator + 1).c_str(), false)) return false;
+      for (int index = 0; index < separator; ++index) if (after[index] < '0' || after[index] > '9') return false;
+      recordingScanCursor.path = after.substring(separator + 1).c_str();
+      recordingScanCursor.modified = strtoll(after.substring(0, separator).c_str(), nullptr, 10);
+    } else if (offset == latestRecordings.items.size()) recordingScanCursor = latestRecordings.items.newest(latestRecordings.items.size() - 1);
+    else if (olderRecordings.valid && offset == olderRecordings.offset + olderRecordings.items.size() && olderRecordings.items.size())
+      recordingScanCursor = olderRecordings.items.newest(olderRecordings.items.size() - 1);
+    else return false;
+  }
+  pendingRecordings = RecordingPageCache();
+  pendingRecordings.offset = offset;
+  recordingScanBaseHash = latestRecordings.hash;
+  recordingScanCursorSeen = !offset || offset >= latestRecordings.total;
+  recordingScanStarted = millis();
+  recordingScanError = false;
+  recordingScan.start();
+  return true;
+}
+static void pollRecordingPages() {
+  if (!recordingScanAllowed()) { if (recordingScan.active()) recordingScan.cancel(); return; }
+  if (!recordingScan.active()) return;
+  uint32_t sliceStarted = micros();
+  auto visit = [](const std::string &path, size_t bytes, int64_t storedTime) {
+    RecordingEntry entry; entry.path = path; entry.bytes = bytes; entry.modified = recordingTimestamp(path, storedTime);
+    for (unsigned char value : path) pendingRecordings.hash = (pendingRecordings.hash ^ value) * 16777619U;
+    uint64_t size = bytes;
+    for (unsigned index = 0; index < 8; ++index) { pendingRecordings.hash = (pendingRecordings.hash ^ (size & 255)) * 16777619U; size >>= 8; }
+    uint64_t timestamp = entry.modified;
+    for (unsigned index = 0; index < 8; ++index) { pendingRecordings.hash = (pendingRecordings.hash ^ (timestamp & 255)) * 16777619U; timestamp >>= 8; }
+    if (path == recordingScanCursor.path && entry.modified == recordingScanCursor.modified) recordingScanCursorSeen = true;
+    if (!pendingRecordings.offset || (pendingRecordings.offset < latestRecordings.total && recordingBefore(recordingScanCursor, entry)))
+      pendingRecordings.items.push(path.c_str(), bytes, entry.modified);
+    ++pendingRecordings.total;
+    return true;
+  };
+  for (unsigned work = 0; work < 16 && recordingScan.active(); ++work) {
+    recordingScan.step(SD_MMC, 1, visit);
+    if (micros() - sliceStarted >= 4000) break;
+  }
+  if (recordingScan.failed()) { recordingScanError = true; return; }
+  if (!recordingScan.complete()) return;
+  if (pendingRecordings.offset && (!recordingScanCursorSeen || !latestRecordings.valid || recordingScanBaseHash != latestRecordings.hash ||
+      pendingRecordings.hash != latestRecordings.hash || pendingRecordings.total != latestRecordings.total)) {
+    invalidateRecordingPages();
+    startRecordingPage(0);
+    return;
+  }
+  pendingRecordings.capacity = SD_MMC.totalBytes();
+  pendingRecordings.used = SD_MMC.usedBytes();
+  pendingRecordings.completedAt = millis(); pendingRecordings.valid = true;
+  if (!pendingRecordings.offset) {
+    if (!latestRecordings.valid || latestRecordings.hash != pendingRecordings.hash || latestRecordings.total != pendingRecordings.total) olderRecordings.valid = false;
+    latestRecordings = std::move(pendingRecordings);
+  } else olderRecordings = std::move(pendingRecordings);
+  Serial.printf("RECORDINGS READY elapsedMs=%lu visited=%lu\n", static_cast<unsigned long>(millis() - recordingScanStarted), static_cast<unsigned long>(recordingScan.visited()));
+}
+
 class HttpRequestTrace {
  public:
   HttpRequestTrace() : started_(millis()) {
@@ -366,45 +452,43 @@ void saveSettings() {
 void sendRecordings() {
   HttpRequestTrace trace;
   wifiManagerNotifyActivity();
-  if (!appSdReady() || recorderState() != CaptureState::idle) {
-    server.send(409, "text/plain", "SD unavailable or recording in progress");
-    return;
+  if (!appSdReady()) { invalidateRecordingPages(); server.send(409, "text/plain", "SD unavailable"); return; }
+  String offsetText = server.hasArg("offset") ? server.arg("offset") : "0";
+  if (offsetText.isEmpty() || offsetText.length() > 7) { server.send(400, "text/plain", "Invalid offset"); return; }
+  for (char value : offsetText) if (value < '0' || value > '9') { server.send(400, "text/plain", "Invalid offset"); return; }
+  uint32_t offset = strtoul(offsetText.c_str(), nullptr, 10);
+  String revision = server.arg("revision");
+  if (!revision.isEmpty() && (!latestRecordings.valid || revision != recordingPageRevision(latestRecordings))) {
+    server.send(409, "text/plain", "Directory changed; refresh the list"); return;
   }
-  uint32_t offset = max(0L, server.arg("offset").toInt());
-  uint32_t total = 0;
-  uint32_t scanStarted = millis();
-  RecordingTail<20> page;
-  if (!visitRecordings([&](const String &path, size_t size) {
-    if (offset == 0) page.push(path.c_str(), size);
-    ++total;
-    return true;
-  })) {
-    server.send(500, "text/plain", "Cannot read SD card");
-    return;
+  RecordingPageCache &page = offset ? olderRecordings : latestRecordings;
+  bool available = page.valid && page.offset == offset;
+  if (!available && recordingScanError) { recordingScanError = false; server.send(500, "text/plain", "Cannot read SD card"); return; }
+  if (!available && !startRecordingPage(latestRecordings.valid ? offset : 0, server.arg("after"))) {
+    server.send(400, "text/plain", "Invalid page cursor; use next, after and revision from the previous page"); return;
   }
-  Serial.printf("HTTP RECORDINGS total=%lu countMs=%lu\n", static_cast<unsigned long>(total),
-                static_cast<unsigned long>(millis() - scanStarted));
-  const uint32_t end = offset < total ? total - offset : 0;
-  const uint32_t start = end > 20 ? end - 20 : 0;
-  uint32_t index = 0;
-  if (offset != 0 && start < end && !visitRecordings([&](const String &path, size_t size) {
-    if (index >= start && index < end) {
-      page.push(path.c_str(), size);
-    }
-    return ++index < end;
-  })) { server.send(500, "text/plain", "Cannot read SD card"); return; }
-  uint32_t shown = page.size();
+  else if (!offset && millis() - page.completedAt >= 15000) startRecordingPage(0);
+  uint32_t shown = available ? page.items.size() : 0;
   String json = "{\"files\":[";
   for (uint32_t item = 0; item < shown; ++item) {
-    const RecordingEntry &entry = page.newest(item);
+    const RecordingEntry &entry = page.items.newest(item);
     String path(entry.path.c_str());
     if (item) json += ',';
     json += "{\"name\":\"" + path.substring(path.lastIndexOf('/') + 1) + "\",\"path\":\"" + path +
             "\",\"bytes\":" + String(entry.bytes) + "}";
   }
-  json += offset + shown < total ? "],\"next\":" + String(offset + shown) + "}" : "],\"next\":null}";
+  json += available && offset + shown < page.total ? "],\"next\":" + String(offset + shown) : "],\"next\":null";
+  json += ",\"after\":";
+  if (available && shown && offset + shown < page.total) {
+    const RecordingEntry &last = page.items.newest(shown - 1);
+    json += "\"" + String(static_cast<long long>(last.modified)) + ":" + String(last.path.c_str()) + "\"";
+  } else json += "null";
+  json += ",\"scanning\":" + String(recordingScan.active() ? "true" : "false") + ",\"busy\":" + String(recordingScanAllowed() ? "false" : "true");
+  json += ",\"revision\":\"" + (available ? recordingPageRevision(page) : String("")) + "\",\"total\":" + String(available ? page.total : 0);
+  json += ",\"capacity\":" + String(static_cast<unsigned long long>(available ? page.capacity : 0)) + ",\"used\":" + String(static_cast<unsigned long long>(available ? page.used : 0)) + "}";
   server.sendHeader("Cache-Control", "no-store");
-  server.send(200, "application/json", json);
+  if (!available) server.sendHeader("Retry-After", "1");
+  server.send(available ? 200 : 202, "application/json", json);
 }
 
 bool safeSdPath(const String &path) {
@@ -903,6 +987,7 @@ void sendPlaybackWaveform() {
 }
 
 void initWeb() {
+  recordingChangeCallback() = invalidateRecordingPages;
   server.on("/radio", HTTP_GET, []() {
     wifiManagerNotifyActivity();
     server.sendHeader("Cache-Control", "no-store");
@@ -1444,6 +1529,7 @@ void webStartServices() {
 }
 
 void webStopServices() {
+  recordingScan.cancel();
   if (!wifiReady) return;
   server.close();
   audioSocket.close();
@@ -1454,6 +1540,7 @@ void webStopServices() {
 
 void pollWeb() {
   if (!wifiReady) return;
+  pollRecordingPages();
   server.handleClient();
   pollFileManager();
   audioSocket.loop();

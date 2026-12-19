@@ -29,19 +29,25 @@ class WebAssetTests(unittest.TestCase):
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('web/index.js','utf8');
 const pending=[],nodes=new Map();let calls=0;
-const context=vm.createContext({lastArchiveFetch:0,stateEl:{},recordAction:{},
+const context=vm.createContext({lastArchiveFetch:0,stateEl:{},recordAction:{},AbortSignal,
 document:{querySelector(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)}},
 fetch(){calls++;return new Promise(resolve=>pending.push(resolve))}});
 vm.runInContext(source.slice(source.indexOf('let archiveRequestInFlight'),source.indexOf('lowpassToggle.addEventListener')),context);
 const run=code=>vm.runInContext(code,context);
 (async()=>{
-const archive=run('refreshArchive()');await run('refreshArchive()');assert.equal(calls,2);
-pending[0]({ok:false});pending[1]({ok:false});await archive;
+const archive=run('refreshArchive()');await run('refreshArchive()');assert.equal(calls,1);
+pending[0]({ok:false});await archive;
 assert.equal(run('archiveRequestInFlight'),false);assert.ok(context.lastArchiveFetch>0);
-const status=run('refresh()');await run('refresh()');assert.equal(calls,3);
-pending[2]({ok:false});await status;assert.equal(run('statusRequestInFlight'),false);
-const retry=run('refresh()');assert.equal(calls,4);pending[3]({ok:false});await retry;
+const status=run('refresh()');await run('refresh()');assert.equal(calls,2);
+pending[1]({ok:false});await status;assert.equal(run('statusRequestInFlight'),false);
+const retry=run('refresh()');assert.equal(calls,3);pending[2]({ok:false});await retry;
 assert.equal(run('statusRequestInFlight'),false);
+const list=nodes.get('#recentRecordings');list.childElementCount=1;list.textContent='KEEP';
+const scanning=run('refreshArchive()');pending[3]({ok:true,status:202,json:async()=>({files:[],scanning:true})});await scanning;
+assert.equal(list.textContent,'KEEP');assert.ok(context.lastArchiveFetch<Date.now()-13000);
+list.childElementCount=0;list.textContent='';
+const firstScan=run('refreshArchive()');pending[4]({ok:true,status:202,json:async()=>({files:[],scanning:true})});await firstScan;
+assert.equal(list.textContent,'Scanning recordings...');
 })().catch(error=>{console.error(error);process.exitCode=1});
 """
         result = subprocess.run([node, "-"], input=script, cwd=WEB_ROOT.parent, capture_output=True,
@@ -62,8 +68,11 @@ assert.equal(run('statusRequestInFlight'),false);
             self.assertIn("sendTracedPage(" + page + ");", source)
         main = (WEB_ROOT.parent / "src" / "main.cpp").read_text(encoding="utf-8")
         self.assertIn("esp_reset_reason()", main)
-        self.assertIn("RecordingTail<20> page;", source)
-        self.assertIn("if (offset != 0 && start < end && !visitRecordings", source)
+        handler = source.split("void sendRecordings() {", 1)[1].split("bool safeSdPath", 1)[0]
+        self.assertNotIn("visitRecordings(", handler)
+        self.assertNotIn(".step(", handler)
+        self.assertIn("server.send(available ? 200 : 202", handler)
+        self.assertIn("pollRecordingPages();", source)
 
     def test_radio_write_and_discard_use_app_confirmation(self):
         document = (WEB_ROOT / "radio.html").read_text(encoding="utf-8")
@@ -267,7 +276,8 @@ assert.equal(sent.length, 2);
         for element_id in ("recentRecordings", "homeRtc", "homeAp", "homeSta", "homeStorage"):
             self.assertIn(f'id="{element_id}"', page)
         self.assertIn('fetch("/api/recordings?offset=0"', script)
-        self.assertIn('fetch("/api/files?dir=%2F"', script)
+        self.assertNotIn('fetch("/api/files?dir=%2F"', script)
+        self.assertIn('recordingsResponse.status === 202', script)
         self.assertIn('data.state === "idle" && data.ready && !data.fileBusy', script)
         self.assertIn('recordings.files.slice(0, 3)', script)
         self.assertIn('label.textContent = file.name', script)
@@ -1284,6 +1294,60 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(json.loads(data)["playback"], "idle")
         self.assertFalse(json.loads(data)["radioPttActive"])
 
+    def test_async_recording_pages_are_revision_pinned_bounded_and_preemptible(self):
+        device = self.server.device
+        device.files = {f"/Record{index:04d}.wav": device.wav for index in range(1005)}
+        first_status, body, _ = self.request('/api/recordings?offset=0')
+        self.assertEqual(first_status, 202)
+        self.assertTrue(json.loads(body)["scanning"])
+        status, body, _ = self.ready_recordings('?offset=0')
+        self.assertEqual(status, 200)
+        first = json.loads(body)
+        self.assertEqual(first["total"], 1005)
+        self.assertEqual([item["name"] for item in first["files"]], [f"Record{index:04d}.wav" for index in range(1004, 984, -1)])
+        revision = first["revision"]
+        self.assertIsNotNone(first["after"])
+        query = '?' + urlencode({"offset": 20, "revision": revision, "after": first["after"]})
+        self.assertEqual(self.request('/api/recordings' + query)[0], 202)
+        self.assertEqual(self.request('/api/recordings?offset=0')[0], 200)
+        status, body, _ = self.ready_recordings(query)
+        second = json.loads(body)
+        self.assertEqual(second["revision"], revision)
+        self.assertEqual(second["next"], 40)
+        self.assertFalse({item["path"] for item in first["files"]} & {item["path"] for item in second["files"]})
+        self.assertLessEqual(len(device.recording_page_cache), 2)
+        device.files["/New.wav"] = device.wav
+        self.assertEqual(self.request('/api/recordings' + query)[0], 409)
+        device.playing = "/New.wav"
+        status, body, _ = self.request('/api/recordings')
+        self.assertEqual(status, 202)
+        self.assertTrue(json.loads(body)["busy"])
+        self.assertIsNone(device.recording_page_pending)
+        device.playing = ""
+        status, body, _ = self.ready_recordings()
+        self.assertEqual((status, json.loads(body)["total"]), (200, 1006))
+        self.assertNotEqual(json.loads(body)["revision"], revision)
+        self.assertEqual(self.request('/api/recordings?offset=-1')[0], 400)
+        self.assertEqual(self.request('/api/recordings?offset=20&after=bad')[0], 400)
+
+    def test_async_recording_archive_uses_recorded_time_not_insertion_order(self):
+        device = self.server.device
+        newest = "/2026-12-18/RadioMan261218_170000.wav"
+        oldest = "/2026-11-01/RadioMan261101_230000.wav"
+        middle = "/2026-12-17/RadioMan261217_230000.wav"
+        device.files = {newest: device.wav, oldest: device.wav, middle: device.wav}
+        device.file_manager.modified[oldest] = 2000000000
+        status, content, _ = self.ready_recordings()
+        self.assertEqual(status, 200)
+        self.assertEqual([item["path"] for item in json.loads(content)["files"]], [newest, middle, oldest])
+
+    def ready_recordings(self, query=""):
+        for _ in range(10):
+            result = self.request('/api/recordings' + query)
+            if result[0] != 202:
+                return result
+        self.fail("Recording scan did not finish within bounded preview steps")
+
     def request(self, path, method="GET", params=None, headers=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
         body = urlencode(params) if params is not None else None
@@ -1513,7 +1577,7 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(self.request('/api/files')[0], 409)
         self.assertEqual(self.request('/api/start', 'POST')[0], 409)
         self.assertEqual(self.request('/api/stop', 'POST')[0], 200)
-        files = json.loads(self.request('/api/recordings')[1])["files"]
+        files = json.loads(self.ready_recordings()[1])["files"]
         self.assertEqual(files[0]["path"], name.decode())
         self.assertRegex(name.decode(), r'^/2000-01-01/RadioMan000101_\d{6}\.wav$')
         status, audio, headers = self.request('/file?path=' + name.decode(), headers={"Range": "bytes=0-43"})
@@ -1533,7 +1597,7 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(self.request('/api/mic/start', 'POST')[0], 409)
         self.assertEqual(self.request('/api/stop', 'POST')[0], 200)
         self.assertRegex(name.decode(), r'^/2000-01-01/MicMan000101_\d{6}\.wav$')
-        self.assertEqual(json.loads(self.request('/api/recordings')[1])["files"][0]["path"], name.decode())
+        self.assertEqual(json.loads(self.ready_recordings()[1])["files"][0]["path"], name.decode())
         self.assertEqual(self.request('/file?path=' + name.decode())[1][:4], b'RIFF')
         self.server.device = PreviewDevice("missing-sd")
         self.assertFalse(json.loads(self.request('/api/status')[1])["micReady"])
@@ -1561,7 +1625,7 @@ class PreviewHttpTests(unittest.TestCase):
         self.assertEqual(self.request('/api/files/delete', 'POST', {'path': '/2000-01-01', 'confirm': '1'})[0], 200)
         self.assertEqual(self.request('/api/files?dir=/2000-01-01')[0], 404)
         self.assertEqual(self.request('/api/files/download?path=/2000-01-01')[0], 400)
-        self.assertEqual(self.request('/api/recordings')[0], 200)
+        self.assertEqual(self.ready_recordings()[0], 200)
 
     def test_folders_precede_files_across_page_boundaries(self):
         device = self.server.device

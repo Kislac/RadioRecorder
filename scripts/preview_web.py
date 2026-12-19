@@ -7,6 +7,7 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import zlib
 import math
 from pathlib import Path
 import re
@@ -196,6 +197,9 @@ class PreviewDevice:
             self.files["/baofeng_uv-5r_configurations/Default-PMR446.json"] = (ROOT / "configurations" / "radio-defaults.json").read_bytes()
             self.files["/baofeng_uv-5r_configurations/Kislac_WithPMR446.json"] = (ROOT / "configurations" / "Kislac_WithPMR446.json").read_bytes()
         self.file_manager = PreviewFileManager(self)
+        self.recording_page_cache = {}
+        self.recording_page_signature = None
+        self.recording_page_pending = None
         self.recording_name = self.next_recording_name(self.record_source) if self.recording else ""
         self.playing = ""
         self.playback_target = "speaker"
@@ -308,6 +312,71 @@ class PreviewDevice:
         if not text.isascii() or not text.isdigit() or not minimum <= int(text) <= maximum:
             raise ValueError(f"{name} must be {minimum}-{maximum}")
         return int(text)
+
+    def recording_page(self, params):
+        if not self.sd_ready:
+            self.recording_page_cache.clear()
+            self.recording_page_pending = None
+            return 409, "SD unavailable"
+        offset = self.integer(params, "offset", 0, 9999999) if "offset" in params else 0
+        def timestamp(path):
+            match = re.search(r"(\d{6}_\d{6})", path.rsplit("/", 1)[-1])
+            if match:
+                try:
+                    instant = datetime.strptime(match.group(1), "%y%m%d_%H%M%S")
+                    instant = instant.replace(year=2000 + int(match.group(1)[:2]))
+                    return int(time.mktime(instant.timetuple()))
+                except ValueError:
+                    pass
+            return self.file_manager.modified.get(path, 0)
+        signature = tuple((path, len(data), timestamp(path)) for path, data in self.files.items()
+                          if path.lower().endswith(".wav") and len(data) >= 44)
+        if signature != self.recording_page_signature:
+            self.recording_page_cache.clear()
+            self.recording_page_pending = None
+            self.recording_page_signature = signature
+        revision = f"{zlib.crc32(json.dumps(signature).encode()):x}-{len(signature)}"
+        if params.get("revision") and params["revision"] != revision:
+            return 409, "Directory changed; refresh the list"
+        after = params.get("after")
+        if offset and after:
+            ordered = sorted(signature, key=lambda item: (item[2], item[0]), reverse=True)
+            if offset <= len(ordered):
+                previous = ordered[offset - 1]
+                if after != f"{previous[2]}:{previous[0]}":
+                    return 400, "Invalid page cursor"
+        elif offset and offset not in self.recording_page_cache and 0 in self.recording_page_cache and offset < len(signature):
+            boundaries = {key + len(page["files"]) for key, page in self.recording_page_cache.items()}
+            if offset not in boundaries:
+                return 400, "Use next, after and revision from the previous page"
+        busy = (not self.file_manager.ready() or
+            any(self.automatic.status().get(source, {}).get("armed") for source in ("radio", "microphone")) or
+            self.radio_started is not None and time.monotonic() - self.radio_started < 2 or
+            self.ptt_latched or self.ptt_until > time.monotonic())
+        if busy:
+            self.recording_page_pending = None
+        if self.recording_page_pending and not busy:
+            self.recording_page_pending[1] -= 1
+            if self.recording_page_pending[1] == 0:
+                target = self.recording_page_pending[0]
+                files = [{"name": path.rsplit("/", 1)[-1], "path": path, "bytes": size}
+                         for path, size, modified in sorted(signature, key=lambda item: (item[2], item[0]), reverse=True)]
+                self.recording_page_cache = {key: value for key, value in self.recording_page_cache.items() if key == 0}
+                selected = files[target:target + 20]
+                next_offset = target + 20 if target + 20 < len(files) else None
+                after = f"{timestamp(selected[-1]['path'])}:{selected[-1]['path']}" if selected and next_offset is not None else None
+                self.recording_page_cache[target] = {"files": files[target:target + 20],
+                    "next": next_offset, "after": after, "total": len(files),
+                    "revision": revision, "capacity": self.file_manager.capacity,
+                    "used": sum(len(data) for data in self.files.values()), "completed": time.monotonic()}
+                self.recording_page_pending = None
+        page = self.recording_page_cache.get(offset)
+        if not busy and not self.recording_page_pending and (page is None or offset == 0 and time.monotonic() - page["completed"] >= 15):
+            self.recording_page_pending = [offset if 0 in self.recording_page_cache else 0, 2]
+        state = {"scanning": self.recording_page_pending is not None, "busy": busy}
+        if page:
+            return 200, {**{key: value for key, value in page.items() if key != "completed"}, **state}
+        return 202, {"files": [], "next": None, "after": None, "revision": "", "total": 0, "capacity": 0, "used": 0, **state}
 
     def api(self, method, path, params):
         self.tick()
@@ -582,6 +651,8 @@ class PreviewDevice:
                              "sequence": int((time.monotonic() - self.mic_signal_started_at) * 10) if active else 0,
                              "rms": rms, "peak": rms * 3, "fault": 0}
             if path in ("/api/recordings", "/api/files"):
+                if path == "/api/recordings":
+                    return self.recording_page(params)
                 if self.recording or not self.sd_ready:
                     return 409, "SD unavailable or recording in progress"
                 offset = self.integer({"offset": params.get("offset", "0")}, "offset", 0, 100000)

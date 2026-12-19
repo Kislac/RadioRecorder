@@ -9,6 +9,7 @@
 #include "playback.h"
 #include "wav.h"
 #include "recorder.h"
+#include "recording_scan.h"
 #include "watchdog.h"
 #include "automatic_record.h"
 #include "pcm_history.h"
@@ -213,6 +214,7 @@ bool recorderDeleteRecording(const char *filename) {
     return false;
   }
   String path = filename[0] == '/' ? String(filename) : String("/") + filename;
+  recordingFilesChanged();
   if (!SD_MMC.exists(path) || !SD_MMC.remove(path) || SD_MMC.exists(path)) return false;
   recordingsPresent.store(hasAnyRecording());
   if (path == recordingName) recordingName[0] = '\0';
@@ -403,6 +405,7 @@ bool nextRecordingName(CaptureSource source) {
 bool recorderStart(bool sdAvailable, CaptureSource source, bool automatic) {
   if (!sdAvailable || !(source == CaptureSource::adc ? adcReady : micReady) || recorderTask == nullptr ||
   captureState.load() != CaptureState::idle || adcProbeActive.load()) return false;
+  recordingFilesChanged();
   automaticFile.store(automatic);
   if (!nextRecordingName(source)) {
     snprintf(lastError, sizeof(lastError), "No free recording filename");

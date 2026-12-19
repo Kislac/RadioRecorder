@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"my-mcp-server-2d0c216e": {
+			"url": "https://www.trycherryblossom.com/api/mcp",
+			"type": "http"
+		}
+	}
+}
