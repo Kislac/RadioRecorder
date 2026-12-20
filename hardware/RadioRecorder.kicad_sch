@@ -6566,7 +6566,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:INMP441_M_Module"
 			(at 167.64 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -6597,7 +6597,7 @@
 				)
 			)
 		)
-		(property "Review" "Physical 2x3 pad order not verified"
+		(property "Review" "Flipped header: top GND,VDD,SD; bottom L/R,WS,SCK; verify fit and acoustic path"
 			(at 167.64 132.08 0)
 			(hide yes)
 			(show_name no)

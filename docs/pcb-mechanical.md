@@ -12,7 +12,7 @@ hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
 | Ellenállások, beleértve a TX 470 ohm-ot és az ADC 10 kohm-okat | Lyukon keresztüli (THT); kb. 5 raszter = **12,70 mm** lábtávolság | Felhasználói közelítés; a testhosszt, lábátmérőt és szükséges furatot mérni kell. Az eddigi Cherry 0805 SMD footprint **hibás** ezekhez. |
 | Kondenzátorok, beleértve az ADC 100 nF / 4,7 nF tagjait | THT; kb. 2-3 raszter = **5,08-7,62 mm** lábtávolság | Alkatrészenként külön kell kiválasztani az 5,08 vagy 7,62 mm-es osztást. A testátmérő, polaritás és furatméret nincs megadva; az eddigi 0805 SMD footprint hibás. A rádióoldali 22 uF / legalább 25 V-os bipoláris C3 csak mérésre váró jelölt. |
 | RX T1 és TX T2, megvett EI14 600:600 ohm transzformátorok | THT lábrács: **4 x 5 raszter = 10,16 x 12,70 mm**; a felhasználó szerint a 4 raszternyire levő lábak egy oldalhoz tartoznak | Ez a geometria, nem igazolt pin-számozás. A két külön tekercs végét és az esetleges középleágazásokat mindkét példányon ellenállásméréssel kell kijelölni. Az RX rádióoldali és ESP-oldali tekercse, valamint a TX MAX-oldali és rádióoldali tekercse nem közösíthető. A 600 ohm névleges AC impedancia, nem DC ellenállás. |
-| INMP441-M helyi mikrofon | Hat láb **2x3** elrendezésben; a két sor 4 raszter = **10,16 mm** távol | Felhasználói adat. A soron belüli pinosztás, a nézet és a SCK/WS/SD/L-R/VDD/GND padok **nem igazolt** helye mérendő. A Cherry eddigi egy soros 1x6 foglalata nem illik a modulhoz. |
+| INMP441-M helyi mikrofon | Hat láb **2x3** elrendezésben; a két sor **7,62 mm**, soron belül **2,54 mm**. A STEP modell kerek panelje 14,3 mm átmérőjű, a két füllel kb. 15,07 mm széles. | A felhasználó a saját modulján 7,62 mm-es sorközt mért; a megadott STEP modell furatközéppontjai is ezt és a 2,54 mm-es osztást adják. A saját, mikrofonlapkával kifelé szerelt modul alkatrészoldali nézetében a felső sor balról GND, VDD, SD, az alsó L/R, WS, SCK; a footprint ezt a tényleges bekötést követi. A megadott PDF a MEMS lapka, nem a hordozómodul adatlapja. A 3D modell tűmagasságát, furatok tűrését és az akusztikus nyílás szabad útját beültetés előtt ellenőrizni kell. |
 | Két darab TRRS breakout (RX és TX) | A [fotón](wiring/TRRS%20Pinout.png) feliratozott panel **18,4 x 12,6 mm**; egy oldalán négy érintkező felülről: `SLEEVE`, `RING2`, `RING1`, `TIP`, a felhasználó szerint **2,54 mm-es** osztással | A pin-sor pontos eltolása a panel széléhez képest, a furatátmérő, a rögzítőfuratok és a kábel tényleges rádióérintkező-kiosztása **nem igazolt**. A breakout sleeve-je nem ESP GND. |
 | Két MAX98357A modul | Helyi és rádiós I2S vezérlés külön; a hét bemeneti felirat sorrendje a [GPIO-térképen](device-gpio-map.md) | Pontos modulméret, furatkiosztás, SPK+/- kimeneti hely és hangszóró/trafo csatlakozás még mérendő. Az eddigi egy 1x7 foglalat csak a bemeneteket ábrázolja, nem a teljes modult. `SPK-` nem GND. |
 | OLED, DS3231 RTC, ROT-1AB enkóder, PTT-relémodul | Funkcionális lábkiosztás a [GPIO-térképen](device-gpio-map.md) | A modulok kontúrja, furatkiosztása, magassága és az OLED/RTC/panel rögzítése még nincs lemérve; a Cherry csatlakozók mechanikai helyőrzők. A relé COM/NO nem ESP GND. |
@@ -35,9 +35,11 @@ A Cherry terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett
 12,70 mm-es THT ellenállás- és 5,08 mm-es THT kondenzátor-padok vannak (utóbbiak
 alkatrészenként igazolandók); a két trafó és a két TRRS breakout csak a kapcsolási
 rajzon szerepel, **nincs a nyákon**, amíg a tekercslábak és a breakout padközepek
-nem ismertek. A mikrofon fizikai helyén még a korábbi 1x6 foglalat van a megadott
-2x3 helyett, mert a valódi hat funkció és a két sor hat padjának megfeleltetése
-nem ismert. A MAX modulok hangszóró-kimenete csak rajzi, mérendő kivezetés;
+nem ismertek. A mikrofon 2x3-as footprintje a mért sorközt és a saját, a modellhez képest
+fordítva beforrasztott tüskesorú modul alkatrészoldali lábkiosztását követi;
+a STEP modell a mikrofonlapkával felfelé és a hosszú tüskékkel lefelé,
+4 mm-rel a hordozónyák fölé kerül.
+A MAX modulok hangszóró-kimenete csak rajzi, mérendő kivezetés;
 a helyi hangszóró és a rádióoldali TRRS érintkezők nincsenek még bekötve.
 A nyákon szándékosan nincs új vezetősáv; a maradék unrouted hibák nem a kapcsolási
 rajz igazolását jelentik.

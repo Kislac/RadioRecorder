@@ -2698,105 +2698,6 @@
 	)
 	(footprint ""
 		(layer "F.Cu")
-		(uuid "d5b91783-2bbe-4e05-96be-3f0af5476742")
-		(at 84 62)
-		(property "Reference" "U4"
-			(at 0 -10.5 0)
-			(layer "F.SilkS")
-			(uuid "a73c7f93-bc9c-4880-8e18-5c58d0d3b208")
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Value" "INMP441-M"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "42b1e49d-f93a-48fd-ae64-a4caeed9b885")
-			(effects
-				(font
-					(size 0.9 0.9)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "d1f06def-d4f2-4bdb-98d7-30685d0331bb")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "ebd00995-8b30-4f1a-934c-927f7fd69869")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(path "/e4101c39-088b-5c18-adaa-36401ae7eaa5")
-		(sheetname "/")
-		(sheetfile "RadioRecorder.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6")
-			)
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -8.5 -9)
-			(end 8.5 -9)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "9ada136d-7d1a-407a-bc9b-134610f25dce")
-		)
-		(fp_line
-			(start -8.5 9)
-			(end -8.5 -9)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "bf4d908c-5caa-468a-848d-a66d71686431")
-		)
-		(fp_line
-			(start 8.5 -9)
-			(end 8.5 9)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "16b9f696-ea3a-4458-a7b0-eb06b0797e78")
-		)
-		(fp_line
-			(start 8.5 9)
-			(end -8.5 9)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "66b68838-7bc3-4bfc-8374-2de8210ea54f")
-		)
-		(embedded_fonts no)
-	)
-	(footprint ""
-		(layer "F.Cu")
 		(uuid "f208a153-1b1c-4fda-83eb-db72438a12f0")
 		(at 138 112)
 		(property "Reference" "R4"
@@ -3058,6 +2959,189 @@
 			(uuid "991e0588-5ce8-4191-9659-c5fc743bccd0")
 		)
 		(embedded_fonts no)
+	)
+	(footprint "RadioRecorder_Modules:INMP441_M_Module"
+		(layer "F.Cu")
+		(uuid "f809e256-23d6-48fa-9049-dcd2baf00a85")
+		(at 84 62)
+		(property "Reference" "U4"
+			(at 0 -8.6 0)
+			(layer "F.SilkS")
+			(uuid "2b824a51-df1a-4617-9313-9cb0ae62bbfe")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "INMP441-M"
+			(at 0 8.6 0)
+			(layer "F.Fab")
+			(uuid "83f6e0a6-3baf-4df1-aedf-d13353c3af82")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ece5b3f4-45a5-4507-b118-f3b897ed3c68")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d214229b-f32b-4dc5-be9d-90297694ae5e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/e4101c39-088b-5c18-adaa-36401ae7eaa5")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -8.04 -7.65)
+			(end 8.04 7.65)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "d5de2a93-ac3d-48b0-9d3a-aa28ce3f60f7")
+		)
+		(fp_line
+			(start -7.535 -2)
+			(end -7.535 2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "182997c2-dc16-4c06-bd43-5fd7f9d28956")
+		)
+		(fp_line
+			(start 7.535 -2)
+			(end 7.535 2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "2bf28863-f417-4c2d-ae82-218e77ec5af1")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 7.15 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "820bdba4-a2ea-472b-93a9-6ba759565d05")
+		)
+		(fp_text user "GND  VDD  SD"
+			(at 0 -5.3 0)
+			(layer "F.Fab")
+			(uuid "a6a75197-49c9-4ddd-8bf1-11e65691ba8b")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "L/R  WS  SCK"
+			(at 0 5.3 0)
+			(layer "F.Fab")
+			(uuid "9f367a97-0c2b-4d8a-9d3c-67d8141cda25")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(pad "1" thru_hole roundrect
+			(at 2.54 3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(roundrect_rratio 0.15)
+			(net "/MIC_BCLK")
+			(uuid "25e067da-d07a-4e00-9dad-f5c6c2d30c05")
+		)
+		(pad "2" thru_hole circle
+			(at 0 3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/MIC_WS")
+			(uuid "96adf4b8-bdfe-471d-9bc1-c71da3984150")
+		)
+		(pad "3" thru_hole circle
+			(at 2.54 -3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/MIC_SD")
+			(uuid "d17777ac-2778-46cd-9bd8-32012a4c0fd8")
+		)
+		(pad "4" thru_hole circle
+			(at -2.54 3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/ESP_GND")
+			(uuid "c3f1f397-b753-4021-9887-87eae31e2d78")
+		)
+		(pad "5" thru_hole circle
+			(at 0 -3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/ESP_3V3")
+			(uuid "0bca4955-fa6b-4319-a925-f245db68546c")
+		)
+		(pad "6" thru_hole circle
+			(at -2.54 -3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/ESP_GND")
+			(uuid "9e7855d3-3f19-4bf6-b64f-940b90b856b6")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d_models/inmp441-i2s-microphone-module-1.snapshot.1/INMP441 I2S Microphone Module v15.step"
+			(offset
+				(xyz 0 0 4)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz -90 0 90)
+			)
+		)
 	)
 	(footprint "RadioRecorder_Modules:MAX98357A_Module"
 		(layer "F.Cu")

@@ -20,16 +20,24 @@ a rádiós TX/RX, a mikrofon, az I2C-modulok, a kezelőszervek, a relé és
 a rádiós csatlakozók funkcionális csoportjai; a keret önmagában nem
 elektromos kapcsolat. U1 a két 20 lábas fejléccel
 reprezentált kész ESP32-S3 CAM panel: az SD és az USB/UART0 a modulon található.
-A többi modul szimbóluma **funkcionális**, lábszáma rajzi sorszám, nem
-hitelesített fizikai padkiosztás. A THT ellenállások és kondenzátorok értékei
+A MAX-ok és a mikrofon kivételével a modulok szimbóluma **funkcionális**,
+lábszáma rajzi sorszám, nem hitelesített fizikai padkiosztás.
+A THT ellenállások és kondenzátorok értékei
 szerepelnek, de mechanikai méretük/furatuk még mérendő.
+
+Az U2/U3 MAX98357A modulok és az U4 INMP441-M mikrofon külön projektbeli
+footprintöt és STEP-modellt kaptak. A mikrofon saját modulon mért 7,62 mm-es
+kétsoros tüsketávolságát a modell is megerősíti; a ténylegesen ellenkező oldalra
+forrasztott tüskesort felülről GND/VDD/SD és L/R/WS/SCK sorok követik.
+A mikrofon alatti akusztikus nyílás szabad
+hangútját és a 4 mm-es modellmagasságot a beültetett hardveren ellenőrizni kell.
 
 A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
 lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
 megnyitható, nagyítható elhelyezési nézete.
 A két TRRS breakout teste a megadott 18,4 × 12,6 mm-es méretet követi;
-az ESP szélessége, az OLED/RTC/MAX/relé/mikrofon/speaker mérete és a
+az ESP szélessége, az OLED/RTC/relé/speaker mérete és a
 passzívak testmérete **becslés**, nem gyártási adat. A hangszóró `LS1`
 kontúrja csak külső hangszóró helyét szemlélteti, nem beültetendő alkatrész.
 Az U1 két 20 lábas sora a felhasználó által megadott 25,4 mm-es sorközt
@@ -42,7 +50,8 @@ rasztert követi, azonban a szélhez viszonyított eltolás csak rajzi
 feltételezés, és **mindegyik érintkező hálója szándékosan üres**.
 Az 1,0 mm-es furat és 1,9 mm-es rézpad minden esetben ideiglenes
 méretezés; ellenőrizni kell a tényleges lábátmérőket és a szigetelési
-közöket. A többi modul továbbra is pad nélküli helyőrző.
+közöket. A MAX-ok és a mikrofon már valódi furatos footprintöt kaptak; a
+többi modul továbbra is helyőrző.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
 alapján a padokon elnevezett hálókat kapnak; a KiCad légvonalai
@@ -51,9 +60,9 @@ Nincs vezetősáv, via vagy ground pour. A DRC várhatóan nyitott
 kapcsolatokat jelent; ez itt a tervezési szakasz része, nem hiba
 eltüntetésére váró gyártási jóváhagyás. A rajz és a nyák még nem
 szinkronizálható minden modulhoz érvényes footprintekkel;
-a KiCad „Update PCB from Schematic”
-művelet előtt az összes fizikai láb és méret ellenőrzése és a megfelelő
-footprintek hozzárendelése szükséges.
+a KiCad „Update PCB from Schematic” művelet a rajzi és nyáki referenciákat,
+valamint az ismert hálókat már összerendelte, de a többi helyőrző mechanikai
+illeszkedését és fizikai lábkiosztását ez nem igazolja.
 Az előnézet újragenerálásához a KiCad saját Pythonjával futtasd a
 `scripts/generate_kicad_board.py` fájlt; ez felülírja a nyákfájlt, tehát
 kézi áthelyezések után ne futtasd. A parancs az SVG-előnézetet is frissíti.

@@ -46,6 +46,7 @@ class KiCadSchematicTests(unittest.TestCase):
         cls.components = {
             comp.get("ref"): comp.findtext("value")
             for comp in cls.export.findall("./components/comp")
+            if comp.find("./property[@name='exclude_from_board']") is None
         }
         cls.nets = {
             net.get("name").removeprefix("/"): {
@@ -215,11 +216,13 @@ class KiCadSchematicTests(unittest.TestCase):
         placement = json.loads(result.stdout)
         self.assertEqual(set(placement["locations"]), set(self.components))
         pads = placement["pads"]
-        self.assertEqual({ref: len(items) for ref, items in pads.items() if items}, {
+        self.assertEqual({ref: len([number for number in items if number]) for ref, items in pads.items() if items}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "T1": 4, "T2": 4, "J2": 4, "J3": 4,
+            "U2": 9, "U3": 9, "U4": 6,
         })
-        self.assertTrue(all(info[4] and info[2] == 1 for part in pads.values() for info in part.values()))
+        self.assertTrue(all(info[4] and info[2] == 1
+                            for part in pads.values() for number, info in part.items() if number))
         esp = pads["U1"]
         self.assertAlmostEqual(esp["21"][0] - esp["1"][0], 25.4)
         self.assertAlmostEqual(esp["20"][1] - esp["1"][1], 48.26)
@@ -231,11 +234,10 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
         for ref in ("J2", "J3"):
             self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
-            self.assertTrue(all(not info[3] for info in pads[ref].values()))
+            self.assertTrue(all(info[3].startswith("unconnected-") for info in pads[ref].values()))
         for ref in ("T1", "T2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 10.16)
             self.assertAlmostEqual(pads[ref]["3"][1] - pads[ref]["1"][1], 12.7)
-            self.assertTrue(all(not info[3] for info in pads[ref].values()))
         for ref, pin, net in (
             ("U1", "23", "/ADC_GPIO1"), ("R1", "2", "/ADC_GPIO1"),
             ("R2", "2", "/ADC_GPIO1"), ("R3", "1", "/ADC_GPIO1"),
@@ -257,6 +259,64 @@ class KiCadSchematicTests(unittest.TestCase):
         preview = BOARD.with_name("RadioRecorder-placement-preview.svg")
         self.assertTrue(preview.is_file())
         self.assertGreater(preview.stat().st_size, 1000)
+
+    def test_microphone_footprint_matches_module_and_schematic(self):
+        footprint_id = "RadioRecorder_Modules:INMP441_M_Module"
+        component = next(comp for comp in self.export.findall("./components/comp")
+                         if comp.get("ref") == "U4")
+        self.assertEqual(component.findtext("footprint"), footprint_id)
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for the microphone footprint check")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "lib=p.FootprintLoad(sys.argv[2],'INMP441_M_Module')\n"
+            "fp=next(f for f in b.GetFootprints() if f.GetReference()=='U4')\n"
+            "def pads(f):\n"
+            " return {a.GetNumber():[p.ToMM(a.GetPosition().x-f.GetPosition().x),"
+            "p.ToMM(a.GetPosition().y-f.GetPosition().y),p.ToMM(a.GetDrillSize().x),"
+            "a.GetNetname(),a.GetAttribute()==p.PAD_ATTRIB_PTH] for a in f.Pads()}\n"
+            "def models(f):\n"
+            " return [[m.m_Filename,m.m_Offset.z,m.m_Rotation.x,m.m_Rotation.z] for m in f.Models()]\n"
+            "print(json.dumps({'id':fp.GetFPIDAsString(),'board':pads(fp),'lib':pads(lib),"
+            "'board_models':models(fp),'lib_models':models(lib),"
+            "'board_attr':fp.GetAttributes(),'lib_attr':lib.GetAttributes(),"
+            "'count':sum(f.GetReference()=='U4' for f in b.GetFootprints())}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty")],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        self.assertEqual(actual["id"], footprint_id)
+        self.assertEqual(actual["count"], 1)
+        self.assertEqual(actual["board_attr"], actual["lib_attr"])
+        expected = {
+            "1": (2.54, 3.81, "/MIC_BCLK"),
+            "2": (0, 3.81, "/MIC_WS"),
+            "3": (2.54, -3.81, "/MIC_SD"),
+            "4": (-2.54, 3.81, "/ESP_GND"),
+            "5": (0, -3.81, "/ESP_3V3"),
+            "6": (-2.54, -3.81, "/ESP_GND"),
+        }
+        for number, (x, y, net) in expected.items():
+            with self.subTest(pad=number):
+                for source in ("board", "lib"):
+                    pad = actual[source][number]
+                    self.assertAlmostEqual(pad[0], x)
+                    self.assertAlmostEqual(pad[1], y)
+                    self.assertAlmostEqual(pad[2], 1)
+                    self.assertTrue(pad[4])
+                self.assertEqual(actual["board"][number][3], net)
+        self.assertEqual(set(actual["board"]), set(expected))
+        self.assertEqual(set(actual["lib"]), set(expected))
+        model = actual["board_models"]
+        self.assertEqual(model, actual["lib_models"])
+        self.assertEqual(len(model), 1)
+        self.assertTrue(model[0][0].endswith("INMP441 I2S Microphone Module v15.step"))
+        self.assertEqual(model[0][1:], [4, -90, 90])
 
 
 if __name__ == "__main__":
