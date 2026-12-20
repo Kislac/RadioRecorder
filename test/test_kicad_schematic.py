@@ -318,6 +318,62 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertTrue(model[0][0].endswith("INMP441 I2S Microphone Module v15.step"))
         self.assertEqual(model[0][1:], [4, -90, 90])
 
+    def test_esp_footprint_matches_header_order_and_assembly(self):
+        footprint_id = "RadioRecorder_Modules:ESP32_S3_CAM_Module"
+        component = next(comp for comp in self.export.findall("./components/comp")
+                         if comp.get("ref") == "U1")
+        self.assertEqual(component.findtext("footprint"), footprint_id)
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for the ESP footprint check")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "lib=p.FootprintLoad(sys.argv[2],'ESP32_S3_CAM_Module')\n"
+            "f=next(x for x in b.GetFootprints() if x.GetReference()=='U1')\n"
+            "def pads(x):\n"
+            " return {a.GetNumber():[round(p.ToMM(a.GetPosition().x-x.GetPosition().x),3),"
+            "round(p.ToMM(a.GetPosition().y-x.GetPosition().y),3),"
+            "p.ToMM(a.GetDrillSize().x),a.GetNetname()] for a in x.Pads()}\n"
+            "def models(x):\n"
+            " return [[m.m_Filename,m.m_Offset.z,m.m_Rotation.x,m.m_Rotation.y,"
+            "m.m_Rotation.z] for m in x.Models()]\n"
+            "print(json.dumps({'id':f.GetFPIDAsString(),'board':pads(f),'lib':pads(lib),"
+            "'board_models':models(f),'lib_models':models(lib),"
+            "'board_attr':f.GetAttributes(),'lib_attr':lib.GetAttributes(),"
+            "'count':sum(x.GetReference()=='U1' for x in b.GetFootprints())}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty")],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        self.assertEqual(actual["id"], footprint_id)
+        self.assertEqual(actual["count"], 1)
+        self.assertEqual(actual["board_attr"], actual["lib_attr"])
+        self.assertEqual(len(actual["board"]), 40)
+        self.assertEqual(len(actual["lib"]), 40)
+        nets = {
+            pin: name
+            for name, nodes in self.nets.items()
+            for ref, pin in nodes if ref == "U1"
+        }
+        for side, first in ((-12.7, 1), (12.7, 21)):
+            for row in range(20):
+                number = str(first + row)
+                expected = [side, round(-24.13 + row * 2.54, 3), 1]
+                with self.subTest(pad=number):
+                    self.assertEqual(actual["board"][number][:3], expected)
+                    self.assertEqual(actual["lib"][number][:3], expected)
+                    self.assertEqual(actual["board"][number][3].removeprefix("/"),
+                                     nets[number])
+        self.assertEqual(actual["board_models"], actual["lib_models"])
+        self.assertEqual(len(actual["board_models"]), 1)
+        model = actual["board_models"][0]
+        self.assertTrue(model[0].endswith("Freenove_ESP32-S3-WROOM-CAM_with_OV2640_Headers.step"))
+        self.assertEqual(model[1:], [4, -90, 0, 90])
+
 
 if __name__ == "__main__":
     unittest.main()

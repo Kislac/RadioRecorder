@@ -5064,7 +5064,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:ESP32_S3_CAM_Module"
 			(at 76.2 78.74 0)
 			(hide yes)
 			(show_name no)
