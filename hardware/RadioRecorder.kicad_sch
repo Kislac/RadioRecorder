@@ -317,7 +317,7 @@
 				)
 			)
 			(property "Value" "ESP32_S3_CAM_HEADERS"
-				(at 0 -54.61 0)
+				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -362,7 +362,7 @@
 			(symbol "ESP32_S3_CAM_HEADERS_0_1"
 				(rectangle
 					(start -10.16 52.07)
-					(end 10.16 -52.07)
+					(end 10.16 -1.27)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -734,7 +734,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -1.27 0)
+					(at 12.7 49.53 180)
 					(length 2.54)
 					(name "GPIO43"
 						(effects
@@ -752,7 +752,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -3.81 0)
+					(at 12.7 46.99 180)
 					(length 2.54)
 					(name "GPIO44"
 						(effects
@@ -770,7 +770,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -6.35 0)
+					(at 12.7 44.45 180)
 					(length 2.54)
 					(name "GPIO1"
 						(effects
@@ -788,7 +788,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -8.89 0)
+					(at 12.7 41.91 180)
 					(length 2.54)
 					(name "GPIO2"
 						(effects
@@ -806,7 +806,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -11.43 0)
+					(at 12.7 39.37 180)
 					(length 2.54)
 					(name "GPIO42"
 						(effects
@@ -824,7 +824,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -13.97 0)
+					(at 12.7 36.83 180)
 					(length 2.54)
 					(name "GPIO41"
 						(effects
@@ -842,7 +842,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -16.51 0)
+					(at 12.7 34.29 180)
 					(length 2.54)
 					(name "GPIO40"
 						(effects
@@ -860,7 +860,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -19.05 0)
+					(at 12.7 31.75 180)
 					(length 2.54)
 					(name "GPIO39"
 						(effects
@@ -878,7 +878,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -21.59 0)
+					(at 12.7 29.21 180)
 					(length 2.54)
 					(name "GPIO38"
 						(effects
@@ -896,7 +896,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -24.13 0)
+					(at 12.7 26.67 180)
 					(length 2.54)
 					(name "GPIO37"
 						(effects
@@ -914,7 +914,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -26.67 0)
+					(at 12.7 24.13 180)
 					(length 2.54)
 					(name "GPIO36"
 						(effects
@@ -932,7 +932,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -29.21 0)
+					(at 12.7 21.59 180)
 					(length 2.54)
 					(name "GPIO35"
 						(effects
@@ -950,7 +950,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -31.75 0)
+					(at 12.7 19.05 180)
 					(length 2.54)
 					(name "GPIO0"
 						(effects
@@ -968,7 +968,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -34.29 0)
+					(at 12.7 16.51 180)
 					(length 2.54)
 					(name "GPIO45"
 						(effects
@@ -986,7 +986,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -36.83 0)
+					(at 12.7 13.97 180)
 					(length 2.54)
 					(name "GPIO48"
 						(effects
@@ -1004,7 +1004,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -39.37 0)
+					(at 12.7 11.43 180)
 					(length 2.54)
 					(name "GPIO47"
 						(effects
@@ -1022,7 +1022,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -41.91 0)
+					(at 12.7 8.89 180)
 					(length 2.54)
 					(name "GPIO21"
 						(effects
@@ -1040,7 +1040,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -44.45 0)
+					(at 12.7 6.35 180)
 					(length 2.54)
 					(name "GPIO20"
 						(effects
@@ -1058,7 +1058,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -46.99 0)
+					(at 12.7 3.81 180)
 					(length 2.54)
 					(name "GPIO19"
 						(effects
@@ -1076,7 +1076,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -49.53 0)
+					(at 12.7 1.27 180)
 					(length 2.54)
 					(name "GND"
 						(effects
@@ -3125,7 +3125,7 @@
 		(uuid "b9e08cf2-de53-5ef8-b1fe-e9c4949e20a5")
 	)
 	(no_connect
-		(at 63.5 100.33)
+		(at 88.9 49.53)
 		(uuid "0c19cf2c-0810-58aa-bb25-1c80dfdd2d28")
 	)
 	(wire
@@ -3173,19 +3173,19 @@
 		(uuid "3803d608-3c27-583b-9387-5ad91fc4a298")
 	)
 	(no_connect
-		(at 63.5 105.41)
+		(at 88.9 54.61)
 		(uuid "3e0ca3c3-e426-56dc-828b-59da1f65303f")
 	)
 	(no_connect
-		(at 63.5 97.79)
+		(at 88.9 46.99)
 		(uuid "5ad8707c-bbbe-52ef-b664-c08236c601a7")
 	)
 	(no_connect
-		(at 63.5 123.19)
+		(at 88.9 72.39)
 		(uuid "5e2b04c4-bd81-5a0d-8c2a-a71c0a77f9ee")
 	)
 	(no_connect
-		(at 63.5 102.87)
+		(at 88.9 52.07)
 		(uuid "618b0830-0223-511f-9994-91e7d7d0a52a")
 	)
 	(no_connect
@@ -3197,7 +3197,7 @@
 		(uuid "628be45e-1ce4-5396-b397-c29613c2cbb4")
 	)
 	(no_connect
-		(at 63.5 95.25)
+		(at 88.9 44.45)
 		(uuid "752d1542-e261-55e9-8353-03a727b8ce94")
 	)
 	(no_connect
@@ -3205,7 +3205,7 @@
 		(uuid "7fe4e00c-a99c-5ad0-9d06-f0524655716d")
 	)
 	(no_connect
-		(at 63.5 113.03)
+		(at 88.9 62.23)
 		(uuid "80ad5862-976c-58ae-95c3-299dea665f51")
 	)
 	(no_connect
@@ -3221,7 +3221,7 @@
 		(uuid "84d53f1c-22cb-545a-8376-6c0b985324dd")
 	)
 	(no_connect
-		(at 63.5 110.49)
+		(at 88.9 59.69)
 		(uuid "8eff6ca5-9739-5abd-b5ff-d963cffdf95e")
 	)
 	(no_connect
@@ -3229,15 +3229,15 @@
 		(uuid "93a0c571-2184-5940-a502-6295ed27f9a3")
 	)
 	(no_connect
-		(at 63.5 80.01)
+		(at 88.9 29.21)
 		(uuid "9498ece6-66eb-5255-a2f0-2b613d0345a1")
 	)
 	(no_connect
-		(at 63.5 125.73)
+		(at 88.9 74.93)
 		(uuid "99dc73cd-24b4-526c-9f3d-f0fd755a5ae4")
 	)
 	(no_connect
-		(at 63.5 115.57)
+		(at 88.9 64.77)
 		(uuid "9fea4c80-1593-5920-8256-42f7235f68fb")
 	)
 	(no_connect
@@ -3253,7 +3253,7 @@
 		(uuid "c15c329c-3c18-58cd-b7fc-b6076d9fe12a")
 	)
 	(no_connect
-		(at 63.5 82.55)
+		(at 88.9 31.75)
 		(uuid "c719c4b2-e0ef-53f5-b25b-83e81e682eaa")
 	)
 	(no_connect
@@ -3265,7 +3265,7 @@
 		(uuid "d237a6b4-f373-54f9-99c8-c65f9cb90a9d")
 	)
 	(no_connect
-		(at 63.5 107.95)
+		(at 88.9 57.15)
 		(uuid "d7e6ecc8-ee5c-564d-b30e-e903c82bb44b")
 	)
 	(no_connect
@@ -3277,7 +3277,7 @@
 		(uuid "eb5acb28-d232-5a45-a6bb-24d1f1841be5")
 	)
 	(no_connect
-		(at 63.5 87.63)
+		(at 88.9 36.83)
 		(uuid "ed207a3f-93c9-5f20-bb3e-c8c84e181217")
 	)
 	(no_connect
@@ -3564,7 +3564,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 92.71) (xy 58.42 92.71)
+			(xy 88.9 41.91) (xy 93.98 41.91)
 		)
 		(stroke
 			(width 0)
@@ -3624,7 +3624,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 128.27) (xy 58.42 128.27)
+			(xy 88.9 77.47) (xy 93.98 77.47)
 		)
 		(stroke
 			(width 0)
@@ -3664,7 +3664,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 120.65) (xy 58.42 120.65)
+			(xy 88.9 69.85) (xy 93.98 69.85)
 		)
 		(stroke
 			(width 0)
@@ -3684,7 +3684,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 118.11) (xy 58.42 118.11)
+			(xy 88.9 67.31) (xy 93.98 67.31)
 		)
 		(stroke
 			(width 0)
@@ -3964,7 +3964,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 90.17) (xy 58.42 90.17)
+			(xy 88.9 39.37) (xy 93.98 39.37)
 		)
 		(stroke
 			(width 0)
@@ -3984,7 +3984,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 85.09) (xy 58.42 85.09)
+			(xy 88.9 34.29) (xy 93.98 34.29)
 		)
 		(stroke
 			(width 0)
@@ -4153,12 +4153,12 @@
 		(uuid "0b4f742e-e5de-536f-900f-1be91ea4786e")
 	)
 	(label "ESP_GND"
-		(at 58.42 128.27 180)
+		(at 93.98 77.47 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "0d2cd937-64ba-53c6-ac24-0a834e94a943")
 	)
@@ -4183,12 +4183,12 @@
 		(uuid "1307e9af-fe5e-57e6-9d46-9d595ea4bbd4")
 	)
 	(label "ENC_DT"
-		(at 58.42 118.11 180)
+		(at 93.98 67.31 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "21ffb32d-c709-53bb-99e9-c8af3c857f9d")
 	)
@@ -4253,12 +4253,12 @@
 		(uuid "37fe4a00-2985-5b91-8118-1bab3f4b2085")
 	)
 	(label "ADC_GPIO1"
-		(at 58.42 85.09 180)
+		(at 93.98 34.29 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "39bb3cbd-bd46-5dcd-a2ac-3c30fcfcd8ca")
 	)
@@ -4373,12 +4373,12 @@
 		(uuid "6d31585e-57c6-500a-bc10-2c84e4f31977")
 	)
 	(label "LOCAL_BCLK"
-		(at 58.42 90.17 180)
+		(at 93.98 39.37 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "6e9bf066-271f-50d3-9767-95508b95d28a")
 	)
@@ -4673,12 +4673,12 @@
 		(uuid "c626a94b-5cf5-5139-a585-e0794a661a73")
 	)
 	(label "ENC_CLK"
-		(at 58.42 120.65 180)
+		(at 93.98 69.85 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "c9236364-ac97-52b9-8706-7544f334cfa6")
 	)
@@ -4833,12 +4833,12 @@
 		(uuid "f4f5f9c0-de9b-52ab-8134-bc122d6429da")
 	)
 	(label "LOCAL_WS"
-		(at 58.42 92.71 180)
+		(at 93.98 41.91 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "f827d54d-0e0d-5f10-879f-5b32b6a9a6bf")
 	)
@@ -5045,7 +5045,7 @@
 			)
 		)
 		(property "Value" "ESP32-S3-N16R8 CAM"
-			(at 76.2 134.62 0)
+			(at 76.2 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

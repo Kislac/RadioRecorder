@@ -27,8 +27,10 @@ A THT ellenállások és kondenzátorok értékei
 szerepelnek, de mechanikai méretük/furatuk még mérendő.
 
 Az U1 ESP32-S3 CAM, az U2/U3 MAX98357A modulok és az U4 INMP441-M mikrofon
-külön projektbeli footprintöt és STEP-modellt kaptak. Az ESP 40 furata a
-meglévő rajzi pin-sorrendet és a STEP-ben látható 25,4 mm-es sorközt követi;
+külön projektbeli footprintöt és STEP-modellt kaptak. Az ESP kapcsolási
+szimbólumának bal és jobb oldalán a két fizikai 20 lábas sor felülről lefelé,
+az antenna-felül/USB-alul nézetből követi a [pinoutot](../docs/ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md).
+A 40 furat ugyanezt a pin-sorrendet és a STEP-ben látható 25,4 mm-es sorközt követi;
 az antennavég és a két USB-aljzat helyét a modell mutatja. A STEP OV2640-es
 Freenove összeállítás, ezért a tényleges OV5640-es panel kamerájának mérete
 és a 4 mm-es, egyelőre becsült beültetési magasság külön ellenőrzendő.
@@ -49,6 +51,10 @@ az RTC és az enkóder állítva kerül a nyákra. A modellek beültetési magas
 
 A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
 lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
+A négy sarokban H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es,
+nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/215 × 25/155 mm).
+Ezek nem elektromos alkatrészek és nem csatlakoznak hálózathoz; a végleges
+csavarfej/távtartó helyigényét és a házzal való illeszkedést még ellenőrizni kell.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
 megnyitható, nagyítható elhelyezési nézete.
 A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es

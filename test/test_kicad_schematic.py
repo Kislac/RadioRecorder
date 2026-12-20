@@ -215,9 +215,11 @@ class KiCadSchematicTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         placement = json.loads(result.stdout)
-        self.assertEqual(set(placement["locations"]), set(self.components))
+        self.assertEqual(set(placement["locations"]) - {"H1", "H2", "H3", "H4"},
+                         set(self.components))
         pads = placement["pads"]
-        self.assertEqual({ref: len([number for number in items if number]) for ref, items in pads.items() if items}, {
+        self.assertEqual({ref: len([number for number in items if number])
+                          for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
             "J2": 4, "J3": 4, "J4": 2, "J5": 4,
@@ -387,6 +389,84 @@ class KiCadSchematicTests(unittest.TestCase):
         model = actual["board_models"][0]
         self.assertTrue(model[0].endswith("Freenove_ESP32-S3-WROOM-CAM_with_OV2640_Headers.step"))
         self.assertEqual(model[1:], [0, 0, 4, -90, 0, 90])
+
+    def test_esp_schematic_has_physical_left_and_right_header_order(self):
+        left = ("3V3", "RST", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15",
+                "GPIO16", "GPIO17", "GPIO18", "GPIO8", "GPIO3", "GPIO46",
+                "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "5V")
+        right = ("GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41",
+                 "GPIO40", "GPIO39", "GPIO38", "GPIO37", "GPIO36", "GPIO35",
+                 "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20",
+                 "GPIO19", "GND")
+        for path in (ROOT / "hardware" / "RadioRecorder.kicad_sym", SCHEMATIC):
+            with self.subTest(path=path):
+                source = path.read_text(encoding="utf-8")
+                pins = source.split('(symbol "ESP32_S3_CAM_HEADERS_1_1"', 1)[1]
+                pins = pins.split("(embedded_fonts no)", 1)[0]
+                actual = {
+                    int(number): (name, float(x), float(y), int(angle))
+                    for x, y, angle, name, number in re.findall(
+                        r'\(pin passive line\s+\(at (-?[\d.]+) (-?[\d.]+) '
+                        r'(\d+)\).*?\(name "([^"]+)".*?\(number "(\d+)"',
+                        pins, re.DOTALL,
+                    )
+                }
+                self.assertEqual(len(actual), 40)
+                for side, labels, first, x, angle in (
+                    ("left", left, 1, -12.7, 0),
+                    ("right", right, 21, 12.7, 180),
+                ):
+                    for index, name in enumerate(labels):
+                        with self.subTest(side=side, pin=first + index):
+                            label, px, py, direction = actual[first + index]
+                            self.assertEqual(label, name)
+                            self.assertAlmostEqual(px, x)
+                            self.assertAlmostEqual(py, 49.53 - index * 2.54)
+                            self.assertEqual(direction, angle)
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        for index in range(20):
+            number = 21 + index
+            y = f"{29.21 + index * 2.54:.2f}".rstrip("0").rstrip(".")
+            endpoint = re.escape(f"88.9 {y}")
+            wire = re.search(
+                rf"\(xy {endpoint}\) \(xy 93\.98 {re.escape(y)}\)", drawing,
+            )
+            open_pin = re.search(rf"\(no_connect\s+\(at {endpoint}\)", drawing)
+            with self.subTest(right_pin=number):
+                self.assertEqual(bool(wire) + bool(open_pin), 1)
+                self.assertEqual((("U1", str(number)) in self.open_pins), bool(open_pin))
+                if wire:
+                    self.assertRegex(
+                        drawing, rf'\(label "[^"]+"\s+\(at 93\.98 {re.escape(y)} 0\)',
+                    )
+
+    def test_board_mounting_holes_are_npth_and_clear_of_edges(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for mounting hole validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "items={}\n"
+            "for f in b.GetFootprints():\n"
+            " if f.GetReference().startswith('H'):\n"
+            "  a=list(f.Pads())\n"
+            "  items[f.GetReference()]=[f.GetFPIDAsString(),"
+            "round(p.ToMM(f.GetPosition().x),2),round(p.ToMM(f.GetPosition().y),2),"
+            "len(a),p.ToMM(a[0].GetDrillSize().x),"
+            "a[0].GetAttribute()==p.PAD_ATTRIB_NPTH,a[0].GetNumber()]\n"
+            "print(json.dumps(items))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(json.loads(result.stdout), {
+            "H1": ["MountingHole:MountingHole_3.2mm_M3", 25, 25, 1, 3.2, True, ""],
+            "H2": ["MountingHole:MountingHole_3.2mm_M3", 215, 25, 1, 3.2, True, ""],
+            "H3": ["MountingHole:MountingHole_3.2mm_M3", 25, 155, 1, 3.2, True, ""],
+            "H4": ["MountingHole:MountingHole_3.2mm_M3", 215, 155, 1, 3.2, True, ""],
+        })
 
     def test_display_clock_encoder_and_four_pin_transformers(self):
         footprints = {
