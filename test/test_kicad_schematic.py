@@ -234,7 +234,7 @@ class KiCadSchematicTests(unittest.TestCase):
         for ref in ("C1", "C2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 5.08)
             self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
-        self.assertAlmostEqual(pads["C3"]["2"][0] - pads["C3"]["1"][0], 5.08)
+        self.assertAlmostEqual(pads["C3"]["2"][0] - pads["C3"]["1"][0], 2.5)
         self.assertEqual(pads["C3"]["1"][3], "")
         self.assertEqual(pads["C3"]["2"][3], pads["T1"]["1"][3])
         for ref in ("J2", "J3"):
@@ -597,7 +597,7 @@ class KiCadSchematicTests(unittest.TestCase):
                for ref in ("R1", "R2", "R3", "R4")},
             **{ref: "Ceramic_THT_P5.08_Provisional"
                for ref in ("C1", "C2")},
-            "C3": "Bipolar_Radial_D5_P5.08_Provisional",
+            "C3": "Bipolar_Radial_D5_P2.50_ECEA1EN220XI",
             "J4": "Speaker_Output_1x02",
             "J5": "Relay_Control_1x04",
         }
@@ -641,7 +641,8 @@ class KiCadSchematicTests(unittest.TestCase):
             **{ref: {"1": (-6.35, 0), "2": (6.35, 0)}
                for ref in ("R1", "R2", "R3", "R4")},
             **{ref: {"1": (-2.54, 0), "2": (2.54, 0)}
-               for ref in ("C1", "C2", "C3")},
+               for ref in ("C1", "C2")},
+            "C3": {"1": (-1.25, 0), "2": (1.25, 0)},
             "J4": {"1": (0, -1.27), "2": (0, 1.27)},
             "J5": {"1": (0, -3.81), "2": (0, -1.27),
                    "3": (0, 1.27), "4": (0, 3.81)},
@@ -692,6 +693,15 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertTrue(board["models"][0][0].endswith(
                         "C_Disc_D5.0mm_W2.5mm_P5.00mm.step"))
                     self.assertEqual(board["models"][0][1:], [-2.54, 0, 0])
+                elif ref == "C3":
+                    self.assertIn("ECEA1EN220XI", self.components[ref])
+                    self.assertEqual(len(board["models"]), 1)
+                    self.assertTrue(board["models"][0][0].endswith(
+                        "C_Radial_D5.0mm_H11.0mm_P2.00mm.step"))
+                    self.assertEqual(board["models"][0][1:], [-1, 0, 0])
+                    self.assertTrue((Path(kicad_cli()).parent.parent / "share" / "kicad" /
+                                     "3dmodels" / "Capacitor_THT.3dshapes" /
+                                     "C_Radial_D5.0mm_H11.0mm_P2.00mm.step").is_file())
                 elif ref in ("J4", "J5"):
                     self.assertEqual(len(board["models"]), 1)
                     self.assertTrue(board["models"][0][0].endswith(

@@ -1906,7 +1906,7 @@
 			)
 		)
 	)
-	(footprint "RadioRecorder_Modules:Bipolar_Radial_D5_P5.08_Provisional"
+	(footprint "RadioRecorder_Modules:Bipolar_Radial_D5_P2.50_ECEA1EN220XI"
 		(layer "F.Cu")
 		(uuid "4dd7a261-0651-4053-835d-d4caee76d2c4")
 		(at 74 112)
@@ -1920,7 +1920,7 @@
 				)
 			)
 		)
-		(property "Value" "22uF >=25V bipolar CANDIDATE"
+		(property "Value" "ECEA1EN220XI 22uF 25V bipolar CANDIDATE"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "3aba675c-ba04-4048-8094-c902105af929")
@@ -1930,7 +1930,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/ECEA1EN220XI"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1964,8 +1964,8 @@
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
-			(start -4.099999 -3.1)
-			(end 4.099999 3.1)
+			(start -3.1 -3.1)
+			(end 3.1 3.1)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -1997,7 +1997,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at -2.54 0)
+			(at -1.25 0)
 			(size 1.9 1.9)
 			(drill 1)
 			(layers "*.Cu")
@@ -2005,7 +2005,7 @@
 			(uuid "683bd006-8db3-4c09-853a-adc60b1e7ff9")
 		)
 		(pad "2" thru_hole circle
-			(at 2.54 0)
+			(at 1.25 0)
 			(size 1.9 1.9)
 			(drill 1)
 			(layers "*.Cu")
@@ -2014,6 +2014,17 @@
 			(uuid "abe3392f-3326-4abd-8411-bbf98a613743")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Radial_D5.0mm_H11.0mm_P2.00mm.step"
+			(offset
+				(xyz -1 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "RadioRecorder_Modules:MAX98357A_Module"
 		(layer "F.Cu")

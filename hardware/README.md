@@ -70,14 +70,16 @@ valamint a 3,3 V-os HIGH szint hatása még ellenőrizendő.
 Az U1 két 20 lábas sora a felhasználó által megadott és a STEP-ben is látható
 25,4 mm-es sorközt és 2,54 mm-es soron belüli osztást követi; a STEP
 paneltest 28,2 × 51,26 mm, az antennarész túlnyúlik rajta. Az R1–R4 furatai 12,70 mm-re,
-a C1/C2 kerámiák furatai 5,08 mm-re vannak; a C3 bipoláris
-kondenzátor két furata is 5,08 mm-es, F.Fab kontúrja Ø5 mm, magassága a
-felhasználó szerint kb. 14,6 mm. Testméretek és alkatrész-tűrések még
-ellenőrizendők. Az R1–R4 modellje 12,70 mm-es raszterű, 9 × 3,2 mm-es
+a C1/C2 kerámiák furatai 5,08 mm-re vannak; a C3-hoz kiválasztott
+[Panasonic ECEA1EN220XI](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/ECEA1EN220XI)
+22 µF / 25 V bipoláris kondenzátor két furata 2,50 mm-es, teste Ø5 × 11 mm.
+A furatátmérőt és a tényleges beültetést ellenőrizni kell. Az R1–R4 modellje 12,70 mm-es raszterű, 9 × 3,2 mm-es
 szemléltető DIN0309 STEP; nem azonosítottuk a valós ellenállástesteket.
 A C1/C2 kerámia STEP-je 5,00 mm-es, a furatok osztása 5,08 mm; J4/J5
-pinfejléc-modelljei a furatokon állnak. A bipoláris C3-hoz továbbra
-sincs hiteles 3D-modell. T1/T2 a megadott
+pinfejléc-modelljei a furatokon állnak. C3 polaritásjel nélküli Ø5 × 11 mm-es
+KiCad STEP-testet kapott, de annak 2,00 mm-es modelltű-osztása nem egyezik
+a 2,50 mm-es alkatrész- és furatosztással; a pontos 3D-lábhelyek nem hitelesek.
+T1/T2 a megadott
 korábbi raszterbecslés helyett a felhasználó által kimért **7,2 × 10,8 mm-es**
 négyfuratos geometriát kapta. A rajzi logikai A/B lábak hálói a nyákra
 kerültek, de a valódi tekercspárok és a fizikai A/B sorrend **még mérendő**.
