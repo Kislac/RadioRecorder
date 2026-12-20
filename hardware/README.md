@@ -51,7 +51,13 @@ A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
 lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
 megnyitható, nagyítható elhelyezési nézete.
-A két TRRS breakout teste a megadott 18,4 × 12,6 mm-es méretet követi;
+A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es
+furatsorú footprintöt és ideiglenes magasságú 3D-modellt kapott; a fotó
+18,4 × 12,6 mm-es és a STEP 17,75 × 12,75 mm-es panelje nem teljesen
+egyezik. Az ESP, MAX, mikrofon, OLED, RTC, enkóder, trafók és TRRS-modulok
+F.SilkS padfeliratokat kaptak; az OLED-en a saját VCC/GND-sorrendet,
+a trafón csak a még nem kimért logikai A/B jelölést követik.
+Az eredeti mechanikai helyfoglalás
 az RTC/relé/speaker és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete **becslés**, nem gyártási adat. A hangszóró `LS1`
 kontúrja csak külső hangszóró helyét szemlélteti, nem beültetendő alkatrész.
@@ -64,14 +70,14 @@ négyfuratos geometriát kapta. A rajzi logikai A/B lábak hálói a nyákra
 kerültek, de a valódi tekercspárok és a fizikai A/B sorrend **még mérendő**.
 Az EI14 3D-modell öt tűs, a saját négytűs trafóval nem egyezik: csak
 szemléltetés, a lábakat kizárólag a négypadú footprint szerint kell fúrni.
-J2/J3 négy furata a megadott 2,54 mm-es
-rasztert követi, azonban a szélhez viszonyított eltolás csak rajzi
-feltételezés, és **mindegyik érintkező hálója szándékosan üres**.
+J2/J3 négy furata a STEP szerinti 2,54 mm-es
+rasztert és eltolást követi, de a tényleges panelen még mérendő;
+**mindegyik érintkező hálója szándékosan üres**.
 Az elektromos padok 1,0 mm-es furata és 1,9 mm-es rézfelülete ideiglenes
 méretezés; az OLED négy szerelőfurata 2,1 mm-es, a STEP-ben 2 mm-esnek
 modellezett furatokat követi. Ellenőrizni kell a tényleges lábátmérőket és a szigetelési
 közöket. Az ESP, a MAX-ok, a mikrofon, az OLED, az RTC és az enkóder
-furatos footprintöt kapott; a többi modul továbbra is helyőrző.
+furatos footprintöt kapott; a relé továbbra is helyőrző.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
 alapján a padokon elnevezett hálókat kapnak; a KiCad légvonalai

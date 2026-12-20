@@ -6,7 +6,7 @@
 	(property "Reference" "REF**"
 		(at 0 -13 0)
 		(layer "F.SilkS")
-		(uuid "e307b7de-75e0-4237-a02a-79955d7a318e")
+		(uuid "026f62cc-2368-4080-a9b1-45094d5521d8")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16,7 +16,7 @@
 	(property "Value" "OLED_096_4Pin"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "e6cf983b-2686-4fb9-a8ed-dccc529998d0")
+		(uuid "f13eb226-9880-4047-b377-8f2ad274a23a")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -27,7 +27,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "b07cb576-8d21-4072-8c1b-29dea34fb204")
+		(uuid "f03bca35-6054-4c8c-b91b-fbe76edf8ca4")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -38,7 +38,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "622c67e2-4036-43a8-b482-42e78882a54d")
+		(uuid "67c72b13-3b4e-41f5-8f0c-1a677aa83510")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -56,7 +56,7 @@
 		)
 		(fill no)
 		(layer "F.SilkS")
-		(uuid "eea9c871-099f-41b0-bf41-f6b5f424dd17")
+		(uuid "cee94b8d-d9e8-44bb-b8ba-fac9e79312d8")
 	)
 	(fp_rect
 		(start -14.5 -15)
@@ -67,7 +67,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "2130d7cb-64db-4617-903e-d1f046923f61")
+		(uuid "96b296cc-9199-48aa-98dc-41b92cd2e1b3")
 	)
 	(fp_rect
 		(start -13.34 -13.93)
@@ -78,40 +78,79 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "51bc79de-0d78-458b-9bf2-81ca9e1e7acc")
+		(uuid "038e1ccb-2336-47c6-8bc6-9910e0a512fe")
 	)
-	(fp_text user "VCC GND SCK SDA"
-		(at 0 -16.3)
+	(fp_text user "VCC"
+		(at -3.81 -16.3 0)
 		(layer "F.SilkS")
-		(effects (font (size 0.8 0.8) (thickness 0.12)))
+		(uuid "bc6685f5-17d8-404f-931c-6c850f170ecc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at -1.27 -16.3 0)
+		(layer "F.SilkS")
+		(uuid "ade14c3f-dff8-4752-990f-a82d5f6468f4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "SCK"
+		(at 1.27 -16.3 0)
+		(layer "F.SilkS")
+		(uuid "94d16d69-02f3-44ae-b1c3-88c2676e7628")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "SDA"
+		(at 3.81 -16.3 0)
+		(layer "F.SilkS")
+		(uuid "b4863906-1a18-4636-be51-27416c9201b9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
 	)
 	(pad "" np_thru_hole circle
 		(at -11.55 -11.43)
 		(size 2.1 2.1)
 		(drill 2.1)
 		(layers "*.Cu")
-		(uuid "254572ce-dde5-4171-acd2-a4c15881a5b9")
+		(uuid "6396a185-8228-4443-88b4-7ba96fc88ecb")
 	)
 	(pad "" np_thru_hole circle
 		(at -11.55 12.13)
 		(size 2.1 2.1)
 		(drill 2.1)
 		(layers "*.Cu")
-		(uuid "1e7a803d-ef3d-4418-9f9a-04169afc6b36")
+		(uuid "842a8ce1-a2d3-48ba-bc69-e1dce8d283da")
 	)
 	(pad "" np_thru_hole circle
 		(at 11.55 -11.43)
 		(size 2.1 2.1)
 		(drill 2.1)
 		(layers "*.Cu")
-		(uuid "6e70a53d-92bb-4f19-ad2f-d87398f8f86c")
+		(uuid "cc39a163-5010-4ffa-8cd0-dd23c10940e0")
 	)
 	(pad "" np_thru_hole circle
 		(at 11.55 12.13)
 		(size 2.1 2.1)
 		(drill 2.1)
 		(layers "*.Cu")
-		(uuid "1f86bd45-32d0-42a4-8210-9b6aac6c9137")
+		(uuid "e0feb474-60e8-41d1-a2b8-d90b05e923d1")
 	)
 	(pad "1" thru_hole circle
 		(at 3.81 -11.58)
@@ -119,7 +158,7 @@
 		(drill 1)
 		(layers "*.Cu")
 		(remove_unused_layers no)
-		(uuid "3c19f213-496d-4bea-93c3-6cd237d1c4fd")
+		(uuid "40c47845-7721-4e90-bbf4-95979ca15114")
 	)
 	(pad "2" thru_hole circle
 		(at 1.27 -11.58)
@@ -127,7 +166,7 @@
 		(drill 1)
 		(layers "*.Cu")
 		(remove_unused_layers no)
-		(uuid "a1024f7e-9770-47bd-8649-6c733095109e")
+		(uuid "0112d688-a470-4bab-8eeb-281b6bf3b2e6")
 	)
 	(pad "3" thru_hole circle
 		(at -3.81 -11.58)
@@ -135,7 +174,7 @@
 		(drill 1)
 		(layers "*.Cu")
 		(remove_unused_layers no)
-		(uuid "5972c2b5-f03e-4ba0-8a5a-a598d0948f5c")
+		(uuid "242415e7-9e01-4c6b-b6da-0d8c91df9d2f")
 	)
 	(pad "4" thru_hole circle
 		(at -1.27 -11.58)
@@ -143,7 +182,7 @@
 		(drill 1)
 		(layers "*.Cu")
 		(remove_unused_layers no)
-		(uuid "a5d83d7d-2b56-4ec4-a319-9a5dff483e55")
+		(uuid "188d1f0e-44fe-45ea-8712-eca4a9135ee1")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/3d_models/display-oled-ssd1306-de-0-96-1.snapshot.6/OLED-128x64-0.96.step"

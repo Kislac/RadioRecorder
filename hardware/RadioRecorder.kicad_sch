@@ -5343,7 +5343,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:TRRS_Breakout_4Pin_Provisional"
 			(at 76.2 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -6008,7 +6008,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:TRRS_Breakout_4Pin_Provisional"
 			(at 76.2 180.34 0)
 			(hide yes)
 			(show_name no)

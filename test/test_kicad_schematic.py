@@ -434,7 +434,7 @@ class KiCadSchematicTests(unittest.TestCase):
         transforms = {
             "U5": [34.33, 4.37, 4, 0, 0, 0],
             "U6": [0, 0, 20, 180, 90, 0],
-            "U7": [10.08, 0, 4, 0, 90, 0],
+            "U7": [5.08, -7, 28.5, 0, -180, 0],
             "T1": [0, 0, 5, 0, 0, 0],
             "T2": [0, 0, 5, 0, 0, 0],
         }
@@ -459,6 +459,121 @@ class KiCadSchematicTests(unittest.TestCase):
                 self.assertEqual(len(item["board_models"]), 1)
                 self.assertTrue(item["board_models"][0][0].endswith(model_name))
                 self.assertEqual(item["board_models"][0][1:], transforms[ref])
+
+    def test_module_silkscreen_and_trrs_geometry_keep_radio_contacts_open(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for silkscreen validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "result={}\n"
+            "for ref,name in json.loads(sys.argv[3]).items():\n"
+            " board=next(x for x in b.GetFootprints() if x.GetReference()==ref)\n"
+            " lib=p.FootprintLoad(sys.argv[2],name)\n"
+            " def inspect(f):\n"
+            "  origin=f.GetPosition()\n"
+            "  return {'id':f.GetFPIDAsString(),"
+            "'labels':[[t.GetText(),round(p.ToMM(t.GetPosition().x-origin.x),3),"
+            "round(p.ToMM(t.GetPosition().y-origin.y),3),p.ToMM(t.GetTextHeight())]"
+            " for t in f.GraphicalItems() if isinstance(t,p.PCB_TEXT)"
+            " and t.GetLayer()==p.F_SilkS],"
+            "'pads':{a.GetNumber():[round(p.ToMM(a.GetPosition().x-origin.x),3),"
+            "round(p.ToMM(a.GetPosition().y-origin.y),3),a.GetNetname()]"
+            " for a in f.Pads() if a.GetNumber()},"
+            "'models':[[m.m_Filename,m.m_Offset.z,m.m_Rotation.z]"
+            " for m in f.Models()]}\n"
+            " result[ref]={'board':inspect(board),'lib':inspect(lib)}\n"
+            "print(json.dumps(result))\n"
+        )
+        modules = {
+            "U1": "ESP32_S3_CAM_Module",
+            "U2": "MAX98357A_Module", "U3": "MAX98357A_Module",
+            "U4": "INMP441_M_Module", "U5": "OLED_096_4Pin",
+            "U6": "DS3231_RTC_6Pin", "U7": "KY040_Upright_5Pin",
+            "T1": "EI14_4Pin_Prototype", "T2": "EI14_4Pin_Prototype",
+            "J2": "TRRS_Breakout_4Pin_Provisional",
+            "J3": "TRRS_Breakout_4Pin_Provisional",
+        }
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty"),
+             json.dumps(modules)],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        expected = {
+            "U1": [
+                (pin, label)
+                for names, start in ((
+                    ("3V3", "RST", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15",
+                     "GPIO16", "GPIO17", "GPIO18", "GPIO8", "GPIO3", "GPIO46",
+                     "GPIO9", "GPIO10", "GPIO11", "GPIO12", "GPIO13", "GPIO14", "5V"), 1
+                ), (
+                    ("GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41",
+                     "GPIO40", "GPIO39", "GPIO38", "GPIO37", "GPIO36", "GPIO35",
+                     "GPIO0", "GPIO45", "GPIO48", "GPIO47", "GPIO21", "GPIO20",
+                     "GPIO19", "GND"), 21
+                ))
+                for pin, label in enumerate(names, start)
+            ],
+            "U2": list(enumerate(
+                ("RC", "BCLK", "DIN", "GAIN", "SD", "GND", "VIN", "SPK+", "SPK-"), 1
+            )),
+            "U3": list(enumerate(
+                ("RC", "BCLK", "DIN", "GAIN", "SD", "GND", "VIN", "SPK+", "SPK-"), 1
+            )),
+            "U4": [(6, "GND"), (5, "VDD"), (3, "SD"),
+                   (4, "L/R"), (2, "WS"), (1, "SCK")],
+            "U5": [(3, "VCC"), (4, "GND"), (2, "SCK"), (1, "SDA")],
+            "U6": [(4, "GND"), (3, "VCC"), (1, "SDA"), (2, "SCL"),
+                   (5, "SQW"), (6, "32K")],
+            "U7": [(5, "GND"), (4, "+"), (3, "SW"), (2, "DT"), (1, "CLK")],
+            "T1": [(1, "A1"), (2, "A2"), (3, "B1"), (4, "B2")],
+            "T2": [(1, "A1"), (2, "A2"), (3, "B1"), (4, "B2")],
+            "J2": [(1, "SLEEVE"), (2, "RING2"), (3, "RING1"), (4, "TIP")],
+            "J3": [(1, "SLEEVE"), (2, "RING2"), (3, "RING1"), (4, "TIP")],
+        }
+        for ref, pins in expected.items():
+            with self.subTest(ref=ref):
+                board, lib = actual[ref]["board"], actual[ref]["lib"]
+                self.assertEqual(board["id"], "RadioRecorder_Modules:" + modules[ref])
+                self.assertEqual(board["labels"], lib["labels"])
+                self.assertEqual(
+                    sorted(label for label, *_ in board["labels"]),
+                    sorted(label for _, label in pins),
+                )
+                for number, name in pins:
+                    pad_x, pad_y, _ = board["pads"][str(number)]
+                    self.assertEqual(
+                        board["pads"][str(number)][:2],
+                        lib["pads"][str(number)][:2],
+                    )
+                    matches = [label for label in board["labels"] if label[0] == name]
+                    self.assertEqual(len(matches), 1)
+                    _, text_x, text_y, height = matches[0]
+                    self.assertGreaterEqual(height, 0.8)
+                    self.assertLessEqual(abs(text_y - pad_y), 5.3)
+                    self.assertLessEqual(abs(text_x - pad_x), 8)
+                    if ref in ("U1", "U6", "J2", "J3"):
+                        self.assertAlmostEqual(text_y, pad_y, delta=0.01)
+                    if ref in ("U5", "U7", "T1", "T2"):
+                        self.assertAlmostEqual(text_x, pad_x, delta=0.01)
+        for ref in ("J2", "J3"):
+            item = actual[ref]["board"]
+            self.assertEqual(item["models"], actual[ref]["lib"]["models"])
+            self.assertTrue(item["models"][0][0].endswith("TRRSBreakout.step"))
+            self.assertEqual(item["models"][0][1:], [2, 180])
+            self.assertEqual([
+                item["pads"][str(pin)][:2] for pin in range(1, 5)
+            ], [[-7.566, -3.858], [-7.566, -1.318],
+                [-7.566, 1.222], [-7.566, 3.762]])
+            for number in range(1, 5):
+                self.assertTrue(item["pads"][str(number)][2].startswith("unconnected-"))
+                self.assertIn((ref, str(number)), self.open_pins)
+            component = next(comp for comp in self.export.findall("./components/comp")
+                             if comp.get("ref") == ref)
+            self.assertEqual(component.findtext("footprint"), item["id"])
 
 
 if __name__ == "__main__":
