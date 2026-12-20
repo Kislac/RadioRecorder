@@ -1,0 +1,263 @@
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMATIC = ROOT / "hardware" / "RadioRecorder.kicad_sch"
+BOARD = ROOT / "hardware" / "RadioRecorder.kicad_pcb"
+
+
+def kicad_cli():
+    installed = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "KiCad" / "10.0" / "bin" / "kicad-cli.exe"
+    return shutil.which("kicad-cli") or (str(installed) if installed.is_file() else None)
+
+
+def kicad_python():
+    if cli := kicad_cli():
+        interpreter = Path(cli).with_name("python.exe")
+        if interpreter.is_file():
+            return str(interpreter)
+    return None
+
+
+class KiCadSchematicTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not SCHEMATIC.is_file():
+            raise AssertionError("The KiCad prototype schematic is missing")
+        cli = kicad_cli()
+        if cli is None:
+            raise unittest.SkipTest("KiCad CLI is required to validate electrical nets")
+        with tempfile.TemporaryDirectory() as output:
+            netlist = Path(output) / "schematic.xml"
+            subprocess.run(
+                [cli, "sch", "export", "netlist", "--format", "kicadxml",
+                 "--output", str(netlist), str(SCHEMATIC)],
+                check=True, capture_output=True, text=True,
+            )
+            cls.export = ElementTree.parse(netlist).getroot()
+        cls.components = {
+            comp.get("ref"): comp.findtext("value")
+            for comp in cls.export.findall("./components/comp")
+        }
+        cls.nets = {
+            net.get("name").removeprefix("/"): {
+                (node.get("ref"), node.get("pin"))
+                for node in net.findall("node")
+            }
+            for net in cls.export.findall("./nets/net")
+        }
+        cls.open_pins = {
+            (node.get("ref"), node.get("pin"))
+            for net in cls.export.findall("./nets/net")
+            if net.get("name", "").startswith("unconnected-")
+            for node in net.findall("node")
+            if "no_connect" in node.get("pintype", "")
+        }
+
+    def test_all_modules_and_audio_passives_are_in_schematic(self):
+        self.assertEqual(set(self.components), {
+            "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8",
+            "LS1", "T1", "T2", "J1", "J2", "J3",
+            "C1", "C2", "C3", "R1", "R2", "R3", "R4",
+        })
+        for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
+                           ("C2", "4.7nF"), ("C3", "22uF")):
+            with self.subTest(ref=ref):
+                self.assertIn(value, self.components[ref])
+        self.assertTrue((ROOT / "hardware" / "sym-lib-table").is_file())
+        self.assertTrue((ROOT / "hardware" / "RadioRecorder.kicad_sym").is_file())
+
+    def test_gpio_and_module_signals_use_separate_nets(self):
+        expected = {
+            "I2C_SDA": {("U1", "3"), ("U5", "1"), ("U6", "1")},
+            "I2C_SCL": {("U1", "4"), ("U5", "2"), ("U6", "2")},
+            "LOCAL_WS": {("U1", "26"), ("U2", "1")},
+            "LOCAL_BCLK": {("U1", "25"), ("U2", "2")},
+            "LOCAL_DIN": {("U1", "16"), ("U2", "3")},
+            "RADIO_WS": {("U1", "18"), ("U3", "1")},
+            "RADIO_BCLK": {("U1", "10"), ("U3", "2")},
+            "RADIO_DIN": {("U1", "7"), ("U3", "3")},
+            "MIC_BCLK": {("U1", "5"), ("U4", "1")},
+            "MIC_WS": {("U1", "6"), ("U4", "2")},
+            "MIC_SD": {("U1", "11"), ("U4", "3")},
+            "PTT_IN": {("U1", "15"), ("U8", "1")},
+            "LOCAL_SPK_P": {("U2", "8"), ("LS1", "1")},
+            "LOCAL_SPK_N": {("U2", "9"), ("LS1", "2")},
+        }
+        for name, pins in expected.items():
+            with self.subTest(net=name):
+                self.assertEqual(self.nets[name], pins)
+
+    def test_audio_bias_and_isolation_boundaries(self):
+        for pins in ({("C3", "2"), ("T1", "1")},
+                     {("T1", "3"), ("C1", "1")},
+                     {("C1", "2"), ("R1", "1")},
+                     {("R4", "2"), ("T2", "1")}):
+            with self.subTest(pins=pins):
+                self.assertIn(pins, self.nets.values())
+        self.assertEqual(self.nets["ADC_GPIO1"], {
+            ("U1", "23"), ("R1", "2"), ("R2", "2"), ("R3", "1"), ("C2", "1"),
+        })
+        self.assertEqual(self.nets["TX_SPK_P"], {("U3", "8"), ("R4", "1")})
+        self.assertEqual(self.nets["TX_SPK_N"], {("T2", "2"), ("U3", "9")})
+        for ref, pins in (("T1", ("2",)), ("T2", ("3", "4")),
+                          ("C3", ("1",)), ("U8", ("4", "5")),
+                          ("J1", ("3",)), ("J2", ("1", "2", "3", "4")),
+                          ("J3", ("1", "2", "3", "4"))):
+            for pin in pins:
+                with self.subTest(ref=ref, pin=pin):
+                    self.assertIn((ref, pin), self.open_pins)
+        for forbidden in (("U2", "9"), ("U3", "9"), ("T1", "1"),
+                          ("T2", "3"), ("T2", "4"), ("J1", "3")):
+            self.assertNotIn(forbidden, self.nets["ESP_GND"])
+        self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("J1", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("J1", "2")})
+
+    def test_audio_passives_have_visible_wires_not_just_matching_labels(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        spans = re.findall(
+            r'\(wire \(pts \(xy ([\d.]+) ([\d.]+)\) \(xy ([\d.]+) ([\d.]+)\)\)',
+            drawing,
+        )
+        long_wires = [
+            (float(start), float(end), float(y))
+            for start, y, end, other_y in spans
+            if y == other_y and float(end) - float(start) >= 20
+        ]
+        self.assertGreaterEqual(len(long_wires), 4, "RX/TX series components need visible connections")
+        self.assertGreaterEqual(
+            drawing.count("(junction (at "), 2,
+            "The ADC bias/filter branches need visible junctions",
+        )
+
+    def test_functional_blocks_group_the_schematic_components(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        frames = [
+            tuple(map(float, corners))
+            for corners in re.findall(
+                r'\(rectangle \(start ([\d.]+) ([\d.]+)\) '
+                r'\(end ([\d.]+) ([\d.]+)\)', drawing,
+            )
+        ]
+        labels = {
+            name: (float(x), float(y))
+            for name, x, y in re.findall(
+                r'\(text "([^"]+)" \(at ([\d.]+) ([\d.]+) 0\) '
+                r'\(effects \(font \(size 1\.3 1\.3\)\)', drawing,
+            )
+        }
+        parts = {
+            ref: (float(x), float(y))
+            for x, y, ref in re.findall(
+                r'\(symbol \(lib_id "RadioRecorder:[^"]+"\) '
+                r'\(at ([\d.]+) ([\d.]+) 0\).*?'
+                r'\(property "Reference" "([^"]+)"', drawing, re.DOTALL,
+            )
+        }
+        groups = {
+            "ESP32-S3 CAM CARRIER": ("U1",),
+            "LOCAL SPEAKER OUTPUT": ("U2", "LS1"),
+            "RADIO TX ISOLATED AUDIO - PENDING": ("U3", "R4", "T2"),
+            "LOCAL MICROPHONE": ("U4",),
+            "I2C DISPLAY": ("U5",),
+            "I2C CLOCK": ("U6",),
+            "USER CONTROLS": ("U7",),
+            "PTT RELAY - CONTACTS OPEN": ("U8",),
+            "RX AUDIO ADC WORKING CIRCUIT": ("T1", "C1", "R1", "R2", "R3", "C2"),
+            "RADIO CONTACTS / UART - PINOUT TBD": ("J1", "J2", "J3"),
+        }
+        for name, refs in groups.items():
+            with self.subTest(block=name):
+                x, y = labels[name]
+                matching = [
+                    (left, top, right, bottom)
+                    for left, top, right, bottom in frames
+                    if left < x < right and top < y < bottom
+                ]
+                self.assertEqual(len(matching), 1)
+                left, top, right, bottom = matching[0]
+                for ref in refs:
+                    px, py = parts[ref]
+                    self.assertTrue(left < px < right and top < py < bottom, ref)
+
+    def test_pcb_prototype_places_provisional_pth_pads_without_routes(self):
+        self.assertTrue(BOARD.is_file())
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for the PCB placement check")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "f=list(b.GetFootprints())\n"
+            "print(json.dumps({'locations': {x.GetReference(): "
+            "[p.ToMM(x.GetPosition().x),p.ToMM(x.GetPosition().y)] for x in f},"
+            "'pads':{x.GetReference():{a.GetNumber():"
+            "[p.ToMM(a.GetPosition().x),p.ToMM(a.GetPosition().y),"
+            "p.ToMM(a.GetDrillSize().x),a.GetNetname(),a.GetAttribute()==p.PAD_ATTRIB_PTH]"
+            " for a in x.Pads()} for x in f},"
+            "'value_positions':{x.GetReference():p.ToMM(x.Value().GetPosition().y) for x in f},"
+            "'tracks':len(list(b.GetTracks())),"
+            "'width':p.ToMM(b.GetBoardEdgesBoundingBox().GetWidth()),"
+            "'height':p.ToMM(b.GetBoardEdgesBoundingBox().GetHeight())}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        placement = json.loads(result.stdout)
+        self.assertEqual(set(placement["locations"]), set(self.components))
+        pads = placement["pads"]
+        self.assertEqual({ref: len(items) for ref, items in pads.items() if items}, {
+            "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
+            "C1": 2, "C2": 2, "T1": 4, "T2": 4, "J2": 4, "J3": 4,
+        })
+        self.assertTrue(all(info[4] and info[2] == 1 for part in pads.values() for info in part.values()))
+        esp = pads["U1"]
+        self.assertAlmostEqual(esp["21"][0] - esp["1"][0], 25.4)
+        self.assertAlmostEqual(esp["20"][1] - esp["1"][1], 48.26)
+        self.assertAlmostEqual(esp["40"][1] - esp["21"][1], 48.26)
+        for ref in ("R1", "R2", "R3", "R4"):
+            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 12.7)
+        for ref in ("C1", "C2"):
+            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 5.08)
+            self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
+        for ref in ("J2", "J3"):
+            self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
+            self.assertTrue(all(not info[3] for info in pads[ref].values()))
+        for ref in ("T1", "T2"):
+            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 10.16)
+            self.assertAlmostEqual(pads[ref]["3"][1] - pads[ref]["1"][1], 12.7)
+            self.assertTrue(all(not info[3] for info in pads[ref].values()))
+        for ref, pin, net in (
+            ("U1", "23", "/ADC_GPIO1"), ("R1", "2", "/ADC_GPIO1"),
+            ("R2", "2", "/ADC_GPIO1"), ("R3", "1", "/ADC_GPIO1"),
+            ("C2", "1", "/ADC_GPIO1"), ("U1", "1", "/ESP_3V3"),
+            ("R2", "1", "/ESP_3V3"), ("R3", "2", "/ESP_GND"),
+        ):
+            with self.subTest(ref=ref, pin=pin):
+                self.assertEqual(pads[ref][pin][3], net)
+        self.assertEqual(pads["C1"]["2"][3], pads["R1"]["1"][3])
+        self.assertEqual(placement["tracks"], 0)
+        self.assertAlmostEqual(placement["width"], 200, delta=0.1)
+        self.assertAlmostEqual(placement["height"], 140, delta=0.1)
+        places = placement["locations"]
+        self.assertLess(places["U1"][0], places["T1"][0])
+        self.assertLess(places["T1"][0], places["U3"][0])
+        self.assertLess(places["U5"][1], places["U2"][1])
+        self.assertLess(places["U2"][1], places["J2"][1])
+        self.assertIn("PTH PREVIEW ONLY", BOARD.read_text(encoding="utf-8"))
+        preview = BOARD.with_name("RadioRecorder-placement-preview.svg")
+        self.assertTrue(preview.is_file())
+        self.assertGreater(preview.stat().st_size, 1000)
+
+
+if __name__ == "__main__":
+    unittest.main()

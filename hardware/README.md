@@ -1,0 +1,78 @@
+# RadioRecorder KiCad prototípus (rev. A)
+
+Nyisd meg a `RadioRecorder.kicad_pro` fájlt KiCad 10-ben, majd a Schematic Editor
+ikonnal a kapcsolási rajzot, a PCB Editor ikonnal a nyák-előnézetet.
+A helyi `sym-lib-table` és `RadioRecorder.kicad_sym`
+könyvtár a rajzzal együtt szükséges; nem kell külön szimbólumcsomagot telepíteni.
+A rajz újragenerálása:
+`python scripts/generate_kicad_schematic.py` a tároló gyökeréből
+(vagy a telepített PlatformIO Python megfelelő útvonalával). A generátor
+felülírja a kapcsolási rajzot és a szimbólumkönyvtárat: KiCadben végzett későbbi
+kézi módosítás esetén ne futtasd, és ne szerkeszd ugyanazt a nyitott rajzot
+egyszerre külső programból.
+
+Ez **elektromos prototípus-rajz és elhelyezési előnézet**, nem gyártási terv.
+A rajzon az RX T1 → C1 (100 nF) → R1 (10 kΩ) és a TX R4 (470 Ω) → T2
+szakaszok látható vezetékkel vannak összekötve; az előfeszítő R2/R3 és a C2 szűrő a
+`ADC_GPIO1` nevű hálóhoz csatlakozik. Az azonos nevű címkék azonos
+elektromos hálót jelentenek. A feliratos keretek az ESP, a helyi hang,
+a rádiós TX/RX, a mikrofon, az I2C-modulok, a kezelőszervek, a relé és
+a rádiós csatlakozók funkcionális csoportjai; a keret önmagában nem
+elektromos kapcsolat. U1 a két 20 lábas fejléccel
+reprezentált kész ESP32-S3 CAM panel: az SD és az USB/UART0 a modulon található.
+A többi modul szimbóluma **funkcionális**, lábszáma rajzi sorszám, nem
+hitelesített fizikai padkiosztás. A THT ellenállások és kondenzátorok értékei
+szerepelnek, de mechanikai méretük/furatuk még mérendő.
+
+A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
+lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
+A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
+megnyitható, nagyítható elhelyezési nézete.
+A két TRRS breakout teste a megadott 18,4 × 12,6 mm-es méretet követi;
+az ESP szélessége, az OLED/RTC/MAX/relé/mikrofon/speaker mérete és a
+passzívak testmérete **becslés**, nem gyártási adat. A hangszóró `LS1`
+kontúrja csak külső hangszóró helyét szemlélteti, nem beültetendő alkatrész.
+Az U1 két 20 lábas sora a felhasználó által megadott 25,4 mm-es sorközt
+és 2,54 mm-es soron belüli osztást követi. Az R1–R4 furatai 12,70 mm-re,
+a C1/C2 jelölt furatai egyelőre 5,08 mm-re vannak. T1/T2 a megadott
+10,16 × 12,70 mm-es négyfuratos geometriát kapta, de a trafó két
+tekercsének fizikai A/B azonosítása még mérendő, ezért a padjaikhoz
+nem rendeltem elektromos hálót. J2/J3 négy furata a megadott 2,54 mm-es
+rasztert követi, azonban a szélhez viszonyított eltolás csak rajzi
+feltételezés, és **mindegyik érintkező hálója szándékosan üres**.
+Az 1,0 mm-es furat és 1,9 mm-es rézpad minden esetben ideiglenes
+méretezés; ellenőrizni kell a tényleges lábátmérőket és a szigetelési
+közöket. A többi modul továbbra is pad nélküli helyőrző.
+
+Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
+alapján a padokon elnevezett hálókat kapnak; a KiCad légvonalai
+(`ratsnest`) mutatják a tervezett, **még nem vezetett** kapcsolatokat.
+Nincs vezetősáv, via vagy ground pour. A DRC várhatóan nyitott
+kapcsolatokat jelent; ez itt a tervezési szakasz része, nem hiba
+eltüntetésére váró gyártási jóváhagyás. A rajz és a nyák még nem
+szinkronizálható minden modulhoz érvényes footprintekkel;
+a KiCad „Update PCB from Schematic”
+művelet előtt az összes fizikai láb és méret ellenőrzése és a megfelelő
+footprintek hozzárendelése szükséges.
+Az előnézet újragenerálásához a KiCad saját Pythonjával futtasd a
+`scripts/generate_kicad_board.py` fájlt; ez felülírja a nyákfájlt, tehát
+kézi áthelyezések után ne futtasd. A parancs az SVG-előnézetet is frissíti.
+
+Az RX trafó ESP-oldali tekercse, a 100 nF + 10 kΩ jelút, a 10 kΩ / 10 kΩ
+előfeszítés és a 4,7 nF szűrő a GPIO1-re kerül. A rádióoldalon csak
+a C3 jelölt kondenzátor és a T1 egyik *logikai* tekercsvége közti szakasz
+szerepel; sem a rádióoldali visszavezetés, sem a rádiócsatlakozó nem csatlakozik.
+A TX MAX SPK+ → 470 Ω → T2 logikai primer → SPK- tervezési szakasz szerepel,
+de a szekunder nyitott. A rádiós MAX SPK- nem GND. A két TRRS breakout minden
+érintkezője, a relé COM/NO, valamint a külön UART-adatkábel GND-je szándékosan
+nyitott; az UART-vonalak csak külön kábeles üzemmódban használhatók.
+A szimbólumokon látható `X` jelölés ezeknél **ismeretlen, mérésre váró**
+csatlakozást jelent, nem jóváhagyott állandó áramköri lezárást.
+
+Az [elektromos feltételek](../docs/device-gpio-map.md), a
+[mechanikai hiányok](../docs/pcb-mechanical.md) és a
+[rádióoldali biztonsági feltételek](../docs/functional-hardware.md)
+érvényesek. Különösen ellenőrizendő a tényleges ESP-panel lábkiosztása,
+T1/T2 tekercseinek valódi padjai, a két TRRS kábel érintkezői, a relé
+resetkori állapota és a MIC-bias/terhelés. A rádiót a rajz alapján ne
+csatlakoztasd és ebből ne készíts gyártási fájlokat.

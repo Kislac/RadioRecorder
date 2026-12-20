@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "RadioRecorder")(type "KiCad")(uri "${KIPRJMOD}/RadioRecorder.kicad_sym")(options "")(descr "Prototype module symbols; pin numbers require verification"))
+)

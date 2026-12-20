@@ -74,12 +74,35 @@ class IsolatedAudioWiringTests(unittest.TestCase):
                                   ("1. RC", "GPIO41", "GPIO13"), ("3. DIN", "GPIO11", "GPIO15")):
             self.assertIn((pin, local, radio), pins)
 
+    def test_pcb_mechanical_inventory_distinguishes_measured_from_unknown(self):
+        path = WIRING.parent / "pcb-mechanical.md"
+        self.assertTrue(path.is_file())
+        inventory = path.read_text(encoding="utf-8")
+        for detail in ("2,54 mm", "12,70 mm", "5,08-7,62 mm", "10,16 x 12,70 mm",
+                       "18,4 x 12,6 mm", "SLEEVE", "RING2", "RING1", "TIP",
+                       "INMP441", "2x3", "10,16 mm", "nem igazolt"):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, inventory)
+        self.assertIn("(docs/pcb-mechanical.md)",
+                      (WIRING.parent.parent / "README.md").read_text(encoding="utf-8"))
+        for missing in ("1x6 foglalat", "2x3 helyett", "nincs a nyákon", "nincs új vezetősáv"):
+            self.assertIn(missing, inventory)
+
+    def test_rx_adc_is_working_but_radio_contact_mapping_is_unverified(self):
+        gpio_map = (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8")
+        adc_row = next(row for row in gpio_map.splitlines() if row.startswith("| Rádióhang RX trafós ADC-kör"))
+        self.assertIn("600 ohmos leválasztó trafó", adc_row)
+        self.assertIn("működő valós bekötés", adc_row)
+        self.assertIn("rádiókábelhez menő bekötés még nem igazolt", adc_row)
+        self.assertNotIn("ADC-próbakör", adc_row)
+
     def test_gpio_map_lists_component_pins_without_splitting_gain_rows(self):
         gpio_map = (WIRING.parent / "device-gpio-map.md").read_text(encoding="utf-8")
         table = gpio_map.split("## Jelenlegi kiosztás", 1)[1].split("A MAX98357A modulon", 1)[0]
         rows = [row for row in table.splitlines() if row.startswith("| ")]
         self.assertTrue(all(row.count("|") == 4 for row in rows), "Each device needs three columns")
-        self.assertIn("| Eszköz / jel | Alkatrész pinje → bekötés | Kiegészítő információ / állapot |", rows)
+        self.assertEqual([cell.strip() for cell in rows[0].strip("|").split("|")],
+                 ["Eszköz / jel", "Alkatrész pinje → bekötés", "Kiegészítő információ / állapot"])
         self.assertFalse(any(row.startswith("| GAIN_SLOT") for row in rows))
         local = next(row for row in rows if row.startswith("| Helyi MAX98357A"))
         radio = next(row for row in rows if row.startswith("| Második MAX98357A"))

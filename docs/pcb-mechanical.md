@@ -1,0 +1,43 @@
+# RadioRecorder mechanikai alkatrészjegyzék (rev. A, tervezési adatok)
+
+A raszter itt a 2,54 mm-es breadboard osztása. A felhasználó által megadott távolságok
+nem helyettesítik a konkrét alkatrész tolómérős mérését és a lábak folytonossági
+ellenőrzését. Az alábbi értékek **furatközéppontok**, hacsak a sor másként nem jelzi.
+A Cherry Blossom tervében lévő foglalat vagy szitakontúr önmagában nem igazolja,
+hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
+
+| Alkatrész | Fizikai adat / raszter | Forrás és ellenőrzendő részlet |
+| --- | --- | --- |
+| ESP32-S3 CAM fejlesztőpanel | 2 x 20 láb, soronként 2,54 mm; a két sor távolsága a felhasználó szerint **10 raszter = 25,4 mm** | A [panel rajza](ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) a feliratok sorrendjét adja, nem a tényleges lábak folytonossági megfeleltetését. A sorközt beültetés előtt a konkrét panelen is mérni kell; ellenőrizni kell a panel szélességét, az antennát és az USB-túlnyúlást. |
+| Ellenállások, beleértve a TX 470 ohm-ot és az ADC 10 kohm-okat | Lyukon keresztüli (THT); kb. 5 raszter = **12,70 mm** lábtávolság | Felhasználói közelítés; a testhosszt, lábátmérőt és szükséges furatot mérni kell. Az eddigi Cherry 0805 SMD footprint **hibás** ezekhez. |
+| Kondenzátorok, beleértve az ADC 100 nF / 4,7 nF tagjait | THT; kb. 2-3 raszter = **5,08-7,62 mm** lábtávolság | Alkatrészenként külön kell kiválasztani az 5,08 vagy 7,62 mm-es osztást. A testátmérő, polaritás és furatméret nincs megadva; az eddigi 0805 SMD footprint hibás. A rádióoldali 22 uF / legalább 25 V-os bipoláris C3 csak mérésre váró jelölt. |
+| RX T1 és TX T2, megvett EI14 600:600 ohm transzformátorok | THT lábrács: **4 x 5 raszter = 10,16 x 12,70 mm**; a felhasználó szerint a 4 raszternyire levő lábak egy oldalhoz tartoznak | Ez a geometria, nem igazolt pin-számozás. A két külön tekercs végét és az esetleges középleágazásokat mindkét példányon ellenállásméréssel kell kijelölni. Az RX rádióoldali és ESP-oldali tekercse, valamint a TX MAX-oldali és rádióoldali tekercse nem közösíthető. A 600 ohm névleges AC impedancia, nem DC ellenállás. |
+| INMP441-M helyi mikrofon | Hat láb **2x3** elrendezésben; a két sor 4 raszter = **10,16 mm** távol | Felhasználói adat. A soron belüli pinosztás, a nézet és a SCK/WS/SD/L-R/VDD/GND padok **nem igazolt** helye mérendő. A Cherry eddigi egy soros 1x6 foglalata nem illik a modulhoz. |
+| Két darab TRRS breakout (RX és TX) | A [fotón](wiring/TRRS%20Pinout.png) feliratozott panel **18,4 x 12,6 mm**; egy oldalán négy érintkező felülről: `SLEEVE`, `RING2`, `RING1`, `TIP`, a felhasználó szerint **2,54 mm-es** osztással | A pin-sor pontos eltolása a panel széléhez képest, a furatátmérő, a rögzítőfuratok és a kábel tényleges rádióérintkező-kiosztása **nem igazolt**. A breakout sleeve-je nem ESP GND. |
+| Két MAX98357A modul | Helyi és rádiós I2S vezérlés külön; a hét bemeneti felirat sorrendje a [GPIO-térképen](device-gpio-map.md) | Pontos modulméret, furatkiosztás, SPK+/- kimeneti hely és hangszóró/trafo csatlakozás még mérendő. Az eddigi egy 1x7 foglalat csak a bemeneteket ábrázolja, nem a teljes modult. `SPK-` nem GND. |
+| OLED, DS3231 RTC, ROT-1AB enkóder, PTT-relémodul | Funkcionális lábkiosztás a [GPIO-térképen](device-gpio-map.md) | A modulok kontúrja, furatkiosztása, magassága és az OLED/RTC/panel rögzítése még nincs lemérve; a Cherry csatlakozók mechanikai helyőrzők. A relé COM/NO nem ESP GND. |
+| Helyi 4 ohm / 3 W hangszóró | A két kivezetés a helyi MAX `SPK+` és `SPK-` pontjaihoz tartozik | Panelre szerelhetőség, átmérő és rögzítés nincs megadva; a hangszóró lehet külső. |
+
+## Hangút és felülvizsgálati határ
+
+- A GPIO1 ADC-előfeszítő kör a felhasználó szerint a 600 ohmos trafóval **működő valós bekötés**; a Cherry `ADC TEST ONLY` címke és az RX trafó nélküli rajz ennek nem felel meg. Az ADC nyugalmi pontja kb. 1,65 V. A tényleges trafóláb-párok és a rádióhoz menő csatlakozás külön ellenőrzendők; működő ADC-ből nem következik jóváhagyott rádióoldali bekötés.
+- RX tervezési kapcsolat: rádió oldali 2,5 mm SPK tip -> külön soros, megfelelően méretezett DC-blokkoló C3 -> T1 egyik **kimért** teljes tekercse -> ugyanazon SPK sleeve; a másik tekercs -> ADC C1 (100 nF), 10 kohm soros ellenállás, 10 kohm / 10 kohm előfeszítés és 4,7 nF szűrő -> GPIO1, visszavezetés kizárólag ESP GND-re. A C3 értéke és a rádió szintje még nem igazolt.
+- TX tervezési kapcsolat: a külön rádiós MAX `SPK+` -> 470 ohm -> T2 egyik **kimért** teljes tekercse -> ugyanazon MAX `SPK-`. A másik tekercs és a MIC-bias/leválasztás a [TX próbajegyzet](functional-hardware.md#leválasztott-rádiós-hangutak---tervezési-rajzok-nem-kész-bekötés) szerint mérendő; nincs jóváhagyott közvetlen rádió-MIC kapcsolat. A PTT-relé COM/NO külön áramkör.
+- A két TRRS breakoutot RX és TX helynek szánjuk; a `TIP/RING1/RING2/SLEEVE` -> konkrét 2,5/3,5 mm rádióérintkező és a közös PTT-viselkedés megfeleltetése **nem igazolt**. Ne kösd át e két breakout sleeve-jét ESP GND-re, és ne csatlakoztasd egyszerre a programozókábel adat-GND-jét a galvanikusan leválasztott hangút mellé.
+
+Gyártás előtt: minden beültetendő modulról méretezett, felülnézeti fotó vagy
+adatlap, pin-1 jelölés, furatátmérő és panelmagasság kell; T1/T2 tekercspárok
+folytonosságmérése; a TRRS-kábel érintkezőinek kimérése a rádiótól lecsatlakoztatva.
+Addig a Cherry kapcsolási rajz és a mechanikai helyek csak ellenőrzendő prototípusok,
+nyákútvonalat vagy gyártási Gerbert nem szabad véglegesnek tekinteni.
+
+A Cherry terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett ideiglenes
+12,70 mm-es THT ellenállás- és 5,08 mm-es THT kondenzátor-padok vannak (utóbbiak
+alkatrészenként igazolandók); a két trafó és a két TRRS breakout csak a kapcsolási
+rajzon szerepel, **nincs a nyákon**, amíg a tekercslábak és a breakout padközepek
+nem ismertek. A mikrofon fizikai helyén még a korábbi 1x6 foglalat van a megadott
+2x3 helyett, mert a valódi hat funkció és a két sor hat padjának megfeleltetése
+nem ismert. A MAX modulok hangszóró-kimenete csak rajzi, mérendő kivezetés;
+a helyi hangszóró és a rádióoldali TRRS érintkezők nincsenek még bekötve.
+A nyákon szándékosan nincs új vezetősáv; a maradék unrouted hibák nem a kapcsolási
+rajz igazolását jelentik.
