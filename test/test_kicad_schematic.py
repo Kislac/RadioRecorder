@@ -219,7 +219,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual({ref: len([number for number in items if number]) for ref, items in pads.items() if items}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "T1": 4, "T2": 4, "J2": 4, "J3": 4,
-            "U2": 9, "U3": 9, "U4": 6,
+            "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
         })
         self.assertTrue(all(info[4] and info[2] == 1
                             for part in pads.values() for number, info in part.items() if number))
@@ -236,8 +236,8 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
             self.assertTrue(all(info[3].startswith("unconnected-") for info in pads[ref].values()))
         for ref in ("T1", "T2"):
-            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 10.16)
-            self.assertAlmostEqual(pads[ref]["3"][1] - pads[ref]["1"][1], 12.7)
+            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 7.2)
+            self.assertAlmostEqual(pads[ref]["3"][1] - pads[ref]["1"][1], 10.8)
         for ref, pin, net in (
             ("U1", "23", "/ADC_GPIO1"), ("R1", "2", "/ADC_GPIO1"),
             ("R2", "2", "/ADC_GPIO1"), ("R3", "1", "/ADC_GPIO1"),
@@ -336,7 +336,8 @@ class KiCadSchematicTests(unittest.TestCase):
             "round(p.ToMM(a.GetPosition().y-x.GetPosition().y),3),"
             "p.ToMM(a.GetDrillSize().x),a.GetNetname()] for a in x.Pads()}\n"
             "def models(x):\n"
-            " return [[m.m_Filename,m.m_Offset.z,m.m_Rotation.x,m.m_Rotation.y,"
+            " return [[m.m_Filename,m.m_Offset.x,m.m_Offset.y,m.m_Offset.z,"
+            "m.m_Rotation.x,m.m_Rotation.y,"
             "m.m_Rotation.z] for m in x.Models()]\n"
             "print(json.dumps({'id':f.GetFPIDAsString(),'board':pads(f),'lib':pads(lib),"
             "'board_models':models(f),'lib_models':models(lib),"
@@ -372,7 +373,92 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(len(actual["board_models"]), 1)
         model = actual["board_models"][0]
         self.assertTrue(model[0].endswith("Freenove_ESP32-S3-WROOM-CAM_with_OV2640_Headers.step"))
-        self.assertEqual(model[1:], [4, -90, 0, 90])
+        self.assertEqual(model[1:], [0, 0, 4, -90, 0, 90])
+
+    def test_display_clock_encoder_and_four_pin_transformers(self):
+        footprints = {
+            "U5": ("OLED_096_4Pin", {"3": (-3.81, -11.58), "4": (-1.27, -11.58),
+                                      "2": (1.27, -11.58), "1": (3.81, -11.58)},
+                   "OLED-128x64-0.96.step"),
+            "U6": ("DS3231_RTC_6Pin", {"4": (2.8, -6.35), "3": (2.8, -3.81),
+                                        "1": (2.8, -1.27), "2": (2.8, 1.27),
+                                        "5": (2.8, 3.81), "6": (2.8, 6.35)},
+                   "DS3231 RTC.step"),
+            "U7": ("KY040_Upright_5Pin", {"5": (-5.08, 0), "4": (-2.54, 0),
+                                          "3": (0, 0), "2": (2.54, 0),
+                                          "1": (5.08, 0)},
+                   "KY-040 Rotary Encoder.STEP"),
+            "T1": ("EI14_4Pin_Prototype", {"1": (-3.6, -5.4), "2": (3.6, -5.4),
+                                            "3": (-3.6, 5.4), "4": (3.6, 5.4)},
+                   "EI14_YELLOW.stp"),
+            "T2": ("EI14_4Pin_Prototype", {"1": (-3.6, -5.4), "2": (3.6, -5.4),
+                                            "3": (-3.6, 5.4), "4": (3.6, 5.4)},
+                   "EI14_YELLOW.stp"),
+        }
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for module footprint checks")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "items={}\n"
+            "for ref,name in json.loads(sys.argv[3]).items():\n"
+            " f=next(x for x in b.GetFootprints() if x.GetReference()==ref)\n"
+            " lib=p.FootprintLoad(sys.argv[2],name)\n"
+            " def pads(x):\n"
+            "  return {a.GetNumber():[round(p.ToMM(a.GetPosition().x-x.GetPosition().x),2),"
+            "round(p.ToMM(a.GetPosition().y-x.GetPosition().y),2),"
+            "a.GetNetname(),a.GetAttribute()==p.PAD_ATTRIB_PTH] "
+            "for a in x.Pads() if a.GetNumber()}\n"
+            " def models(x):\n"
+            "  return [[m.m_Filename,m.m_Offset.x,m.m_Offset.y,m.m_Offset.z,"
+            "m.m_Rotation.x,m.m_Rotation.y,"
+            "m.m_Rotation.z] for m in x.Models()]\n"
+            " items[ref]={'id':f.GetFPIDAsString(),'board':pads(f),'lib':pads(lib),"
+            "'board_models':models(f),'lib_models':models(lib),"
+            "'board_attr':f.GetAttributes(),'lib_attr':lib.GetAttributes()}\n"
+            "print(json.dumps(items))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty"),
+             json.dumps({ref: name for ref, (name, _, _) in footprints.items()})],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        nets = {
+            (ref, pin): name
+            for name, nodes in self.nets.items()
+            for ref, pin in nodes
+        }
+        transforms = {
+            "U5": [34.33, 4.37, 4, 0, 0, 0],
+            "U6": [0, 0, 20, 180, 90, 0],
+            "U7": [10.08, 0, 4, 0, 90, 0],
+            "T1": [0, 0, 5, 0, 0, 0],
+            "T2": [0, 0, 5, 0, 0, 0],
+        }
+        for ref, (name, pads, model_name) in footprints.items():
+            with self.subTest(ref=ref):
+                component = next(comp for comp in self.export.findall("./components/comp")
+                                 if comp.get("ref") == ref)
+                self.assertEqual(component.findtext("footprint"),
+                                 "RadioRecorder_Modules:" + name)
+                item = actual[ref]
+                self.assertEqual(item["id"], "RadioRecorder_Modules:" + name)
+                self.assertEqual(item["board_attr"], item["lib_attr"])
+                self.assertEqual(set(item["board"]), set(pads))
+                self.assertEqual(set(item["lib"]), set(pads))
+                for number, (x, y) in pads.items():
+                    self.assertEqual(item["board"][number][:2], [x, y])
+                    self.assertEqual(item["lib"][number][:2], [x, y])
+                    self.assertTrue(item["board"][number][3])
+                    self.assertEqual(item["board"][number][2].removeprefix("/"),
+                                     nets[(ref, number)])
+                self.assertEqual(item["board_models"], item["lib_models"])
+                self.assertEqual(len(item["board_models"]), 1)
+                self.assertTrue(item["board_models"][0][0].endswith(model_name))
+                self.assertEqual(item["board_models"][0][1:], transforms[ref])
 
 
 if __name__ == "__main__":

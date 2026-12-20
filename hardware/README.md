@@ -20,8 +20,9 @@ a rádiós TX/RX, a mikrofon, az I2C-modulok, a kezelőszervek, a relé és
 a rádiós csatlakozók funkcionális csoportjai; a keret önmagában nem
 elektromos kapcsolat. U1 a két 20 lábas fejléccel
 reprezentált kész ESP32-S3 CAM panel: az SD és az USB/UART0 a modulon található.
-A MAX-ok és a mikrofon kivételével a modulok szimbóluma **funkcionális**,
-lábszáma rajzi sorszám, nem hitelesített fizikai padkiosztás.
+A MAX-ok, a mikrofon, az OLED, az RTC és az enkóder kivételével a modulok
+szimbóluma **funkcionális**, lábszáma rajzi sorszám, nem hitelesített fizikai
+padkiosztás.
 A THT ellenállások és kondenzátorok értékei
 szerepelnek, de mechanikai méretük/furatuk még mérendő.
 
@@ -37,27 +38,40 @@ forrasztott tüskesort felülről GND/VDD/SD és L/R/WS/SCK sorok követik.
 A mikrofon alatti akusztikus nyílás szabad
 hangútját és a 4 mm-es modellmagasságot a beültetett hardveren ellenőrizni kell.
 
+Az U5 OLED, U6 RTC és U7 enkóder is saját furatos footprintöt és STEP-modellt
+kapott. Az OLED valós tűsora kijelző felől balról **VCC/GND/SCK/SDA**;
+a STEP feliratában a VCC és GND fordított, tehát a modellre nyomtatott
+jelölés **nem bekötési útmutató**. Az RTC hat lába elemtartó felől, bal oldali
+tűsorban felülről **GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű
+szándékosan nyitott. Az enkóder tűsora a STEP szerint CLK/DT/SW/+/GND;
+az RTC és az enkóder állítva kerül a nyákra. A modellek beültetési magassága
+és tényleges rögzítése még fizikai próbát igényel.
+
 A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
 lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
 megnyitható, nagyítható elhelyezési nézete.
 A két TRRS breakout teste a megadott 18,4 × 12,6 mm-es méretet követi;
-az OLED/RTC/relé/speaker mérete és a
+az RTC/relé/speaker és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete **becslés**, nem gyártási adat. A hangszóró `LS1`
 kontúrja csak külső hangszóró helyét szemlélteti, nem beültetendő alkatrész.
 Az U1 két 20 lábas sora a felhasználó által megadott és a STEP-ben is látható
 25,4 mm-es sorközt és 2,54 mm-es soron belüli osztást követi; a STEP
 paneltest 28,2 × 51,26 mm, az antennarész túlnyúlik rajta. Az R1–R4 furatai 12,70 mm-re,
 a C1/C2 jelölt furatai egyelőre 5,08 mm-re vannak. T1/T2 a megadott
-10,16 × 12,70 mm-es négyfuratos geometriát kapta, de a trafó két
-tekercsének fizikai A/B azonosítása még mérendő, ezért a padjaikhoz
-nem rendeltem elektromos hálót. J2/J3 négy furata a megadott 2,54 mm-es
+korábbi raszterbecslés helyett a felhasználó által kimért **7,2 × 10,8 mm-es**
+négyfuratos geometriát kapta. A rajzi logikai A/B lábak hálói a nyákra
+kerültek, de a valódi tekercspárok és a fizikai A/B sorrend **még mérendő**.
+Az EI14 3D-modell öt tűs, a saját négytűs trafóval nem egyezik: csak
+szemléltetés, a lábakat kizárólag a négypadú footprint szerint kell fúrni.
+J2/J3 négy furata a megadott 2,54 mm-es
 rasztert követi, azonban a szélhez viszonyított eltolás csak rajzi
 feltételezés, és **mindegyik érintkező hálója szándékosan üres**.
-Az 1,0 mm-es furat és 1,9 mm-es rézpad minden esetben ideiglenes
-méretezés; ellenőrizni kell a tényleges lábátmérőket és a szigetelési
-közöket. Az ESP, a MAX-ok és a mikrofon már valódi furatos footprintöt kapott; a
-többi modul továbbra is helyőrző.
+Az elektromos padok 1,0 mm-es furata és 1,9 mm-es rézfelülete ideiglenes
+méretezés; az OLED négy szerelőfurata 2,1 mm-es, a STEP-ben 2 mm-esnek
+modellezett furatokat követi. Ellenőrizni kell a tényleges lábátmérőket és a szigetelési
+közöket. Az ESP, a MAX-ok, a mikrofon, az OLED, az RTC és az enkóder
+furatos footprintöt kapott; a többi modul továbbra is helyőrző.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
 alapján a padokon elnevezett hálókat kapnak; a KiCad légvonalai

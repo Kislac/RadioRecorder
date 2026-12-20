@@ -4970,7 +4970,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:EI14_4Pin_Prototype"
 			(at 167.64 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -6190,7 +6190,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:OLED_096_4Pin"
 			(at 233.68 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -6284,7 +6284,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:DS3231_RTC_6Pin"
 			(at 299.72 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -6384,7 +6384,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:EI14_4Pin_Prototype"
 			(at 299.72 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -6666,7 +6666,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:KY040_Upright_5Pin"
 			(at 370.84 86.36 0)
 			(hide yes)
 			(show_name no)

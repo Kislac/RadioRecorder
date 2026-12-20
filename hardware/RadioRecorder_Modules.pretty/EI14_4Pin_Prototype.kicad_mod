@@ -1,0 +1,127 @@
+(footprint "EI14_4Pin_Prototype"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -12.5 0)
+		(layer "F.SilkS")
+		(uuid "f313d374-22b4-4958-ac65-a622964a712f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "EI14_4Pin_Prototype"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "9482b3fe-1b69-4f64-91f8-1a0eab10934c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "260718ca-4760-4635-a85c-7282eed784bb")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "47633195-eb01-485f-a8d4-fd9bc74205d6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -7.75 -6.63)
+		(end 7.75 6.63)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "218e5611-694c-4330-9b2b-364bdb06fafc")
+	)
+	(fp_rect
+		(start -8.5 -7.3)
+		(end 8.5 7.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "c947c9d4-3efe-4db2-87b7-69b565cdf34a")
+	)
+	(fp_rect
+		(start -7.75 -6.63)
+		(end 7.75 6.63)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "2b7c2a21-0506-46cd-b970-01d36dbf6e82")
+	)
+	(pad "1" thru_hole circle
+		(at -3.6 -5.4)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "d66e8a1a-1213-413c-849f-a24f95d3f3d7")
+	)
+	(pad "2" thru_hole circle
+		(at 3.6 -5.4)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "c005f518-d011-4731-91aa-97774415aca6")
+	)
+	(pad "3" thru_hole circle
+		(at -3.6 5.4)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "850d2567-acf5-455d-b194-d0c0adcff201")
+	)
+	(pad "4" thru_hole circle
+		(at 3.6 5.4)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "a44f6f77-f0f5-4ec9-baa6-c5123291c22b")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d_models/EI14_YELLOW.stp"
+		(offset
+			(xyz 0 0 5)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

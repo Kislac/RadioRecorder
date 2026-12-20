@@ -1,0 +1,160 @@
+(footprint "OLED_096_4Pin"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -13 0)
+		(layer "F.SilkS")
+		(uuid "e307b7de-75e0-4237-a02a-79955d7a318e")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "OLED_096_4Pin"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "e6cf983b-2686-4fb9-a8ed-dccc529998d0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "b07cb576-8d21-4072-8c1b-29dea34fb204")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "622c67e2-4036-43a8-b482-42e78882a54d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -13.34 -13.93)
+		(end 13.34 13.93)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "eea9c871-099f-41b0-bf41-f6b5f424dd17")
+	)
+	(fp_rect
+		(start -14.5 -15)
+		(end 14.5 15)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "2130d7cb-64db-4617-903e-d1f046923f61")
+	)
+	(fp_rect
+		(start -13.34 -13.93)
+		(end 13.34 13.93)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "51bc79de-0d78-458b-9bf2-81ca9e1e7acc")
+	)
+	(fp_text user "VCC GND SCK SDA"
+		(at 0 -16.3)
+		(layer "F.SilkS")
+		(effects (font (size 0.8 0.8) (thickness 0.12)))
+	)
+	(pad "" np_thru_hole circle
+		(at -11.55 -11.43)
+		(size 2.1 2.1)
+		(drill 2.1)
+		(layers "*.Cu")
+		(uuid "254572ce-dde5-4171-acd2-a4c15881a5b9")
+	)
+	(pad "" np_thru_hole circle
+		(at -11.55 12.13)
+		(size 2.1 2.1)
+		(drill 2.1)
+		(layers "*.Cu")
+		(uuid "1e7a803d-ef3d-4418-9f9a-04169afc6b36")
+	)
+	(pad "" np_thru_hole circle
+		(at 11.55 -11.43)
+		(size 2.1 2.1)
+		(drill 2.1)
+		(layers "*.Cu")
+		(uuid "6e70a53d-92bb-4f19-ad2f-d87398f8f86c")
+	)
+	(pad "" np_thru_hole circle
+		(at 11.55 12.13)
+		(size 2.1 2.1)
+		(drill 2.1)
+		(layers "*.Cu")
+		(uuid "1f86bd45-32d0-42a4-8210-9b6aac6c9137")
+	)
+	(pad "1" thru_hole circle
+		(at 3.81 -11.58)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "3c19f213-496d-4bea-93c3-6cd237d1c4fd")
+	)
+	(pad "2" thru_hole circle
+		(at 1.27 -11.58)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "a1024f7e-9770-47bd-8649-6c733095109e")
+	)
+	(pad "3" thru_hole circle
+		(at -3.81 -11.58)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "5972c2b5-f03e-4ba0-8a5a-a598d0948f5c")
+	)
+	(pad "4" thru_hole circle
+		(at -1.27 -11.58)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "a5d83d7d-2b56-4ec4-a319-9a5dff483e55")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d_models/display-oled-ssd1306-de-0-96-1.snapshot.6/OLED-128x64-0.96.step"
+		(offset
+			(xyz 34.33 4.37 4)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
