@@ -1,0 +1,122 @@
+(footprint "Speaker_Output_1x02"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "05f65d3f-8b5a-40fe-99ac-59c4a5abbfdd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Speaker_Output_1x02"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "74523f35-43e8-4db8-a0d0-54f8f6bb7669")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "478bb981-442c-4b0f-a37e-13eefdee5dae")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "68a2112a-3157-4aee-b25c-87ad993e9263")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.35 -2.65)
+		(end 1.35 2.65)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "b430ebba-4a25-42a6-99a2-eb9e36fa2705")
+	)
+	(fp_rect
+		(start -2.049999 -3.25)
+		(end 6.5 3.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "bc7df3fd-d188-4340-81cc-2bb724b507d6")
+	)
+	(fp_text user "SPK+"
+		(at 4.2 -1.27 0)
+		(layer "F.SilkS")
+		(uuid "f3150b88-f88a-4481-a7d6-6eb9a49d6c9f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "SPK-"
+		(at 4.2 1.27 0)
+		(layer "F.SilkS")
+		(uuid "2b8a8a7e-cc2b-4dde-9a48-582fabb7abd1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 0 -1.27)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "5e0eb697-b98c-4eb2-b3cd-9c0e8cecec33")
+	)
+	(pad "2" thru_hole circle
+		(at 0 1.27)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "d59e6ceb-85cf-4fbd-94e2-981ebe42cbc9")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1667,7 +1667,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "PTT_RELAY_MODULE"
+	(symbol "PTT_RELAY_HEADER"
 		(pin_numbers
 			(hide yes)
 		)
@@ -1676,7 +1676,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U"
+		(property "Reference" "J"
 			(at 0 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1686,7 +1686,7 @@
 				)
 			)
 		)
-		(property "Value" "PTT_RELAY_MODULE"
+		(property "Value" "PTT_RELAY_HEADER"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1729,7 +1729,7 @@
 				)
 			)
 		)
-		(symbol "PTT_RELAY_MODULE_0_1"
+		(symbol "PTT_RELAY_HEADER_0_1"
 			(rectangle
 				(start -10.16 7.62)
 				(end 10.16 -7.62)
@@ -1742,11 +1742,11 @@
 				)
 			)
 		)
-		(symbol "PTT_RELAY_MODULE_1_1"
+		(symbol "PTT_RELAY_HEADER_1_1"
 			(pin passive line
 				(at -12.7 5.08 0)
 				(length 2.54)
-				(name "IN"
+				(name "IN1"
 					(effects
 						(font
 							(size 1 1)
@@ -1800,7 +1800,7 @@
 			(pin passive line
 				(at -12.7 -2.54 0)
 				(length 2.54)
-				(name "COM"
+				(name "IN2"
 					(effects
 						(font
 							(size 1 1)
@@ -1808,24 +1808,6 @@
 					)
 				)
 				(number "4"
-					(effects
-						(font
-							(size 1 1)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -12.7 -5.08 0)
-				(length 2.54)
-				(name "NO"
-					(effects
-						(font
-							(size 1 1)
-						)
-					)
-				)
-				(number "5"
 					(effects
 						(font
 							(size 1 1)
@@ -2141,7 +2123,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "SPEAKER"
+	(symbol "SPEAKER_HEADER"
 		(pin_numbers
 			(hide yes)
 		)
@@ -2150,7 +2132,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "LS"
+		(property "Reference" "J"
 			(at 0 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2160,7 +2142,7 @@
 				)
 			)
 		)
-		(property "Value" "SPEAKER"
+		(property "Value" "SPEAKER_HEADER"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2203,7 +2185,7 @@
 				)
 			)
 		)
-		(symbol "SPEAKER_0_1"
+		(symbol "SPEAKER_HEADER_0_1"
 			(rectangle
 				(start -10.16 7.62)
 				(end 10.16 -7.62)
@@ -2216,11 +2198,11 @@
 				)
 			)
 		)
-		(symbol "SPEAKER_1_1"
+		(symbol "SPEAKER_HEADER_1_1"
 			(pin passive line
 				(at -12.7 5.08 0)
 				(length 2.54)
-				(name "+"
+				(name "SPK+"
 					(effects
 						(font
 							(size 1 1)
@@ -2238,7 +2220,7 @@
 			(pin passive line
 				(at -12.7 2.54 0)
 				(length 2.54)
-				(name "-"
+				(name "SPK-"
 					(effects
 						(font
 							(size 1 1)

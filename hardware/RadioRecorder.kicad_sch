@@ -1675,7 +1675,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RadioRecorder:PTT_RELAY_MODULE"
+		(symbol "RadioRecorder:PTT_RELAY_HEADER"
 			(pin_numbers
 				(hide yes)
 			)
@@ -1684,7 +1684,7 @@
 			(on_board yes)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
+			(property "Reference" "J"
 				(at 0 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1694,7 +1694,7 @@
 					)
 				)
 			)
-			(property "Value" "PTT_RELAY_MODULE"
+			(property "Value" "PTT_RELAY_HEADER"
 				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1737,7 +1737,7 @@
 					)
 				)
 			)
-			(symbol "PTT_RELAY_MODULE_0_1"
+			(symbol "PTT_RELAY_HEADER_0_1"
 				(rectangle
 					(start -10.16 7.62)
 					(end 10.16 -7.62)
@@ -1750,11 +1750,11 @@
 					)
 				)
 			)
-			(symbol "PTT_RELAY_MODULE_1_1"
+			(symbol "PTT_RELAY_HEADER_1_1"
 				(pin passive line
 					(at -12.7 5.08 0)
 					(length 2.54)
-					(name "IN"
+					(name "IN1"
 						(effects
 							(font
 								(size 1 1)
@@ -1808,7 +1808,7 @@
 				(pin passive line
 					(at -12.7 -2.54 0)
 					(length 2.54)
-					(name "COM"
+					(name "IN2"
 						(effects
 							(font
 								(size 1 1)
@@ -1816,24 +1816,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1 1)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -12.7 -5.08 0)
-					(length 2.54)
-					(name "NO"
-						(effects
-							(font
-								(size 1 1)
-							)
-						)
-					)
-					(number "5"
 						(effects
 							(font
 								(size 1 1)
@@ -2149,7 +2131,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RadioRecorder:SPEAKER"
+		(symbol "RadioRecorder:SPEAKER_HEADER"
 			(pin_numbers
 				(hide yes)
 			)
@@ -2158,7 +2140,7 @@
 			(on_board yes)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "LS"
+			(property "Reference" "J"
 				(at 0 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2168,7 +2150,7 @@
 					)
 				)
 			)
-			(property "Value" "SPEAKER"
+			(property "Value" "SPEAKER_HEADER"
 				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2211,7 +2193,7 @@
 					)
 				)
 			)
-			(symbol "SPEAKER_0_1"
+			(symbol "SPEAKER_HEADER_0_1"
 				(rectangle
 					(start -10.16 7.62)
 					(end 10.16 -7.62)
@@ -2224,11 +2206,11 @@
 					)
 				)
 			)
-			(symbol "SPEAKER_1_1"
+			(symbol "SPEAKER_HEADER_1_1"
 				(pin passive line
 					(at -12.7 5.08 0)
 					(length 2.54)
-					(name "+"
+					(name "SPK+"
 						(effects
 							(font
 								(size 1 1)
@@ -2246,7 +2228,7 @@
 				(pin passive line
 					(at -12.7 2.54 0)
 					(length 2.54)
-					(name "-"
+					(name "SPK-"
 						(effects
 							(font
 								(size 1 1)
@@ -3143,24 +3125,32 @@
 		(uuid "b9e08cf2-de53-5ef8-b1fe-e9c4949e20a5")
 	)
 	(no_connect
-		(at 358.14 137.16)
-		(uuid "08b4a7dc-be75-5883-94dd-9bcdb7ed7a68")
-	)
-	(no_connect
 		(at 63.5 100.33)
 		(uuid "0c19cf2c-0810-58aa-bb25-1c80dfdd2d28")
+	)
+	(wire
+		(pts (xy 63.5 69.85) (xy 58.42 69.85))
+		(stroke (width 0) (type default))
+		(uuid "a4c65b4b-8743-4472-8b5a-acdd87dbbdc2")
+	)
+	(label "PTT_IN2"
+		(at 58.42 69.85 180)
+		(effects (font (size 1 1)) (justify right bottom))
+		(uuid "9d1c6f81-d2d0-429b-bcb7-10026f1c818e")
+	)
+	(wire
+		(pts (xy 358.14 134.62) (xy 353.06 134.62))
+		(stroke (width 0) (type default))
+		(uuid "0d62cee9-b853-4706-a3d2-8f8c616890e5")
+	)
+	(label "PTT_IN2"
+		(at 353.06 134.62 180)
+		(effects (font (size 1 1)) (justify right bottom))
+		(uuid "c9ed86f2-6777-412a-9492-9dc877156746")
 	)
 	(no_connect
 		(at 287.02 133.35)
 		(uuid "1350fac6-07d3-54ce-832e-1826c3a9995e")
-	)
-	(no_connect
-		(at 63.5 69.85)
-		(uuid "13ac7d2a-0f56-54ad-8670-65d73196b3fe")
-	)
-	(no_connect
-		(at 358.14 134.62)
-		(uuid "1a344eb9-33c4-57b6-967e-e71851294e0e")
 	)
 	(no_connect
 		(at 63.5 226.06)
@@ -4893,7 +4883,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 			(at 261.62 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -5266,7 +5256,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 			(at 304.8 180.34 0)
 			(hide yes)
 			(show_name no)
@@ -5746,7 +5736,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 			(at 304.8 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -5793,7 +5783,7 @@
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:SPEAKER")
+		(lib_id "RadioRecorder:SPEAKER_HEADER")
 		(at 233.68 38.1 0)
 		(unit 1)
 		(body_style 1)
@@ -5803,7 +5793,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6e7c67c7-a9d6-5e8c-881f-1b112382a125")
-		(property "Reference" "LS1"
+		(property "Reference" "J4"
 			(at 233.68 29.21 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5813,7 +5803,7 @@
 				)
 			)
 		)
-		(property "Value" "4 ohm / 3 W"
+		(property "Value" "LOCAL SPEAKER 2-PIN"
 			(at 233.68 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5823,7 +5813,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Speaker_Output_1x02"
 			(at 233.68 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5874,14 +5864,14 @@
 		(instances
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "LS1")
+					(reference "J4")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:PTT_RELAY_MODULE")
+		(lib_id "RadioRecorder:PTT_RELAY_HEADER")
 		(at 370.84 132.08 0)
 		(unit 1)
 		(body_style 1)
@@ -5891,7 +5881,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9d120cd3-9cc2-5966-bb66-e450c727cf38")
-		(property "Reference" "U8"
+		(property "Reference" "J5"
 			(at 370.84 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5901,7 +5891,7 @@
 				)
 			)
 		)
-		(property "Value" "RELC-1CH-5V-UNI"
+		(property "Value" "RELC-2CH-5V CONTROL"
 			(at 370.84 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5911,7 +5901,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Relay_Control_1x04"
 			(at 370.84 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -5942,7 +5932,7 @@
 				)
 			)
 		)
-		(property "Review" "Contacts OPEN; boot default and module polarity need physical test"
+		(property "Review" "External contacts; both active-LOW inputs need boot/reset and 3.3V-HIGH tests"
 			(at 370.84 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -5956,9 +5946,6 @@
 		(pin "1"
 			(uuid "a69722d3-e210-4a59-895a-c33e9203d825")
 		)
-		(pin "5"
-			(uuid "8d98c949-aac2-451f-82ee-e9109ad13105")
-		)
 		(pin "4"
 			(uuid "7a8643af-d482-4bcd-bb16-4b4d718c6dfb")
 		)
@@ -5971,7 +5958,7 @@
 		(instances
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "U8")
+					(reference "J5")
 					(unit 1)
 				)
 			)
@@ -6478,7 +6465,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Bipolar_Radial_D5_P5.08_Provisional"
 			(at 121.92 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -6752,7 +6739,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 			(at 233.68 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -6840,7 +6827,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Ceramic_THT_P5.08_Provisional"
 			(at 222.25 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -6917,7 +6904,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "RadioRecorder_Modules:Ceramic_THT_P5.08_Provisional"
 			(at 345.44 180.34 0)
 			(hide yes)
 			(show_name no)

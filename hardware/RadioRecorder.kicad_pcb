@@ -1036,7 +1036,7 @@
 			(drill 1)
 			(layers "*.Cu")
 			(remove_unused_layers no)
-			(net "unconnected-(U1-GPIO12-Pad17)")
+			(net "/PTT_IN2")
 			(pinfunction "GPIO12_17")
 			(pintype "passive+no_connect")
 			(uuid "0f47c079-01ac-46a8-94cf-1d9cca819b14")
@@ -1906,7 +1906,7 @@
 			)
 		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Bipolar_Radial_D5_P5.08_Provisional"
 		(layer "F.Cu")
 		(uuid "4dd7a261-0651-4053-835d-d4caee76d2c4")
 		(at 74 112)
@@ -1922,7 +1922,7 @@
 		)
 		(property "Value" "22uF >=25V bipolar CANDIDATE"
 			(at 0 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "3aba675c-ba04-4048-8094-c902105af929")
 			(effects
 				(font
@@ -1963,45 +1963,55 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -5.5 -4.5)
-			(end 5.5 -4.5)
+		(fp_rect
+			(start -4.099999 -3.1)
+			(end 4.099999 3.1)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "ceec9d25-c58e-405a-8381-a49cf265e250")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "55b59ad5-105a-4c8c-ab41-5c850c0fc012")
 		)
-		(fp_line
-			(start -5.5 4.5)
-			(end -5.5 -4.5)
+		(fp_circle
+			(center 0 0)
+			(end 2.5 0)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "8a4fa5ca-f52a-4dd4-af2a-e9afb867ebb5")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "17252bc4-6e54-49fe-a4fd-7ecf65821090")
 		)
-		(fp_line
-			(start 5.5 -4.5)
-			(end 5.5 4.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
+		(fp_text user "NP"
+			(at 0 -3.9 0)
 			(layer "F.SilkS")
-			(uuid "805953e8-9e15-418d-b14d-538d9dc77292")
+			(uuid "b4c5b2e8-2f19-4bdc-b790-3bb1b08a9562")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
 		)
-		(fp_line
-			(start 5.5 4.5)
-			(end -5.5 4.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "5880a9a2-69a0-441f-8708-d2a75f5bd780")
+		(pad "1" thru_hole circle
+			(at -2.54 0)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(uuid "683bd006-8db3-4c09-853a-adc60b1e7ff9")
+		)
+		(pad "2" thru_hole circle
+			(at 2.54 0)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "Net-(T1-A1)")
+			(uuid "abe3392f-3326-4abd-8411-bbf98a613743")
 		)
 		(embedded_fonts no)
 	)
@@ -2345,7 +2355,7 @@
 			)
 		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Ceramic_THT_P5.08_Provisional"
 		(layer "F.Cu")
 		(uuid "8d57daf8-fd28-4615-9721-edd5de67b3ec")
 		(at 87 127)
@@ -2402,45 +2412,27 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -4 -2.5)
-			(end 4 -2.5)
+		(fp_rect
+			(start -3.85 -2.25)
+			(end 3.85 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "175c09f8-9748-4893-9e47-77d307e68235")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "bb8e82fb-4afd-4dd1-b6db-c7ec35a55602")
 		)
-		(fp_line
-			(start -4 2.5)
-			(end -4 -2.5)
+		(fp_rect
+			(start -1.35 -1.5)
+			(end 1.35 1.5)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "b8970eed-19e8-4c4e-963a-ad1fbeb69250")
-		)
-		(fp_line
-			(start 4 -2.5)
-			(end 4 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "e97432d2-7f91-4098-a4c2-a5670ed1b9e3")
-		)
-		(fp_line
-			(start 4 2.5)
-			(end -4 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "369d023e-31a8-4bab-be44-52df9944d89f")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "794ddaca-7971-47af-a9fd-816b10d224c8")
 		)
 		(pad "1" thru_hole circle
 			(at -2.54 0)
@@ -2465,8 +2457,19 @@
 			(uuid "587164a1-3865-4435-b7e0-01d4b496cdaa")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Disc_D5.0mm_W2.5mm_P5.00mm.step"
+			(offset
+				(xyz -2.54 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 		(layer "F.Cu")
 		(uuid "920d3baf-14d8-453a-8b64-e1b245674122")
 		(at 105 127)
@@ -2523,45 +2526,38 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -8.5 -2.5)
-			(end 8.5 -2.5)
+		(fp_rect
+			(start -4.65 -1.7)
+			(end 4.65 1.7)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "2f42e3e7-eb7f-49ac-b222-fa5377c1f914")
+			(uuid "1cfc5dcf-5d05-4f80-821c-1f9643da5710")
 		)
-		(fp_line
-			(start -8.5 2.5)
-			(end -8.5 -2.5)
+		(fp_rect
+			(start -7.5 -2.25)
+			(end 7.5 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "06b57ade-bc5e-4939-ae78-7a9db1b1e978")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "abaa8990-0665-420a-b7a4-dc7c41ff6964")
 		)
-		(fp_line
-			(start 8.5 -2.5)
-			(end 8.5 2.5)
+		(fp_rect
+			(start -4.5 -1.6)
+			(end 4.5 1.6)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "c22ccc57-e6de-4450-8dba-d2ff5b9e2bc8")
-		)
-		(fp_line
-			(start 8.5 2.5)
-			(end -8.5 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "65b9d245-7a31-4781-956b-52f511858ba9")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "3c3ed788-2e31-4bc6-82a1-f37067330a1a")
 		)
 		(pad "1" thru_hole circle
 			(at -6.35 0)
@@ -2586,8 +2582,19 @@
 			(uuid "cf11c79d-306f-4885-a2c2-c1e9f9239552")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"
+			(offset
+				(xyz -6.35 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 		(layer "F.Cu")
 		(uuid "93f38812-d0c3-4d53-9b3c-1a6d45b6cd83")
 		(at 129 126)
@@ -2644,45 +2651,38 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -8.5 -2.5)
-			(end 8.5 -2.5)
+		(fp_rect
+			(start -4.65 -1.7)
+			(end 4.65 1.7)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "c4ca6e50-77d8-4588-baff-b89f6b33d8e6")
+			(uuid "bf9827ef-5b53-476a-950d-605058aa00ea")
 		)
-		(fp_line
-			(start -8.5 2.5)
-			(end -8.5 -2.5)
+		(fp_rect
+			(start -7.5 -2.25)
+			(end 7.5 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "b35ff8f1-5153-4909-9097-eb0d67a7f50a")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "e3536912-2168-4d08-903c-38d9707bbfe4")
 		)
-		(fp_line
-			(start 8.5 -2.5)
-			(end 8.5 2.5)
+		(fp_rect
+			(start -4.5 -1.6)
+			(end 4.5 1.6)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "6cb974e8-98e4-438b-9199-3fc67cbef3cd")
-		)
-		(fp_line
-			(start 8.5 2.5)
-			(end -8.5 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "82c0cb00-d4c8-4fa4-8327-c617cb6188e8")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "d5ab57e0-63a5-4976-a369-eff75bc4c693")
 		)
 		(pad "1" thru_hole circle
 			(at -6.35 0)
@@ -2707,6 +2707,17 @@
 			(uuid "66c6b47e-7678-4b7a-bf7a-09a0187d563f")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"
+			(offset
+				(xyz -6.35 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "RadioRecorder_Modules:TRRS_Breakout_4Pin_Provisional"
 		(layer "F.Cu")
@@ -2928,7 +2939,7 @@
 			)
 		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 		(layer "F.Cu")
 		(uuid "ab756326-9d6e-46d2-ba4a-201e19735394")
 		(at 152 142)
@@ -2985,45 +2996,38 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -8.5 -2.5)
-			(end 8.5 -2.5)
+		(fp_rect
+			(start -4.65 -1.7)
+			(end 4.65 1.7)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "98dd911a-9182-47f6-a55a-93c2477466dc")
+			(uuid "297f8829-f051-4f93-8d2e-42a2d8f9ab0c")
 		)
-		(fp_line
-			(start -8.5 2.5)
-			(end -8.5 -2.5)
+		(fp_rect
+			(start -7.5 -2.25)
+			(end 7.5 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "d360b26c-1a78-4773-8fae-882273a08b59")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "6e3dbb53-4ffd-463c-85f6-53da36f87af0")
 		)
-		(fp_line
-			(start 8.5 -2.5)
-			(end 8.5 2.5)
+		(fp_rect
+			(start -4.5 -1.6)
+			(end 4.5 1.6)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "cba86ee1-cd50-4aaa-93d2-8813288f053d")
-		)
-		(fp_line
-			(start 8.5 2.5)
-			(end -8.5 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "4cef2d9a-e5b0-4864-a13c-3a183248b60c")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "ee0a2082-e51a-44fd-a42c-8f6c9936411f")
 		)
 		(pad "1" thru_hole circle
 			(at -6.35 0)
@@ -3048,12 +3052,23 @@
 			(uuid "6d286af4-974d-444f-ad63-ae27d2f0ac68")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"
+			(offset
+				(xyz -6.35 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Speaker_Output_1x02"
 		(layer "F.Cu")
 		(uuid "b0aef918-adfb-481f-8cfe-36e72fe3aadc")
 		(at 200 72)
-		(property "Reference" "LS1"
+		(property "Reference" "J4"
 			(at 0 -8 0)
 			(layer "F.SilkS")
 			(uuid "15851ddc-5010-45d1-82a3-7f98a2eab909")
@@ -3063,9 +3078,9 @@
 				)
 			)
 		)
-		(property "Value" "4 ohm / 3 W"
+		(property "Value" "LOCAL SPEAKER 2-PIN"
 			(at 0 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "fb5a0d0e-49d8-4e4b-a776-b15055c2cef8")
 			(effects
 				(font
@@ -3106,47 +3121,80 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -9.5 -6.5)
-			(end 9.5 -6.5)
+		(fp_rect
+			(start -1.35 -2.65)
+			(end 1.35 2.65)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "fdbd81a9-11b5-42ea-a43e-fa8bfbdf67a4")
+			(uuid "93ea38e9-81cc-4ed7-afe6-0107c3af9513")
 		)
-		(fp_line
-			(start -9.5 6.5)
-			(end -9.5 -6.5)
+		(fp_rect
+			(start -2.049999 -3.25)
+			(end 6.5 3.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "c02a72f8-a37b-4c38-9e6f-c5177bb00d64")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "5fe1d1d5-14ed-4191-9eab-9c24ec4c433c")
 		)
-		(fp_line
-			(start 9.5 -6.5)
-			(end 9.5 6.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
+		(fp_text user "SPK+"
+			(at 4.2 -1.27 0)
 			(layer "F.SilkS")
-			(uuid "f7db9bf2-399f-4985-befd-c4a37a86deab")
+			(uuid "2fe4a9ac-cd2f-4d48-849b-4db4d6ae60b2")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
 		)
-		(fp_line
-			(start 9.5 6.5)
-			(end -9.5 6.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
+		(fp_text user "SPK-"
+			(at 4.2 1.27 0)
 			(layer "F.SilkS")
-			(uuid "a38f1a6a-7632-42c5-8391-ccbf369bd26d")
+			(uuid "edfbb85d-240c-40c7-9700-6b358becf904")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(pad "1" thru_hole circle
+			(at 0 -1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/LOCAL_SPK_P")
+			(uuid "67a693da-4d0f-4c91-8e26-f9326aff7050")
+		)
+		(pad "2" thru_hole circle
+			(at 0 1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/LOCAL_SPK_N")
+			(uuid "72060361-0463-4c5d-ba27-946a93e91dff")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint ""
 		(layer "F.Cu")
@@ -3606,11 +3654,11 @@
 			)
 		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Relay_Control_1x04"
 		(layer "F.Cu")
 		(uuid "ce6d9dce-ea71-47e2-87a0-b911e4ce1325")
 		(at 198 108)
-		(property "Reference" "U8"
+		(property "Reference" "J5"
 			(at 0 -13.5 0)
 			(layer "F.SilkS")
 			(uuid "2fe5d3ab-d766-4f83-a137-b9d6c11cab2e")
@@ -3620,9 +3668,9 @@
 				)
 			)
 		)
-		(property "Value" "RELC-1CH-5V-UNI"
+		(property "Value" "RELC-2CH-5V CONTROL"
 			(at 0 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1a4a92e5-0d02-44d7-8d11-75d37b17a752")
 			(effects
 				(font
@@ -3663,49 +3711,122 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -11 -12)
-			(end 11 -12)
+		(fp_rect
+			(start -1.35 -5.2)
+			(end 1.35 5.2)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "340248f8-7bb1-4527-a9b2-43217f04c5dc")
+			(uuid "60cb20b8-e3f4-4881-8a04-e1114b66e21f")
 		)
-		(fp_line
-			(start -11 12)
-			(end -11 -12)
+		(fp_rect
+			(start -2.049999 -5.8)
+			(end 6.5 5.8)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "c4027dee-b5c5-4d7a-bb6d-0e1472ff351c")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "33ae889a-e483-4cf2-8e0f-6c7c1344c807")
 		)
-		(fp_line
-			(start 11 -12)
-			(end 11 12)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
+		(fp_text user "IN1"
+			(at 4.2 -3.81 0)
 			(layer "F.SilkS")
-			(uuid "f5ba707b-4efb-4378-a5aa-5e350dcd9973")
+			(uuid "a73b139f-b31c-49c1-9b8f-df11f456a0fe")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
 		)
-		(fp_line
-			(start 11 12)
-			(end -11 12)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
+		(fp_text user "5V"
+			(at 4.2 -1.27 0)
 			(layer "F.SilkS")
-			(uuid "7cff1b56-9d67-4dfc-80e9-dc2df9cd4e70")
+			(uuid "1cc56cdd-b213-460e-8136-75d6968ba71a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "GND"
+			(at 4.2 1.27 0)
+			(layer "F.SilkS")
+			(uuid "6e21081a-fbcf-4fb7-a2be-95544113efd5")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "IN2"
+			(at 4.2 3.81 0)
+			(layer "F.SilkS")
+			(uuid "b76e9d06-e160-482c-bf58-2f533e16c45a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(pad "1" thru_hole circle
+			(at 0 -3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/PTT_IN")
+			(uuid "cada2a6b-7f19-44b9-853a-c19c987e9ed1")
+		)
+		(pad "2" thru_hole circle
+			(at 0 -1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/USB_5V")
+			(uuid "9a28edb7-064c-424b-a83a-18ae9a90272b")
+		)
+		(pad "3" thru_hole circle
+			(at 0 1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/ESP_GND")
+			(uuid "88955554-ecce-434c-869d-25ca770c2b39")
+		)
+		(pad "4" thru_hole circle
+			(at 0 3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/PTT_IN2")
+			(uuid "84b79c6d-fac6-456b-8c47-162cf8592293")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Ceramic_THT_P5.08_Provisional"
 		(layer "F.Cu")
 		(uuid "d128947c-a88c-4398-832d-7f67fe87b2f4")
 		(at 174 142)
@@ -3762,45 +3883,27 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -4 -2.5)
-			(end 4 -2.5)
+		(fp_rect
+			(start -3.85 -2.25)
+			(end 3.85 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "7cdc61cf-06a6-41b6-bdc9-853da4088b65")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "0751e4bd-b69a-4444-8231-1ec66a851f2c")
 		)
-		(fp_line
-			(start -4 2.5)
-			(end -4 -2.5)
+		(fp_rect
+			(start -1.35 -1.5)
+			(end 1.35 1.5)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "69da9698-4a3e-4128-b02d-42d0ffce92ff")
-		)
-		(fp_line
-			(start 4 -2.5)
-			(end 4 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "e27494d2-a1ef-40cf-8bcd-783630617d09")
-		)
-		(fp_line
-			(start 4 2.5)
-			(end -4 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "0b606ce0-4420-449a-9c55-2ca4d9203be4")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "b60668a0-5e60-4a4e-b28c-6e456b3b7149")
 		)
 		(pad "1" thru_hole circle
 			(at -2.54 0)
@@ -3825,8 +3928,19 @@
 			(uuid "d0c1857e-2d14-419b-92c0-3bc703393df2")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_THT.3dshapes/C_Disc_D5.0mm_W2.5mm_P5.00mm.step"
+			(offset
+				(xyz -2.54 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
-	(footprint ""
+	(footprint "RadioRecorder_Modules:Resistor_THT_P12.70_Provisional"
 		(layer "F.Cu")
 		(uuid "f208a153-1b1c-4fda-83eb-db72438a12f0")
 		(at 138 112)
@@ -3883,45 +3997,38 @@
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -8.5 -2.5)
-			(end 8.5 -2.5)
+		(fp_rect
+			(start -4.65 -1.7)
+			(end 4.65 1.7)
 			(stroke
-				(width 0.15)
+				(width 0.1)
 				(type default)
 			)
+			(fill no)
 			(layer "F.SilkS")
-			(uuid "37336b1c-b65a-4393-a5e0-e2dcbf8c16b2")
+			(uuid "039c5099-cb43-4e29-897f-398e376f5d3e")
 		)
-		(fp_line
-			(start -8.5 2.5)
-			(end -8.5 -2.5)
+		(fp_rect
+			(start -7.5 -2.25)
+			(end 7.5 2.25)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "1dd2cfa4-0260-437d-ad9a-bac4cf13dfa2")
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "0bf1fd9f-23b4-4d01-ae4c-b5bc831722ca")
 		)
-		(fp_line
-			(start 8.5 -2.5)
-			(end 8.5 2.5)
+		(fp_rect
+			(start -4.5 -1.6)
+			(end 4.5 1.6)
 			(stroke
-				(width 0.15)
+				(width 0.05)
 				(type default)
 			)
-			(layer "F.SilkS")
-			(uuid "f36586e9-0f85-476f-96c5-3c931a12b0bb")
-		)
-		(fp_line
-			(start 8.5 2.5)
-			(end -8.5 2.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "9469b4e3-ae9a-4918-a29a-21e61dd5e9b4")
+			(fill no)
+			(layer "F.Fab")
+			(uuid "3d92a42a-f8d3-416f-89f3-06304d5c82b3")
 		)
 		(pad "1" thru_hole circle
 			(at -6.35 0)
@@ -3946,6 +4053,17 @@
 			(uuid "c57a817b-6461-4de5-a33c-a55bd2ca36ab")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"
+			(offset
+				(xyz -6.35 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "RadioRecorder_Modules:INMP441_M_Module"
 		(layer "F.Cu")

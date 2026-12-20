@@ -1,0 +1,160 @@
+(footprint "Relay_Control_1x04"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "3d5e87b5-ee0e-4379-a2e9-08133fa12ea1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Relay_Control_1x04"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "e1c4485d-94bc-47b8-aa4b-ebfa9901b69c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1d843758-602f-45fc-a1f8-6d76d419e4bc")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec4a582d-a5e0-44d4-b274-5432963f03cb")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.35 -5.2)
+		(end 1.35 5.2)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "f0af03bb-d57d-46d4-a40c-189d4682260a")
+	)
+	(fp_rect
+		(start -2.049999 -5.8)
+		(end 6.5 5.8)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "0b6b0b88-a4f0-4087-b45d-7b22c8507e3f")
+	)
+	(fp_text user "IN1"
+		(at 4.2 -3.81 0)
+		(layer "F.SilkS")
+		(uuid "67cb6de6-3d54-485d-be05-def2fbe49c83")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "5V"
+		(at 4.2 -1.27 0)
+		(layer "F.SilkS")
+		(uuid "8d22a68d-e064-48f7-85df-a3ba012aa5f2")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at 4.2 1.27 0)
+		(layer "F.SilkS")
+		(uuid "79afc517-0573-4cd7-98b2-8dfb184826e8")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "IN2"
+		(at 4.2 3.81 0)
+		(layer "F.SilkS")
+		(uuid "41a048a8-edd8-4f7b-bd44-527342676b58")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 0 -3.81)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "5089880d-0c45-40d1-abb7-3f1bc0e03822")
+	)
+	(pad "2" thru_hole circle
+		(at 0 -1.27)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "7a18010a-4fa6-4595-b3c8-02b720562dd3")
+	)
+	(pad "3" thru_hole circle
+		(at 0 1.27)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "89378677-1af1-4871-98e6-ece83bc929f5")
+	)
+	(pad "4" thru_hole circle
+		(at 0 3.81)
+		(size 1.9 1.9)
+		(drill 1)
+		(layers "*.Cu")
+		(remove_unused_layers no)
+		(uuid "c6e457e8-d8e2-442c-8880-a071933926cc")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

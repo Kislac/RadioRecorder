@@ -58,13 +58,26 @@ egyezik. Az ESP, MAX, mikrofon, OLED, RTC, enkóder, trafók és TRRS-modulok
 F.SilkS padfeliratokat kaptak; az OLED-en a saját VCC/GND-sorrendet,
 a trafón csak a még nem kimért logikai A/B jelölést követik.
 Az eredeti mechanikai helyfoglalás
-az RTC/relé/speaker és az állítva szerelt modulok helyigénye, valamint a
-passzívak testmérete **becslés**, nem gyártási adat. A hangszóró `LS1`
-kontúrja csak külső hangszóró helyét szemlélteti, nem beültetendő alkatrész.
+az RTC és az állítva szerelt modulok helyigénye, valamint a
+passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
+hangszóró- és relémodul-testkontúr helyett J4 kéttűs helyi hangszóró-kimenet,
+illetve J5 négytűs külső relévezérlő fejléc szerepel. J5 kiosztása
+`IN1 / 5V / GND / IN2`; IN1 a GPIO10, IN2 a GPIO12 kivezetésre megy.
+Az új relémodul kétcsatornás, aktív LOW-os 5 V-os típus; az IN2-t a
+firmware még nem vezérli. A fizikai modul és a COM/NO/NC érintkezők nincsenek
+a nyákon; mindkét csatorna bekapcsolási és resetkori nyugalmi állapota,
+valamint a 3,3 V-os HIGH szint hatása még ellenőrizendő.
 Az U1 két 20 lábas sora a felhasználó által megadott és a STEP-ben is látható
 25,4 mm-es sorközt és 2,54 mm-es soron belüli osztást követi; a STEP
 paneltest 28,2 × 51,26 mm, az antennarész túlnyúlik rajta. Az R1–R4 furatai 12,70 mm-re,
-a C1/C2 jelölt furatai egyelőre 5,08 mm-re vannak. T1/T2 a megadott
+a C1/C2 kerámiák furatai 5,08 mm-re vannak; a C3 bipoláris
+kondenzátor két furata is 5,08 mm-es, F.Fab kontúrja Ø5 mm, magassága a
+felhasználó szerint kb. 14,6 mm. Testméretek és alkatrész-tűrések még
+ellenőrizendők. Az R1–R4 modellje 12,70 mm-es raszterű, 9 × 3,2 mm-es
+szemléltető DIN0309 STEP; nem azonosítottuk a valós ellenállástesteket.
+A C1/C2 kerámia STEP-je 5,00 mm-es, a furatok osztása 5,08 mm; J4/J5
+pinfejléc-modelljei a furatokon állnak. A bipoláris C3-hoz továbbra
+sincs hiteles 3D-modell. T1/T2 a megadott
 korábbi raszterbecslés helyett a felhasználó által kimért **7,2 × 10,8 mm-es**
 négyfuratos geometriát kapta. A rajzi logikai A/B lábak hálói a nyákra
 kerültek, de a valódi tekercspárok és a fizikai A/B sorrend **még mérendő**.
@@ -77,7 +90,8 @@ Az elektromos padok 1,0 mm-es furata és 1,9 mm-es rézfelülete ideiglenes
 méretezés; az OLED négy szerelőfurata 2,1 mm-es, a STEP-ben 2 mm-esnek
 modellezett furatokat követi. Ellenőrizni kell a tényleges lábátmérőket és a szigetelési
 közöket. Az ESP, a MAX-ok, a mikrofon, az OLED, az RTC és az enkóder
-furatos footprintöt kapott; a relé továbbra is helyőrző.
+furatos footprintöt kapott; az R1–R4, C1–C3, J4 és J5 is projektkönyvtári,
+még mechanikailag ellenőrzendő footprint.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
 alapján a padokon elnevezett hálókat kapnak; a KiCad légvonalai
@@ -99,7 +113,8 @@ a C3 jelölt kondenzátor és a T1 egyik *logikai* tekercsvége közti szakasz
 szerepel; sem a rádióoldali visszavezetés, sem a rádiócsatlakozó nem csatlakozik.
 A TX MAX SPK+ → 470 Ω → T2 logikai primer → SPK- tervezési szakasz szerepel,
 de a szekunder nyitott. A rádiós MAX SPK- nem GND. A két TRRS breakout minden
-érintkezője, a relé COM/NO, valamint a külön UART-adatkábel GND-je szándékosan
+érintkezője, a külső relémodul COM/NO/NC érintkezői (nem szerepelnek a nyákon),
+valamint a külön UART-adatkábel GND-je szándékosan
 nyitott; az UART-vonalak csak külön kábeles üzemmódban használhatók.
 A szimbólumokon látható `X` jelölés ezeknél **ismeretlen, mérésre váró**
 csatlakozást jelent, nem jóváhagyott állandó áramköri lezárást.

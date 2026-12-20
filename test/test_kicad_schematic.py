@@ -65,8 +65,8 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_all_modules_and_audio_passives_are_in_schematic(self):
         self.assertEqual(set(self.components), {
-            "U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8",
-            "LS1", "T1", "T2", "J1", "J2", "J3",
+            "U1", "U2", "U3", "U4", "U5", "U6", "U7",
+            "T1", "T2", "J1", "J2", "J3", "J4", "J5",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
@@ -89,9 +89,10 @@ class KiCadSchematicTests(unittest.TestCase):
             "MIC_BCLK": {("U1", "5"), ("U4", "1")},
             "MIC_WS": {("U1", "6"), ("U4", "2")},
             "MIC_SD": {("U1", "11"), ("U4", "3")},
-            "PTT_IN": {("U1", "15"), ("U8", "1")},
-            "LOCAL_SPK_P": {("U2", "8"), ("LS1", "1")},
-            "LOCAL_SPK_N": {("U2", "9"), ("LS1", "2")},
+            "PTT_IN": {("U1", "15"), ("J5", "1")},
+            "PTT_IN2": {("U1", "17"), ("J5", "4")},
+            "LOCAL_SPK_P": {("U2", "8"), ("J4", "1")},
+            "LOCAL_SPK_N": {("U2", "9"), ("J4", "2")},
         }
         for name, pins in expected.items():
             with self.subTest(net=name):
@@ -110,7 +111,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(self.nets["TX_SPK_P"], {("U3", "8"), ("R4", "1")})
         self.assertEqual(self.nets["TX_SPK_N"], {("T2", "2"), ("U3", "9")})
         for ref, pins in (("T1", ("2",)), ("T2", ("3", "4")),
-                          ("C3", ("1",)), ("U8", ("4", "5")),
+                          ("C3", ("1",)),
                           ("J1", ("3",)), ("J2", ("1", "2", "3", "4")),
                           ("J3", ("1", "2", "3", "4"))):
             for pin in pins:
@@ -165,13 +166,13 @@ class KiCadSchematicTests(unittest.TestCase):
         }
         groups = {
             "ESP32-S3 CAM CARRIER": ("U1",),
-            "LOCAL SPEAKER OUTPUT": ("U2", "LS1"),
+            "LOCAL SPEAKER OUTPUT": ("U2", "J4"),
             "RADIO TX ISOLATED AUDIO - PENDING": ("U3", "R4", "T2"),
             "LOCAL MICROPHONE": ("U4",),
             "I2C DISPLAY": ("U5",),
             "I2C CLOCK": ("U6",),
             "USER CONTROLS": ("U7",),
-            "PTT RELAY - CONTACTS OPEN": ("U8",),
+            "PTT RELAY - CONTACTS OPEN": ("J5",),
             "RX AUDIO ADC WORKING CIRCUIT": ("T1", "C1", "R1", "R2", "R3", "C2"),
             "RADIO CONTACTS / UART - PINOUT TBD": ("J1", "J2", "J3"),
         }
@@ -218,7 +219,8 @@ class KiCadSchematicTests(unittest.TestCase):
         pads = placement["pads"]
         self.assertEqual({ref: len([number for number in items if number]) for ref, items in pads.items() if items}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
-            "C1": 2, "C2": 2, "T1": 4, "T2": 4, "J2": 4, "J3": 4,
+            "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
+            "J2": 4, "J3": 4, "J4": 2, "J5": 4,
             "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
         })
         self.assertTrue(all(info[4] and info[2] == 1
@@ -232,6 +234,9 @@ class KiCadSchematicTests(unittest.TestCase):
         for ref in ("C1", "C2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 5.08)
             self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
+        self.assertAlmostEqual(pads["C3"]["2"][0] - pads["C3"]["1"][0], 5.08)
+        self.assertEqual(pads["C3"]["1"][3], "")
+        self.assertEqual(pads["C3"]["2"][3], pads["T1"]["1"][3])
         for ref in ("J2", "J3"):
             self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
             self.assertTrue(all(info[3].startswith("unconnected-") for info in pads[ref].values()))
@@ -247,6 +252,14 @@ class KiCadSchematicTests(unittest.TestCase):
             with self.subTest(ref=ref, pin=pin):
                 self.assertEqual(pads[ref][pin][3], net)
         self.assertEqual(pads["C1"]["2"][3], pads["R1"]["1"][3])
+        for ref, pins in {
+            "J4": {"1": ("U2", "8"), "2": ("U2", "9")},
+            "J5": {"1": ("U1", "15"), "2": ("U1", "20"),
+                   "3": ("U1", "40"), "4": ("U1", "17")},
+        }.items():
+            for pin, (other_ref, other_pin) in pins.items():
+                with self.subTest(ref=ref, pin=pin):
+                    self.assertEqual(pads[ref][pin][3], pads[other_ref][other_pin][3])
         self.assertEqual(placement["tracks"], 0)
         self.assertAlmostEqual(placement["width"], 200, delta=0.1)
         self.assertAlmostEqual(placement["height"], 140, delta=0.1)
@@ -434,7 +447,7 @@ class KiCadSchematicTests(unittest.TestCase):
         transforms = {
             "U5": [34.33, 4.37, 4, 0, 0, 0],
             "U6": [0, 0, 20, 180, 90, 0],
-            "U7": [5.08, -7, 28.5, 0, -180, 0],
+            "U7": [-4.92, 7, 28.5, 0, -180, -180],
             "T1": [0, 0, 5, 0, 0, 0],
             "T2": [0, 0, 5, 0, 0, 0],
         }
@@ -574,6 +587,124 @@ class KiCadSchematicTests(unittest.TestCase):
             component = next(comp for comp in self.export.findall("./components/comp")
                              if comp.get("ref") == ref)
             self.assertEqual(component.findtext("footprint"), item["id"])
+
+    def test_passive_footprints_and_external_headers_match_the_netlist(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for passive/header checks")
+        names = {
+            **{ref: "Resistor_THT_P12.70_Provisional"
+               for ref in ("R1", "R2", "R3", "R4")},
+            **{ref: "Ceramic_THT_P5.08_Provisional"
+               for ref in ("C1", "C2")},
+            "C3": "Bipolar_Radial_D5_P5.08_Provisional",
+            "J4": "Speaker_Output_1x02",
+            "J5": "Relay_Control_1x04",
+        }
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "board=p.LoadBoard(sys.argv[1]);out={}\n"
+            "for ref,name in json.loads(sys.argv[3]).items():\n"
+            " f=next(x for x in board.GetFootprints() if x.GetReference()==ref)\n"
+            " lib=p.FootprintLoad(sys.argv[2],name)\n"
+            " def check(x):\n"
+            "  origin=x.GetPosition()\n"
+            "  return {'id':x.GetFPIDAsString(),"
+            "'pads':{a.GetNumber():[round(p.ToMM(a.GetPosition().x-origin.x),2),"
+            "round(p.ToMM(a.GetPosition().y-origin.y),2),"
+            "p.ToMM(a.GetDrillSize().x),a.GetNetname()] for a in x.Pads()},"
+            "'silk':[(t.GetText(),p.ToMM(t.GetTextHeight()))"
+            " for t in x.GraphicalItems() if isinstance(t,p.PCB_TEXT)"
+            " and t.GetLayer()==p.F_SilkS],"
+            "'silk_boxes':[[round(p.ToMM(s.GetStart().x-origin.x),2),"
+            "round(p.ToMM(s.GetStart().y-origin.y),2),"
+            "round(p.ToMM(s.GetEnd().x-origin.x),2),"
+            "round(p.ToMM(s.GetEnd().y-origin.y),2)]"
+            " for s in x.GraphicalItems() if isinstance(s,p.PCB_SHAPE)"
+            " and s.GetLayer()==p.F_SilkS],"
+            "'fab_circle_radii':[round(p.ToMM(s.GetEnd().x-s.GetStart().x),2)"
+            " for s in x.GraphicalItems() if isinstance(s,p.PCB_SHAPE)"
+            " and s.GetLayer()==p.F_Fab and s.GetShape()==p.SHAPE_T_CIRCLE],"
+            "'models':[[m.m_Filename,m.m_Offset.x,m.m_Offset.y,m.m_Offset.z]"
+            " for m in x.Models()]}\n"
+            " out[ref]={'board':check(f),'library':check(lib)}\n"
+            "print(json.dumps(out))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty"),
+             json.dumps(names)],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        expected_pads = {
+            **{ref: {"1": (-6.35, 0), "2": (6.35, 0)}
+               for ref in ("R1", "R2", "R3", "R4")},
+            **{ref: {"1": (-2.54, 0), "2": (2.54, 0)}
+               for ref in ("C1", "C2", "C3")},
+            "J4": {"1": (0, -1.27), "2": (0, 1.27)},
+            "J5": {"1": (0, -3.81), "2": (0, -1.27),
+                   "3": (0, 1.27), "4": (0, 3.81)},
+        }
+        names_by_pin = {
+            "J4": ["SPK+", "SPK-"],
+            "J5": ["IN1", "5V", "GND", "IN2"],
+            "C3": ["NP"],
+        }
+        net_pins = {
+            (ref, pin): net.removeprefix("/")
+            for net, nodes in self.nets.items() for ref, pin in nodes
+        }
+        for ref, expected in expected_pads.items():
+            with self.subTest(ref=ref):
+                component = next(c for c in self.export.findall("./components/comp")
+                                 if c.get("ref") == ref)
+                board, lib = actual[ref]["board"], actual[ref]["library"]
+                self.assertEqual(component.findtext("footprint"),
+                                 "RadioRecorder_Modules:" + names[ref])
+                self.assertEqual(board["id"], component.findtext("footprint"))
+                for pin, position in expected.items():
+                    self.assertEqual(board["pads"][pin][:2], list(position))
+                    self.assertEqual(lib["pads"][pin][:2], list(position))
+                    self.assertEqual(board["pads"][pin][2], 1)
+                    if ref == "C3" and pin == "1":
+                        self.assertEqual(board["pads"][pin][3], "")
+                    else:
+                        self.assertEqual(
+                            board["pads"][pin][3].removeprefix("/"),
+                            net_pins[(ref, pin)],
+                        )
+                self.assertEqual(len(board["pads"]), len(expected))
+                self.assertEqual(board["silk"], lib["silk"])
+                self.assertEqual(sorted(text for text, _ in board["silk"]),
+                                 sorted(names_by_pin.get(ref, [])))
+                self.assertTrue(all(height >= 0.8 for _, height in board["silk"]))
+                self.assertEqual(board["models"], lib["models"])
+                if ref in ("R1", "R2", "R3", "R4"):
+                    self.assertEqual(board["silk_boxes"], [[-4.65, -1.7, 4.65, 1.7]])
+                    self.assertEqual(board["silk_boxes"], lib["silk_boxes"])
+                    self.assertEqual(len(board["models"]), 1)
+                    self.assertTrue(board["models"][0][0].endswith(
+                        "R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step"))
+                    self.assertEqual(board["models"][0][1:], [-6.35, 0, 0])
+                elif ref in ("C1", "C2"):
+                    self.assertEqual(len(board["models"]), 1)
+                    self.assertTrue(board["models"][0][0].endswith(
+                        "C_Disc_D5.0mm_W2.5mm_P5.00mm.step"))
+                    self.assertEqual(board["models"][0][1:], [-2.54, 0, 0])
+                elif ref in ("J4", "J5"):
+                    self.assertEqual(len(board["models"]), 1)
+                    self.assertTrue(board["models"][0][0].endswith(
+                        f"PinHeader_1x0{len(expected)}_P2.54mm_Vertical.step"))
+                    self.assertEqual(board["models"][0][1:], [0, 0, 0])
+                else:
+                    self.assertEqual(board["models"], [])
+        self.assertEqual(actual["C3"]["board"]["fab_circle_radii"], [2.5])
+        self.assertNotIn("LS1", self.components)
+        self.assertNotIn("U8", self.components)
+        self.assertEqual(self.nets["PTT_IN2"], {("U1", "17"), ("J5", "4")})
+        self.assertEqual(self.nets["LOCAL_SPK_P"], {("U2", "8"), ("J4", "1")})
+        self.assertEqual(self.nets["LOCAL_SPK_N"], {("U2", "9"), ("J4", "2")})
 
 
 if __name__ == "__main__":
