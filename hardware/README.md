@@ -37,6 +37,9 @@ Freenove összeállítás, ezért a tényleges OV5640-es panel kamerájának mé
 A mikrofon saját modulon mért 7,62 mm-es
 kétsoros tüsketávolságát a modell is megerősíti; a ténylegesen ellenkező oldalra
 forrasztott tüskesort felülről GND/VDD/SD és L/R/WS/SCK sorok követik.
+A kapcsolási szimbólum két oldalán balról felülről lefelé GND/VDD/SD,
+jobbról felülről lefelé L/R/WS/SCK látható; ez a két fizikai sort képezi le,
+nem változtatja meg a footprintet vagy az elektromos hálókat.
 A mikrofon alatti akusztikus nyílás szabad
 hangútját és a 4 mm-es modellmagasságot a beültetett hardveren ellenőrizni kell.
 
@@ -50,7 +53,8 @@ az RTC és az enkóder állítva kerül a nyákra. A modellek beültetési magas
 és tényleges rögzítése még fizikai próbát igényel.
 
 A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
-lap: mind a 21 rajzi alkatrész/modul külön mozgatható kontúrként szerepel.
+lap: 20 alkatrész/modul külön mozgatható kontúrként szerepel; az LS1 hangszóró
+csak a kapcsolási rajzon látható, footprint és J4 nyáki csatlakozó nélkül.
 A négy sarokban H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es,
 nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/215 × 25/155 mm).
 Ezek nem elektromos alkatrészek és nem csatlakoznak hálózathoz; a végleges
@@ -66,8 +70,9 @@ a trafón csak a még nem kimért logikai A/B jelölést követik.
 Az eredeti mechanikai helyfoglalás
 az RTC és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
-hangszóró- és relémodul-testkontúr helyett J4 kéttűs helyi hangszóró-kimenet,
-illetve J5 négytűs külső relévezérlő fejléc szerepel. J5 kiosztása
+hangszóró- és relémodul-testkontúr helyett az LS1 külső hangszóró közvetlenül
+az U2 helyi MAX `SPK+`/`SPK-` csavaros kimenetére csatlakozik; a nyákon
+csak a J5 négytűs külső relévezérlő fejléc szerepel. J5 kiosztása
 `IN1 / 5V / GND / IN2`; IN1 a GPIO10, IN2 a GPIO12 kivezetésre megy.
 Az új relémodul kétcsatornás, aktív LOW-os 5 V-os típus; az IN2-t a
 firmware még nem vezérli. A fizikai modul és a COM/NO/NC érintkezők nincsenek
@@ -81,8 +86,8 @@ a C1/C2 kerámiák furatai 5,08 mm-re vannak; a C3-hoz kiválasztott
 22 µF / 25 V bipoláris kondenzátor két furata 2,50 mm-es, teste Ø5 × 11 mm.
 A furatátmérőt és a tényleges beültetést ellenőrizni kell. Az R1–R4 modellje 12,70 mm-es raszterű, 9 × 3,2 mm-es
 szemléltető DIN0309 STEP; nem azonosítottuk a valós ellenállástesteket.
-A C1/C2 kerámia STEP-je 5,00 mm-es, a furatok osztása 5,08 mm; J4/J5
-pinfejléc-modelljei a furatokon állnak. C3 polaritásjel nélküli Ø5 × 11 mm-es
+A C1/C2 kerámia STEP-je 5,00 mm-es, a furatok osztása 5,08 mm; J5
+pinfejléc-modellje a furatokon áll. C3 polaritásjel nélküli Ø5 × 11 mm-es
 KiCad STEP-testet kapott, de annak 2,00 mm-es modelltű-osztása nem egyezik
 a 2,50 mm-es alkatrész- és furatosztással; a pontos 3D-lábhelyek nem hitelesek.
 T1/T2 a megadott
@@ -98,7 +103,7 @@ Az elektromos padok 1,0 mm-es furata és 1,9 mm-es rézfelülete ideiglenes
 méretezés; az OLED négy szerelőfurata 2,1 mm-es, a STEP-ben 2 mm-esnek
 modellezett furatokat követi. Ellenőrizni kell a tényleges lábátmérőket és a szigetelési
 közöket. Az ESP, a MAX-ok, a mikrofon, az OLED, az RTC és az enkóder
-furatos footprintöt kapott; az R1–R4, C1–C3, J4 és J5 is projektkönyvtári,
+furatos footprintöt kapott; az R1–R4, C1–C3 és J5 is projektkönyvtári,
 még mechanikailag ellenőrzendő footprint.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist
@@ -111,6 +116,10 @@ szinkronizálható minden modulhoz érvényes footprintekkel;
 a KiCad „Update PCB from Schematic” művelet a rajzi és nyáki referenciákat,
 valamint az ismert hálókat már összerendelte, de a többi helyőrző mechanikai
 illeszkedését és fizikai lábkiosztását ez nem igazolja.
+Az LS1 `Exclude from board` beállítása miatt a rajzi `SPK+` és `SPK-`
+háló az U2 8/9 padján marad, de nem keletkezik új nyáki hangszórópad.
+A korábban exportált `freerouting.dsn`/`.ses` J4-et tartalmazhat: az új
+nyákhoz új DSN-export szükséges, a korábbi fájlokat ne importáld vissza.
 Az előnézet újragenerálásához a KiCad saját Pythonjával futtasd a
 `scripts/generate_kicad_board.py` fájlt; ez felülírja a nyákfájlt, tehát
 kézi áthelyezések után ne futtasd. A parancs az SVG-előnézetet is frissíti.

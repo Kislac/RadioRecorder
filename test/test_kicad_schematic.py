@@ -66,7 +66,7 @@ class KiCadSchematicTests(unittest.TestCase):
     def test_all_modules_and_audio_passives_are_in_schematic(self):
         self.assertEqual(set(self.components), {
             "U1", "U2", "U3", "U4", "U5", "U6", "U7",
-            "T1", "T2", "J1", "J2", "J3", "J4", "J5",
+            "T1", "T2", "J1", "J2", "J3", "J5",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
@@ -91,8 +91,8 @@ class KiCadSchematicTests(unittest.TestCase):
             "MIC_SD": {("U1", "11"), ("U4", "3")},
             "PTT_IN": {("U1", "15"), ("J5", "1")},
             "PTT_IN2": {("U1", "17"), ("J5", "4")},
-            "LOCAL_SPK_P": {("U2", "8"), ("J4", "1")},
-            "LOCAL_SPK_N": {("U2", "9"), ("J4", "2")},
+            "LOCAL_SPK_P": {("U2", "8"), ("LS1", "1")},
+            "LOCAL_SPK_N": {("U2", "9"), ("LS1", "2")},
         }
         for name, pins in expected.items():
             with self.subTest(net=name):
@@ -166,7 +166,7 @@ class KiCadSchematicTests(unittest.TestCase):
         }
         groups = {
             "ESP32-S3 CAM CARRIER": ("U1",),
-            "LOCAL SPEAKER OUTPUT": ("U2", "J4"),
+            "LOCAL SPEAKER OUTPUT": ("U2", "LS1"),
             "RADIO TX ISOLATED AUDIO - PENDING": ("U3", "R4", "T2"),
             "LOCAL MICROPHONE": ("U4",),
             "I2C DISPLAY": ("U5",),
@@ -222,7 +222,7 @@ class KiCadSchematicTests(unittest.TestCase):
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
-            "J2": 4, "J3": 4, "J4": 2, "J5": 4,
+            "J2": 4, "J3": 4, "J5": 4,
             "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
         })
         self.assertTrue(all(info[4] and info[2] == 1
@@ -255,7 +255,6 @@ class KiCadSchematicTests(unittest.TestCase):
                 self.assertEqual(pads[ref][pin][3], net)
         self.assertEqual(pads["C1"]["2"][3], pads["R1"]["1"][3])
         for ref, pins in {
-            "J4": {"1": ("U2", "8"), "2": ("U2", "9")},
             "J5": {"1": ("U1", "15"), "2": ("U1", "20"),
                    "3": ("U1", "40"), "4": ("U1", "17")},
         }.items():
@@ -332,6 +331,46 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(len(model), 1)
         self.assertTrue(model[0][0].endswith("INMP441 I2S Microphone Module v15.step"))
         self.assertEqual(model[0][1:], [4, -90, 90])
+
+    def test_microphone_symbol_has_two_physical_header_sides(self):
+        expected = {
+            6: ("GND", -12.7, 6.35, 0, "ESP_GND"),
+            5: ("VDD", -12.7, 1.27, 0, "ESP_3V3"),
+            3: ("SD", -12.7, -3.81, 0, "MIC_SD"),
+            4: ("L/R", 12.7, 6.35, 180, "ESP_GND"),
+            2: ("WS", 12.7, 1.27, 180, "MIC_WS"),
+            1: ("SCK", 12.7, -3.81, 180, "MIC_BCLK"),
+        }
+        for path in (ROOT / "hardware" / "RadioRecorder.kicad_sym", SCHEMATIC):
+            with self.subTest(path=path):
+                source = path.read_text(encoding="utf-8")
+                pins = source.split('(symbol "INMP441_MODULE_1_1"', 1)[1]
+                pins = pins.split("(embedded_fonts no)", 1)[0]
+                actual = {
+                    int(number): (name, float(x), float(y), int(angle))
+                    for x, y, angle, name, number in re.findall(
+                        r'\(pin passive line\s+\(at (-?[\d.]+) (-?[\d.]+) '
+                        r'(\d+)\).*?\(name "([^"]+)".*?\(number "(\d+)"',
+                        pins, re.DOTALL,
+                    )
+                }
+                self.assertEqual(actual, {
+                    number: values[:4] for number, values in expected.items()
+                })
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        for number, (_, x, y, _, net) in expected.items():
+            with self.subTest(pin=number):
+                endpoint_x = 167.64 + x
+                endpoint_y = 132.08 - y
+                label_x = 149.86 if x < 0 else 185.42
+                angle = 180 if x < 0 else 0
+                wire = (f"(xy {endpoint_x:g} {endpoint_y:g}) "
+                        f"(xy {label_x:g} {endpoint_y:g})")
+                self.assertTrue(wire in drawing, f"U4 pin {number} wire missing")
+                label = (f'(label "{net}"\n\t\t(at {label_x:g} '
+                         f'{endpoint_y:g} {angle})')
+                self.assertTrue(label in drawing, f"U4 pin {number} label missing")
+                self.assertIn(("U4", str(number)), self.nets[net])
 
     def test_esp_footprint_matches_header_order_and_assembly(self):
         footprint_id = "RadioRecorder_Modules:ESP32_S3_CAM_Module"
@@ -678,7 +717,6 @@ class KiCadSchematicTests(unittest.TestCase):
             **{ref: "Ceramic_THT_P5.08_Provisional"
                for ref in ("C1", "C2")},
             "C3": "Bipolar_Radial_D5_P2.50_ECEA1EN220XI",
-            "J4": "Speaker_Output_1x02",
             "J5": "Relay_Control_1x04",
         }
         inspector = (
@@ -723,12 +761,10 @@ class KiCadSchematicTests(unittest.TestCase):
             **{ref: {"1": (-2.54, 0), "2": (2.54, 0)}
                for ref in ("C1", "C2")},
             "C3": {"1": (-1.25, 0), "2": (1.25, 0)},
-            "J4": {"1": (0, -1.27), "2": (0, 1.27)},
             "J5": {"1": (0, -3.81), "2": (0, -1.27),
                    "3": (0, 1.27), "4": (0, 3.81)},
         }
         names_by_pin = {
-            "J4": ["SPK+", "SPK-"],
             "J5": ["IN1", "5V", "GND", "IN2"],
             "C3": ["NP"],
         }
@@ -782,7 +818,7 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertTrue((Path(kicad_cli()).parent.parent / "share" / "kicad" /
                                      "3dmodels" / "Capacitor_THT.3dshapes" /
                                      "C_Radial_D5.0mm_H11.0mm_P2.00mm.step").is_file())
-                elif ref in ("J4", "J5"):
+                elif ref == "J5":
                     self.assertEqual(len(board["models"]), 1)
                     self.assertTrue(board["models"][0][0].endswith(
                         f"PinHeader_1x0{len(expected)}_P2.54mm_Vertical.step"))
@@ -790,11 +826,43 @@ class KiCadSchematicTests(unittest.TestCase):
                 else:
                     self.assertEqual(board["models"], [])
         self.assertEqual(actual["C3"]["board"]["fab_circle_radii"], [2.5])
-        self.assertNotIn("LS1", self.components)
+        self.assertNotIn("J4", self.components)
         self.assertNotIn("U8", self.components)
         self.assertEqual(self.nets["PTT_IN2"], {("U1", "17"), ("J5", "4")})
-        self.assertEqual(self.nets["LOCAL_SPK_P"], {("U2", "8"), ("J4", "1")})
-        self.assertEqual(self.nets["LOCAL_SPK_N"], {("U2", "9"), ("J4", "2")})
+        self.assertEqual(self.nets["LOCAL_SPK_P"], {("U2", "8"), ("LS1", "1")})
+        self.assertEqual(self.nets["LOCAL_SPK_N"], {("U2", "9"), ("LS1", "2")})
+
+    def test_speaker_symbol_is_external_and_max_outputs_have_no_board_connector(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        symbol = drawing.split('(lib_id "RadioRecorder:SPEAKER_EXTERNAL")', 1)[1]
+        symbol = symbol.split("\n\t(symbol", 1)[0]
+        self.assertIn('(property "Reference" "LS1"', symbol)
+        self.assertIn('(property "Footprint" ""', symbol)
+        self.assertIn("(on_board no)", symbol)
+        self.assertIn('(property "Value" "4 ohm / 3 W', symbol)
+        for path in (SCHEMATIC, ROOT / "hardware" / "RadioRecorder.kicad_sym"):
+            library = path.read_text(encoding="utf-8")
+            self.assertIn('(symbol "SPEAKER_EXTERNAL_0_1"', library)
+            self.assertIn("(polyline", library.split('(symbol "SPEAKER_EXTERNAL_0_1"', 1)[1])
+        self.assertNotIn("LS1", self.components)
+        self.assertNotIn("J4", self.components)
+        self.assertNotIn("J4", BOARD.read_text(encoding="utf-8"))
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for MAX board pad checks")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "u=next(f for f in b.GetFootprints() if f.GetReference()=='U2')\n"
+            "print(json.dumps({a.GetNumber():a.GetNetname() for a in u.Pads() "
+            "if a.GetNumber() in ('8','9')}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(json.loads(result.stdout),
+                         {"8": "/LOCAL_SPK_P", "9": "/LOCAL_SPK_N"})
 
 
 if __name__ == "__main__":

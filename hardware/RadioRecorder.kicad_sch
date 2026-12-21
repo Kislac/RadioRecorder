@@ -1173,7 +1173,7 @@
 			)
 			(symbol "INMP441_MODULE_1_1"
 				(pin passive line
-					(at -12.7 6.35 0)
+					(at 12.7 -3.81 180)
 					(length 2.54)
 					(name "SCK"
 						(effects
@@ -1191,7 +1191,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 3.81 0)
+					(at 12.7 1.27 180)
 					(length 2.54)
 					(name "WS"
 						(effects
@@ -1209,7 +1209,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 1.27 0)
+					(at -12.7 -3.81 0)
 					(length 2.54)
 					(name "SD"
 						(effects
@@ -1227,7 +1227,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -1.27 0)
+					(at 12.7 6.35 180)
 					(length 2.54)
 					(name "L/R"
 						(effects
@@ -1245,7 +1245,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -3.81 0)
+					(at -12.7 1.27 0)
 					(length 2.54)
 					(name "VDD"
 						(effects
@@ -1263,7 +1263,7 @@
 					)
 				)
 				(pin passive line
-					(at -12.7 -6.35 0)
+					(at -12.7 6.35 0)
 					(length 2.54)
 					(name "GND"
 						(effects
@@ -2131,16 +2131,16 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RadioRecorder:SPEAKER_HEADER"
+		(symbol "RadioRecorder:SPEAKER_EXTERNAL"
 			(pin_numbers
 				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
-			(on_board yes)
+			(on_board no)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
+			(property "Reference" "LS"
 				(at 0 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2150,7 +2150,7 @@
 					)
 				)
 			)
-			(property "Value" "SPEAKER_HEADER"
+			(property "Value" "SPEAKER_EXTERNAL"
 				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2193,20 +2193,32 @@
 					)
 				)
 			)
-			(symbol "SPEAKER_HEADER_0_1"
+			(symbol "SPEAKER_EXTERNAL_0_1"
 				(rectangle
-					(start -10.16 7.62)
-					(end 10.16 -7.62)
+					(start -10.16 6.35)
+					(end -5.08 1.27)
 					(stroke
 						(width 0.254)
 						(type default)
 					)
 					(fill
-						(type background)
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 6.35) (xy 0 8.89) (xy 0 -1.27) (xy -5.08 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 			)
-			(symbol "SPEAKER_HEADER_1_1"
+			(symbol "SPEAKER_EXTERNAL_1_1"
 				(pin passive line
 					(at -12.7 5.08 0)
 					(length 2.54)
@@ -3374,7 +3386,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 133.35) (xy 149.86 133.35)
+			(xy 180.34 125.73) (xy 185.42 125.73)
 		)
 		(stroke
 			(width 0)
@@ -3384,7 +3396,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 138.43) (xy 149.86 138.43)
+			(xy 154.94 125.73) (xy 149.86 125.73)
 		)
 		(stroke
 			(width 0)
@@ -3694,7 +3706,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 128.27) (xy 149.86 128.27)
+			(xy 180.34 130.81) (xy 185.42 130.81)
 		)
 		(stroke
 			(width 0)
@@ -3844,7 +3856,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 135.89) (xy 149.86 135.89)
+			(xy 154.94 130.81) (xy 149.86 130.81)
 		)
 		(stroke
 			(width 0)
@@ -4004,7 +4016,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 125.73) (xy 149.86 125.73)
+			(xy 180.34 135.89) (xy 185.42 135.89)
 		)
 		(stroke
 			(width 0)
@@ -4094,7 +4106,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 130.81) (xy 149.86 130.81)
+			(xy 154.94 135.89) (xy 149.86 135.89)
 		)
 		(stroke
 			(width 0)
@@ -4173,7 +4185,7 @@
 		(uuid "0f270896-b097-587b-b6f4-d6d5f0a8522d")
 	)
 	(label "ESP_3V3"
-		(at 149.86 135.89 180)
+		(at 149.86 130.81 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4333,7 +4345,7 @@
 		(uuid "619077d6-adeb-5b6a-be62-894f83bcd33c")
 	)
 	(label "ESP_GND"
-		(at 149.86 133.35 180)
+		(at 185.42 125.73 0)
 		(effects
 			(font
 				(size 1 1)
@@ -4393,7 +4405,7 @@
 		(uuid "71c10813-5fe4-566a-8bd9-8b6d6002a5b4")
 	)
 	(label "ESP_GND"
-		(at 149.86 138.43 180)
+		(at 149.86 125.73 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4443,7 +4455,7 @@
 		(uuid "81925c33-0b8e-5044-8a02-9521bbb32110")
 	)
 	(label "MIC_SD"
-		(at 149.86 130.81 180)
+		(at 149.86 135.89 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4613,7 +4625,7 @@
 		(uuid "b2e60515-bcfe-5ffb-9e60-f33f5dd3b192")
 	)
 	(label "MIC_BCLK"
-		(at 149.86 125.73 180)
+		(at 185.42 135.89 0)
 		(effects
 			(font
 				(size 1 1)
@@ -4703,7 +4715,7 @@
 		(uuid "ced59060-2c07-556c-a900-acf0fb332dfd")
 	)
 	(label "MIC_WS"
-		(at 149.86 128.27 180)
+		(at 185.42 130.81 0)
 		(effects
 			(font
 				(size 1 1)
@@ -5783,18 +5795,18 @@
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:SPEAKER_HEADER")
+		(lib_id "RadioRecorder:SPEAKER_EXTERNAL")
 		(at 233.68 38.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6e7c67c7-a9d6-5e8c-881f-1b112382a125")
-		(property "Reference" "J4"
-			(at 233.68 29.21 0)
+		(property "Reference" "LS1"
+			(at 233.68 26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5803,7 +5815,7 @@
 				)
 			)
 		)
-		(property "Value" "LOCAL SPEAKER 2-PIN"
+		(property "Value" "4 ohm / 3 W (MAX screw)"
 			(at 233.68 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5813,7 +5825,7 @@
 				)
 			)
 		)
-		(property "Footprint" "RadioRecorder_Modules:Speaker_Output_1x02"
+		(property "Footprint" ""
 			(at 233.68 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5844,7 +5856,7 @@
 				)
 			)
 		)
-		(property "Review" "Off-board speaker"
+		(property "Review" "Off-board speaker screws directly onto local MAX SPK+ and SPK-"
 			(at 233.68 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5864,7 +5876,7 @@
 		(instances
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "J4")
+					(reference "LS1")
 					(unit 1)
 				)
 			)
