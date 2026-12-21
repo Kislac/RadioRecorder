@@ -12,8 +12,9 @@ kézi módosítás esetén ne futtasd, és ne szerkeszd ugyanazt a nyitott rajzo
 egyszerre külső programból.
 
 Ez **elektromos prototípus-rajz és elhelyezési előnézet**, nem gyártási terv.
-A rajzon az RX T1 → C1 (100 nF) → R1 (10 kΩ) és a TX R4 (470 Ω) → T2
-szakaszok látható vezetékkel vannak összekötve; az előfeszítő R2/R3 és a C2 szűrő a
+A rajzon az RX J2 → C3 → T1 → C1 (100 nF) → R1 (10 kΩ) és a
+TX U3 → R4 (470 Ω) → T2 → J3 szakaszok látható vezetékkel
+vannak összekötve; az előfeszítő R2/R3 és a C2 szűrő a
 `ADC_GPIO1` nevű hálóhoz csatlakozik. Az azonos nevű címkék azonos
 elektromos hálót jelentenek. A feliratos keretek az ESP, a helyi hang,
 a rádiós TX/RX, a mikrofon, az I2C-modulok, a kezelőszervek, a relé és
@@ -93,7 +94,9 @@ a 2,50 mm-es alkatrész- és furatosztással; a pontos 3D-lábhelyek nem hiteles
 T1/T2 a megadott
 korábbi raszterbecslés helyett a felhasználó által kimért **7,2 × 10,8 mm-es**
 négyfuratos geometriát kapta. A rajzi logikai A/B lábak hálói a nyákra
-kerültek, de a valódi tekercspárok és a fizikai A/B sorrend **még mérendő**.
+kerültek; a felhasználó visszaigazolta az 1–2 és 3–4 fizikai tekercspárt.
+Az A/B oldal 1:1 trafóként felcserélhető, de a rádióoldali szintek
+és terhelés továbbra is ellenőrzendők.
 Az EI14 3D-modell öt tűs, a saját négytűs trafóval nem egyezik: csak
 szemléltetés, a lábakat kizárólag a négypadú footprint szerint kell fúrni.
 J2/J3 négy furata a STEP szerinti 2,54 mm-es
@@ -124,22 +127,28 @@ Az előnézet újragenerálásához a KiCad saját Pythonjával futtasd a
 `scripts/generate_kicad_board.py` fájlt; ez felülírja a nyákfájlt, tehát
 kézi áthelyezések után ne futtasd. A parancs az SVG-előnézetet is frissíti.
 
-Az RX trafó ESP-oldali tekercse, a 100 nF + 10 kΩ jelút, a 10 kΩ / 10 kΩ
-előfeszítés és a 4,7 nF szűrő a GPIO1-re kerül. A rádióoldalon csak
-a C3 jelölt kondenzátor és a T1 egyik *logikai* tekercsvége közti szakasz
-szerepel; sem a rádióoldali visszavezetés, sem a rádiócsatlakozó nem csatlakozik.
-A TX MAX SPK+ → 470 Ω → T2 logikai primer → SPK- tervezési szakasz szerepel,
-de a szekunder nyitott. A rádiós MAX SPK- nem GND. A két TRRS breakout minden
-érintkezője, a külső relémodul COM/NO/NC érintkezői (nem szerepelnek a nyákon),
-valamint a külön UART-adatkábel GND-je szándékosan
-nyitott; az UART-vonalak csak külön kábeles üzemmódban használhatók.
-A szimbólumokon látható `X` jelölés ezeknél **ismeretlen, mérésre váró**
-csatlakozást jelent, nem jóváhagyott állandó áramköri lezárást.
+J2 és J3 mellé a rajzon rádióoldali TRS érintkezőkiosztás került;
+nem kell hozzájuk új nyáki TRRS alkatrész. A `SLEEVE`/`RING2` párokat
+a dugó is rövidre zárja, és a jelenlegi nyáktervben is közös hálón vannak.
+Az RX blokkban J2 `TIP` → C3 (bipoláris DC-blokkoló) → T1 1–2 rádióoldali
+tekercs → J2 `SLEEVE/RING2`, majd a leválasztott 3–4 tekercs → C1
+(100 nF) → R1 (10 kΩ) és R2/R3 (10 kΩ) + C2 (4,7 nF) → GPIO1.
+A TX blokk jeliránya MAX U3 `SPK+` → R4 (470 Ω) → T2 1–2 → `SPK-`;
+a külön 3–4 tekercs J3 `RING1` (MIC+) és `SLEEVE/RING2` (MIC−)
+érintkezőire megy. A rajzon J2 és J3 mindkét közös TRS-érintkezője
+azonos háló, nem ESP GND. A felhasználó a két tekercspárt és a
+TRS-érintkezőket visszaigazolta; a MIC-bias, az RX terhelés és az
+erősítő/trafó együttműködése továbbra is csak mérésre váró próbakapcsolás.
+A 2,5 mm-es `RING1` (TX adat), a 3,5 mm-es `TIP` (+3,3 V), a külső
+relémodul COM/NO/NC érintkezői (nem szerepelnek a nyákon) és a külön
+UART-adatkábel GND-je szándékosan nyitott. Az UART-vonalak csak
+külön kábeles üzemmódban használhatók; az `X` jelölés nem építési
+jóváhagyás.
 
 Az [elektromos feltételek](../docs/device-gpio-map.md), a
 [mechanikai hiányok](../docs/pcb-mechanical.md) és a
 [rádióoldali biztonsági feltételek](../docs/functional-hardware.md)
 érvényesek. Különösen ellenőrizendő a tényleges ESP-panel lábkiosztása,
-T1/T2 tekercseinek valódi padjai, a két TRRS kábel érintkezői, a relé
-resetkori állapota és a MIC-bias/terhelés. A rádiót a rajz alapján ne
+a két TRRS kábel csatlakozási viselkedése, a relé resetkori állapota
+és a MIC-bias/terhelés. A rádiót a rajz alapján ne
 csatlakoztasd és ebből ne készíts gyártási fájlokat.

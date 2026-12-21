@@ -13,7 +13,7 @@ hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
 | R1–R4, köztük a TX 470 ohm és az ADC 10 kohm-ok | Lyukon keresztüli (THT), felhasználói becslés szerint **12,70 mm** lábtávolság (5 raszter) | Projekt-footprint, szemléltető KiCad DIN0309 STEP-modellel (9 × 3,2 mm test, 12,70 mm lábtávolság); a testkontúr ehhez igazodik. Az ellenállások tényleges testhosszát, lábátmérőjét, hajlítási ráhagyását és szükséges furatát meg kell mérni. |
 | C1 100 nF, C2 4,7 nF kerámia | A felhasználó által megadott **5,08 mm** lábtávolság (2 raszter) | Projekt-footprint; szemléltető, Ø5 mm-es KiCad kerámia STEP 5,00 mm-es modell-osztással. A pontos kerámiatest-méret és lábátmérő még ellenőrizendő. Nem polarizált. |
 | [C3 Panasonic ECEA1EN220XI](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/ECEA1EN220XI), bipoláris 22 uF / 25 V | **2,50 mm** lábtávolság, **Ø5 × 11 mm** test | A nem polarizált projekt-footprint furatai a gyártói osztásúak, a F.Fab kontúr Ø5 mm, nincs `+` jelölés. A KiCad szemléltető STEP-je Ø5 × 11 mm-es, de **2,00 mm-es modelltű-osztású**: a modell lábai 0,25 mm-rel eltérnek a padoktól; furatgyártáshoz a footprint mérvadó, a modell nem azonos a Panasonic gyári modelljével. A lábátmérőt, beültetést és tűréseket valódi alkatrésszel ellenőrizni kell. A rádióoldali 22 uF elektromosan még csak mérésre váró jelölt, 1-es padja továbbra sem rádiókontaktus. |
-| RX T1 és TX T2, megvett EI14 600:600 ohm transzformátorok | Négy 0,5 x 0,5 mm-es tű. A felhasználó új tolómérős adata a legtávolabbi **külső élek** között 7,7 x 11,3 mm; ebből a négy tű **középponttávolsága 7,2 x 10,8 mm**, nem a korábbi 10,16 x 12,70 mm-es raszterbecslés. | A megadott STEP **öt tűs**, a négy szélső tűje is más helyen van, ezért kizárólag a test szemléltetése, nem a négylábú alkatrész pontos 3D modellje. A négy pad jelölése továbbra is logikai A/B: mindkét példány valódi tekercspárjait ellenállásméréssel kell igazolni. A 600 ohm névleges AC impedancia, nem DC ellenállás; a rádióoldalt ne közösítsd ESP GND-vel. |
+| RX T1 és TX T2, megvett EI14 600:600 ohm transzformátorok | Négy 0,5 x 0,5 mm-es tű. A felhasználó új tolómérős adata a legtávolabbi **külső élek** között 7,7 x 11,3 mm; ebből a négy tű **középponttávolsága 7,2 x 10,8 mm**, nem a korábbi 10,16 x 12,70 mm-es raszterbecslés. | A megadott STEP **öt tűs**, a négy szélső tűje is más helyen van, ezért kizárólag a test szemléltetése, nem a négylábú alkatrész pontos 3D modellje. A felhasználó megerősítette, hogy az 1–2 és 3–4 padok külön tekercspárok; az A/B oldal felcserélhető, a páron belüli lábak nem keverhetők. A 600 ohm névleges AC impedancia, nem DC ellenállás; a rádióoldalt ne közösítsd ESP GND-vel. |
 | INMP441-M helyi mikrofon | Hat láb **2x3** elrendezésben; a két sor **7,62 mm**, soron belül **2,54 mm**. A STEP modell kerek panelje 14,3 mm átmérőjű, a két füllel kb. 15,07 mm széles. | A felhasználó a saját modulján 7,62 mm-es sorközt mért; a megadott STEP modell furatközéppontjai is ezt és a 2,54 mm-es osztást adják. A saját, mikrofonlapkával kifelé szerelt modul alkatrészoldali nézetében a felső sor balról GND, VDD, SD, az alsó L/R, WS, SCK; a footprint ezt a tényleges bekötést követi. A megadott PDF a MEMS lapka, nem a hordozómodul adatlapja. A 3D modell tűmagasságát, furatok tűrését és az akusztikus nyílás szabad útját beültetés előtt ellenőrizni kell. |
 | Két darab TRRS breakout (RX és TX) | A [fotón](wiring/2026-12-19_09h12_10.png) feliratozott panel **18,4 x 12,6 mm**; egy oldalán négy érintkező felülről: `SLEEVE`, `RING2`, `RING1`, `TIP`. A megadott STEP paneljének határa **17,75 x 12,75 mm**, a négy furatközéppont 2,54 mm-es osztású; a STEP eredeti koordinátáiban `x=+7,566 mm`, elforgatva a bal oldalra kerülnek. | A KiCad J2/J3 padjai a STEP szerinti, elforgatott `x=-7,566 mm`, `y=-3,858/-1,318/1,222/3,762 mm` helyen vannak; a modell 2 mm-es ideiglenes magasságban áll, a jack nyílása felfelé néz. A fotó és a STEP panelmérete eltér, a modell nem feliratozott: a tényleges panel pin-sorának szélhez viszonyított helye, tüskéje és a kábel rádióérintkező-kiosztása **nem igazolt**. A breakout sleeve-je nem ESP GND. |
 | Két MAX98357A modul | Helyi és rádiós I2S vezérlés külön; a hét bemeneti felirat sorrendje a [GPIO-térképen](device-gpio-map.md) | Pontos modulméret, furatkiosztás, SPK+/- kimeneti hely és hangszóró/trafo csatlakozás még mérendő. Az eddigi egy 1x7 foglalat csak a bemeneteket ábrázolja, nem a teljes modult. `SPK-` nem GND. |
@@ -36,16 +36,19 @@ nyákútvonalat vagy gyártási Gerbert nem szabad véglegesnek tekinteni.
 
 A KiCad terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett ideiglenes
 12,70 mm-es THT ellenállás-, 5,08 mm-es THT kerámia- és 2,50 mm-es bipoláris kondenzátor-footprintek vannak;
-a két TRRS breakout padjai hálózat nélküliek,
-amíg az érintkezők helye nem ismert. A két trafó immár a mért négyfuratos
-geometriát kapta, de a tekercslábak A/B sorrendje továbbra sem igazolt.
+a két TRRS breakout hangérintkezőinek hálói a felhasználó által
+visszaigazolt TRS-kiosztást követik; J2 RING1 és J3 TIP nyitott.
+A két trafó a mért négyfuratos geometriát kapta; a felhasználó
+visszaigazolta, hogy az 1–2 és a 3–4 két külön tekercspár. Az A/B
+oldalak 1:1 trafóként felcserélhetők, de az egyes pár lábai nem.
 A mikrofon 2x3-as footprintje a mért sorközt és a saját, a modellhez képest
 fordítva beforrasztott tüskesorú modul alkatrészoldali lábkiosztását követi;
 a STEP modell a mikrofonlapkával felfelé és a hosszú tüskékkel lefelé,
 4 mm-rel a hordozónyák fölé kerül.
 A helyi MAX hangszóró-kimenete az LS1 csak rajzi hangszóróhoz tartozik;
 az LS1 fizikai vezetékei közvetlenül a MAX modul csavaros kimenetére kerülnek;
-a rádióoldali TRRS érintkezők nincsenek még bekötve.
+a rádióoldali TRRS hangérintkezők a rajzon a leválasztott trafókra
+csatlakoznak; ez a MIC-bias és rádióoldali terhelés mérését nem helyettesíti.
 A nyákon szándékosan nincs új vezetősáv; a maradék unrouted hibák nem a kapcsolási
 rajz igazolását jelentik.
 Az ESP, MAX, mikrofon, OLED, RTC, enkóder, trafó és a két TRRS modul padjai

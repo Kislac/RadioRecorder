@@ -132,6 +132,15 @@
       <section class="wifi-settings">
         <h2>Wi-Fi network</h2>
         <p id="wifiStatus" role="status">Loading status...</p>
+        <p><span>Public Internet IP:</span> <strong id="publicIpValue" data-i18n-ignore></strong> <span id="publicIpState">Unavailable</span></p>
+        <h3>RadioRecorder AP</h3>
+        <p id="apSecurityState">Open network</p>
+        <form id="apPasswordForm" class="wifi-connect">
+          <label for="apPassword">AP password (optional)<input id="apPassword" type="password" maxlength="63" pattern="[ -~]{8,63}" autocomplete="new-password" /></label>
+          <button id="saveApPassword" type="submit">Save AP password</button>
+          <button id="clearApPassword" type="button" disabled>Clear AP password</button>
+        </form>
+        <p id="apPasswordResult" role="status"></p>
         <div class="wifi-actions">
           <button id="scanNetworks" type="button">Scan networks</button
           ><button id="forgetNetwork" type="button" disabled>

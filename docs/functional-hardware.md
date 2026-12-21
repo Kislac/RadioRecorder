@@ -16,18 +16,18 @@ A megvett panel [pinout-képén](2026-10-24_11h20_03.png) **GPIO1 = ADC1_CH0**; 
 
 ## Választott kiindulópont
 
-A már meglévő **ESP32-S3-N16R8 CAM + microSD** panel az első prototípus vezérlője, nem végleges panelválasztás. A termékoldal OV5640 kamerát ír, de a [pinout-jegyzet](ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) képe nem igazolja a konkrét kameraszenzort vagy panelrevíziót; **egyetlen GPIO-kiosztás sem tekinthető még jóváhagyottnak**. A kamerát a funkciók nem igénylik. Az alaplapnak az SD-írás, a hang folyamatos feldolgozása és a Wi-Fi webkiszolgálás közbeni egyidejűséget kell bizonyítania.
+A már meglévő **ESP32-S3-N16R8 CAM + microSD** panel az első prototípus vezérlője, nem végleges panelválasztás. A termékoldal OV5640 kamerát ír, de a [pinout-jegyzet](<ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md>) képe nem igazolja a konkrét kameraszenzort vagy panelrevíziót; **egyetlen GPIO-kiosztás sem tekinthető még jóváhagyottnak**. A kamerát a funkciók nem igénylik. Az alaplapnak az SD-írás, a hang folyamatos feldolgozása és a Wi-Fi webkiszolgálás közbeni egyidejűséget kell bizonyítania.
 
-| Funkció | Szükséges hardver | Állapot / nyitott pont |
-| --- | --- | --- |
-| Egy rádiócsatorna figyelése, hangra induló felvétel előpufferrel | Rádió fejhallgató-/hangszórókimenete, igazolt tartozékcsatlakozó, védett analóg illesztés, audio ADC/kodek, vezérlő és RAM | Rádió rendelkezésre áll; csatlakozó, jelszint, földelés és panel GPIO ellenőrizendő. Digitális INMP441 **nem** helyettesíti a rádió analóg bemenetét. |
-| Dátumozott fájlok, több ezer felvétel | Meglévő microSD-foglalat, jó minőségű microSD (32 GB első teszthez), külső elemes RTC (pl. DS3231) | A kártya és az RTC tényleges meglétét ellenőrizni kell; SD-busz kiosztása ismeretlen. RTC-elemet csak a kiválasztott modul kialakításának megfelelően válasszunk. |
-| Telefonos webszerver és Wi-Fi be-/kikapcsolás | ESP32-S3 beépített Wi-Fi, külön helyi nyomógomb | AP és meglévő hálózati üzemhez nem kell külön Wi-Fi modul. Külön GPIO kell a gombnak; Wi-Fi nélkül is folytatódik a felvétel. |
-| Felvétel meghallgatása telefonról | Ugyanaz a Wi-Fi, webszerver, microSD | Nincs telefonos hangmodul: a böngésző a letöltött/streamelt felvételt játssza le. Egyidejű SD-olvasás és -írás próbálandó. |
-| Saját hangszórós lejátszás | Kodek DAC-kimenet + hozzá illő analóg erősítő + hangszóró **vagy** igazolt külön I2S-erősítőút | A felmerült PAM8403 analóg, a meglévő MAX98357A digitális I2S-bemenetű; nem azonos módon köthetők a DAC-hoz. |
-| Helyi mikrofon felvétele/élő beszéd | Második, a rádióhangtól független bemenet: kodek ADC + analóg mikrofon/előerősítő **vagy** meglévő INMP441 I2S mikrofon | Külön helyi gomb indítja; a rádió hangérzékelése ettől nem indulhat. Egyidejű bemenetek/buszok ellenőrzendők. |
-| Felvétel visszajátszása a rádió felé | Hang DAC, szabályozható és csatolt mikrofonszintű illesztés a rádió bemenetéhez; alapállapotban nyitott relé + meghajtó a PTT-hez | A rádió mikrofonbemenetére **nem** hangszóró-erősítő kimenete kerül. Jack/PTT bekötés csak ellenőrzött rádióhoz; külön RF nélküli reléteszt. |
-| Ütemezett/véletlenszerű lejátszás, TOT és prioritás | Ugyanaz az RTC, nem felejtő beállítástár, PTT-vezérlés, külön kézi stop lehetősége | Önálló „automatizmus-modul” nem kell. Resetkor és hiba esetén a PTT-t elengedő hardver, adásidő-korlát és leállító kezelőszerv kell. |
+| Funkció                                                               | Szükséges hardver                                                                                                                          | Állapot / nyitott pont                                                                                                                                                        |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Egy rádiócsatorna figyelése, hangra induló felvétel előpufferrel | Rádió fejhallgató-/hangszórókimenete, igazolt tartozékcsatlakozó, védett analóg illesztés, audio ADC/kodek, vezérlő és RAM      | Rádió rendelkezésre áll; csatlakozó, jelszint, földelés és panel GPIO ellenőrizendő. Digitális INMP441 **nem** helyettesíti a rádió analóg bemenetét.    |
+| Dátumozott fájlok, több ezer felvétel                              | Meglévő microSD-foglalat, jó minőségű microSD (32 GB első teszthez), külső elemes RTC (pl. DS3231)                                  | A kártya és az RTC tényleges meglétét ellenőrizni kell; SD-busz kiosztása ismeretlen. RTC-elemet csak a kiválasztott modul kialakításának megfelelően válasszunk. |
+| Telefonos webszerver és Wi-Fi be-/kikapcsolás                        | ESP32-S3 beépített Wi-Fi, külön helyi nyomógomb                                                                                         | AP és meglévő hálózati üzemhez nem kell külön Wi-Fi modul. Külön GPIO kell a gombnak; Wi-Fi nélkül is folytatódik a felvétel.                                    |
+| Felvétel meghallgatása telefonról                                   | Ugyanaz a Wi-Fi, webszerver, microSD                                                                                                         | Nincs telefonos hangmodul: a böngésző a letöltött/streamelt felvételt játssza le. Egyidejű SD-olvasás és -írás próbálandó.                                      |
+| Saját hangszórós lejátszás                                        | Kodek DAC-kimenet + hozzá illő analóg erősítő + hangszóró **vagy** igazolt külön I2S-erősítőút                           | A felmerült PAM8403 analóg, a meglévő MAX98357A digitális I2S-bemenetű; nem azonos módon köthetők a DAC-hoz.                                                          |
+| Helyi mikrofon felvétele/élő beszéd                                | Második, a rádióhangtól független bemenet: kodek ADC + analóg mikrofon/előerősítő **vagy** meglévő INMP441 I2S mikrofon    | Külön helyi gomb indítja; a rádió hangérzékelése ettől nem indulhat. Egyidejű bemenetek/buszok ellenőrzendők.                                                      |
+| Felvétel visszajátszása a rádió felé                             | Hang DAC, szabályozható és csatolt mikrofonszintű illesztés a rádió bemenetéhez; alapállapotban nyitott relé + meghajtó a PTT-hez | A rádió mikrofonbemenetére **nem** hangszóró-erősítő kimenete kerül. Jack/PTT bekötés csak ellenőrzött rádióhoz; külön RF nélküli reléteszt.         |
+| Ütemezett/véletlenszerű lejátszás, TOT és prioritás             | Ugyanaz az RTC, nem felejtő beállítástár, PTT-vezérlés, külön kézi stop lehetősége                                               | Önálló „automatizmus-modul” nem kell. Resetkor és hiba esetén a PTT-t elengedő hardver, adásidő-korlát és leállító kezelőszerv kell.                           |
 
 ## Javasolt hangút az első teljes funkciópróbához
 
@@ -47,7 +47,7 @@ ESP32-S3 GPIO -> alapállapotban elengedő relémeghajtó -> PTT tesztterhelés
 RTC + kezelőgombok -> ESP32-S3; microSD <-> ESP32-S3; telefon <-> Wi-Fi
 ```
 
-A [rádiójack-jegyzet](UV5R%20audio%20interface.md) nem ellenőrzött készülék-pinout. Rádióhoz csak a pontos tartozékcsatlakozó, hangkimenet AC/DC szintje, MIC-bias és földelés ellenőrzése után csatlakozzunk; ismeretlen, esetleg híd-kimenetű hangszóróágat ne kössünk közvetlenül a vezérlő földjére.
+A [rádiójack-jegyzet](<UV5R%20audio%20interface.md>) nem ellenőrzött készülék-pinout. Rádióhoz csak a pontos tartozékcsatlakozó, hangkimenet AC/DC szintje, MIC-bias és földelés ellenőrzése után csatlakozzunk; ismeretlen, esetleg híd-kimenetű hangszóróágat ne kössünk közvetlenül a vezérlő földjére.
 
 ### Leválasztott rádiós hangutak - tervezési rajzok, nem kész bekötés
 
@@ -65,31 +65,46 @@ A két 10 kΩ-os előfeszítő ellenállás kb. 5 kΩ-os ADC-terhelést jelent; 
 
 A trafó MIC-oldali kb. 95-100 Ω DC-tekercsellenállásán C_TX nélkül a rádió mikrofon-előfeszítése átfolyhat, megváltoztatva a bemeneti munkapontot; a 470 Ω a *másik tekercsen* ezt nem szünteti meg. A következő csatlakoztatás előtt külön mérni kell a MIC ring/sleeve DC-feszültségét a trafó nélkül és vele, a PTT állapotait is figyelembe véve, valamint rádiótól leválasztva ellenőrizni a MAX kimeneti jelalakját, áramfelvételét és melegedését a 470 Ω + trafó terheléssel. A MIC-t terhelő DC-t szükség esetén soros, megfelelően méretezett nem polarizált C_TX-szel kell megszüntetni; az alkatrészérték a mért MIC-terheléstől függ. A jelenlegi tiszta hang **nem építési jóváhagyás**, adásra ne hagyd felügyelet nélkül. A második MAX98357A kapja a firmware rádiós WAV/automatikus visszajátszás hangját, **GPIO18 BCLK, GPIO13 WS, GPIO15 DIN** lábakon, PTT/TOT vezérléssel; a külön helyi MAX98357A a GPIO42/41/11-en a hangszórót hajtja. Mindkét modul VIN-je ellenőrzött USB 5 V, GND-je ESP GND; egyik SPK− sem föld. A két erősítő I2S1 kimenete felváltva aktív. A rádiós MAX SPK+ -> 470 Ω -> T2 -> SPK− kapcsolása és a MIC-oldal továbbra is csak mérendő próba, ne köss rá 4 Ω-os hangszórót is.
 
-| Darab | Hangút / alkatrész | Beszerzési döntés |
-| --- | --- | --- |
-| 1 | RX T1: megvett EI14 Type 1, próbaként | Rádió 2,5 mm tip -> C3 -> mért A1/A2 tekercs -> 2,5 mm sleeve; a külön B1/B2 tekercs -> meglévő C1, R1, GPIO1 előfeszítés/szűrés és ESP GND. A rádió oldala nem érintkezhet az ESP földjével. A rádióoldali tekercs bemenő szintje és a trafó terhelhetősége ismeretlen, ezért rádióhoz még nem csatlakoztatható. |
-| 1 | TX T2: megvett EI14 Type 3, megfigyelt kézi próba | MAX98357A SPK+ -> 470 Ω -> mért A1/A2 tekercs -> SPK−; külön B1/B2 tekercs közvetlenül a 3,5 mm MIC ring/sleeve-re került. C_TX nem volt a próbán; a MIC-bias és a MAX terhelése ellenőrizendő, ezért nem végleges kapcsolás. |
-| 1 | RX C3: bipoláris (nem polarizált) 22 µF, legalább 25 V kondenzátor | A külön rádióoldali soros DC-blokkoláshoz kiinduló érték; végleges méret a mért terhelés után. Az ESP-oldali 100 nF C1 marad. |
-| 1 | TX R_TX: 470 Ω soros ellenállás a MAX SPK+ ágán | A kézi próba része, nem igazolt MAX-terhelés vagy mikrofonszint-illesztés. |
-| később | TX C_TX, esetleges további MIC-osztó, bemenetvédelem és csatlakozó | A kézi próba során hiányzott; a MIC-bias, adási szint és terhelés mérése után választható ki. |
+| Darab    | Hangút / alkatrész                                                    | Beszerzési döntés                                                                                                                                                                                                                                                                                                                            |
+| -------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | RX T1: megvett EI14 Type 1, próbaként                                 | Rádió 2,5 mm tip -> C3 -> mért A1/A2 tekercs -> 2,5 mm sleeve; a külön B1/B2 tekercs -> meglévő C1, R1, GPIO1 előfeszítés/szűrés és ESP GND. A rádió oldala nem érintkezhet az ESP földjével. A rádióoldali tekercs bemenő szintje és a trafó terhelhetősége ismeretlen, ezért rádióhoz még nem csatlakoztatható. |
+| 1        | TX T2: megvett EI14 Type 3, megfigyelt kézi próba                     | MAX98357A SPK+ -> 470 Ω -> mért A1/A2 tekercs -> SPK−; külön B1/B2 tekercs közvetlenül a 3,5 mm MIC ring/sleeve-re került. C_TX nem volt a próbán; a MIC-bias és a MAX terhelése ellenőrizendő, ezért nem végleges kapcsolás.                                                                                                  |
+| 1        | RX C3: bipoláris (nem polarizált) 22 µF, legalább 25 V kondenzátor | A külön rádióoldali soros DC-blokkoláshoz kiinduló érték; végleges méret a mért terhelés után. Az ESP-oldali 100 nF C1 marad.                                                                                                                                                                                                      |
+| 1        | TX R_TX: 470 Ω soros ellenállás a MAX SPK+ ágán                    | A kézi próba része, nem igazolt MAX-terhelés vagy mikrofonszint-illesztés.                                                                                                                                                                                                                                                                 |
+| később | TX C_TX, esetleges további MIC-osztó, bemenetvédelem és csatlakozó | A kézi próba során hiányzott; a MIC-bias, adási szint és terhelés mérése után választható ki.                                                                                                                                                                                                                                       |
 
-**Vételi teljesítménykorlát:** a korábbi 3,4-4 V AC *multiméteres* adat nem megbízható terhelt RMS. A 10 kΩ-os ADC-csillapító **a trafó után** van, ezért nem védi a trafó rádióoldali tekercsét. A rádióoldali terhelt csúcs-/RMS-szint és az EI14 megengedett terhelése nélkül a C3 és a trafó közé szükséges esetleges további csillapító még nem méretezhető. Ha a terhelhetőség nem tisztázható vagy a próbán torzít, vissza kell térni a dokumentált [Triad TY-145P](Auidio%20Transformer/TY-145P_4000555.pdf) RX-jelölthöz; a [Bourns LM-NP-1001-B1L](Auidio%20Transformer/LM-NP-1001-B1L_1430862.pdf) korábbi TX-jelölt marad.
+**Vételi teljesítménykorlát:** a korábbi 3,4-4 V AC *multiméteres* adat nem megbízható terhelt RMS. A 10 kΩ-os ADC-csillapító **a trafó után** van, ezért nem védi a trafó rádióoldali tekercsét. A rádióoldali terhelt csúcs-/RMS-szint és az EI14 megengedett terhelése nélkül a C3 és a trafó közé szükséges esetleges további csillapító még nem méretezhető. Ha a terhelhetőség nem tisztázható vagy a próbán torzít, vissza kell térni a dokumentált [Triad TY-145P](<Auidio%20Transformer/TY-145P_4000555.pdf>) RX-jelölthöz; a [Bourns LM-NP-1001-B1L](<Auidio%20Transformer/LM-NP-1001-B1L_1430862.pdf>) korábbi TX-jelölt marad.
+
+**KiCad-próbakiosztás (felhasználói visszaigazolás):** a 2,5 mm-es RX J2 breakouton
+1 `SLEEVE` és 2 `RING2` = SPK−/PTT, 3 `RING1` = TX-adat (nyitott),
+4 `TIP` = SPK+; a 3,5 mm-es TX J3-on 1 `SLEEVE` és 2 `RING2` =
+MIC−/PTT/RX, 3 `RING1` = MIC+, 4 `TIP` = +3,3 V (nyitott).
+Az alkalmazott TRS-dugó a `SLEEVE` és `RING2` érintkezőket közösíti;
+a KiCad-nyák ugyanazt a hálónevet rendeli a megfelelő két padhoz;
+vezetősáv még nincs, tehát ez nem kész fizikai rövidzár. A felhasználó
+megerősítette, hogy mindkét négytűs trafó 1–2 és 3–4 lába két külön
+tekercset alkot. RX: J2 TIP → C3 → T1 1–2 → J2 SLEEVE/RING2,
+T1 3–4 → ADC-kör. TX: U3 SPK+ → R4 → T2 1–2 → SPK−,
+T2 3–4 → J3 RING1 és SLEEVE/RING2. A két oldal nem közös GND.
+Az elhangzott működő kézi TX-próba nem igazolja a MIC-bias és a
+MAX kimenet tartós terhelhetőségét; a konkrét TRS-dugóval való
+érintkezést és az RX feszültség/terhelés szintjét ellenőrizni kell.
 
 **Mérésig egyik rajz sem építési engedély.** Először a rádió nélkül azonosított tekercseken és ismert, áramkorlátozott próbajelen ellenőrizd a hangot; utána a pontos csatlakozót, rádiókimenetet és MIC-bias/PTT-t ellenőrizd. A rádióprogramozási UART és annak közös adat-GND-je a leválasztott hangutak próbája alatt legyen fizikailag lecsatlakoztatva. A PTT-próba csak külön RF nélküli tesztterheléssel történjen; a trafó nem pótolja a PTT- és mikrofonáramkör ellenőrzését.
 
 ## Beszerzendő / ellenőrizendő tételek
 
-| Tétel | Első próba | Döntés előtt ellenőrizendő |
-| --- | --- | --- |
-| ESP32-S3 + SD-foglalat | Meglévő panel | Pontos revízió, OV5640/SD és kivezetett GPIO-k; működő SD-hozzáférés |
-| MicroSD | 32 GB-os jó minőségű kártya | Írás közbeni olvasás, sok fájl, hiba utáni fájlhelyreállítás |
-| Audio ADC/DAC | Két analóg be- és kimenetű kodek **dokumentált modulja** (WM8960 board csak jelölt), vagy külön ADC + DAC és I2S-útvonalak | Megvásárolható modul és konkrét kapcsolási rajz; valódi párhuzamos bemenetek/kimenetek |
-| Rádió-hangillesztő | Tartozék-csatlakozó/breakout, csatolás, védelem, szükség esetén izoláció | Pontos rádió és csatlakozó; szintek/tesztelhető dokumentáció |
-| Helyi mikrofon | Analóg mikrofon + előerősítő a kodekhez, vagy meglévő INMP441 | A második bemenet és a busz útvonala |
-| Saját hangszóró | Kodek analóg kimenetéhez illő kis erősítő + hangszóró, vagy meglévő MAX98357A + hangszóró | A kiválasztott kimenet analóg vagy I2S, terhelhetőség, busz és szabad GPIO |
-| RTC | DS3231 modul + megfelelő tartalékelem | I2C-busz, elem/elemtöltő áramkör, óraátállítás szoftveres kezelése |
-| Kezelés, PTT | Külön Wi-Fi-, helyi beszéd- és kézi stop gomb, NO relé és meghajtó | Resetkori elengedés, független adásidő-korlát, pontos rádiókapcsolat |
-| Beállítások | Meglévő ESP32 nem felejtő tára vagy a DS3231+AT24C32 modul EEPROM-ja | Melyik tároló megbízható és elérhető; külön EEPROM csak ha kell |
+| Tétel                 | Első próba                                                                                                                               | Döntés előtt ellenőrizendő                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| ESP32-S3 + SD-foglalat | Meglévő panel                                                                                                                            | Pontos revízió, OV5640/SD és kivezetett GPIO-k; működő SD-hozzáférés                  |
+| MicroSD                | 32 GB-os jó minőségű kártya                                                                                                           | Írás közbeni olvasás, sok fájl, hiba utáni fájlhelyreállítás                         |
+| Audio ADC/DAC          | Két analóg be- és kimenetű kodek **dokumentált modulja** (WM8960 board csak jelölt), vagy külön ADC + DAC és I2S-útvonalak | Megvásárolható modul és konkrét kapcsolási rajz; valódi párhuzamos bemenetek/kimenetek |
+| Rádió-hangillesztő  | Tartozék-csatlakozó/breakout, csatolás, védelem, szükség esetén izoláció                                                          | Pontos rádió és csatlakozó; szintek/tesztelhető dokumentáció                            |
+| Helyi mikrofon         | Analóg mikrofon + előerősítő a kodekhez, vagy meglévő INMP441                                                                       | A második bemenet és a busz útvonala                                                        |
+| Saját hangszóró     | Kodek analóg kimenetéhez illő kis erősítő + hangszóró, vagy meglévő MAX98357A + hangszóró                                      | A kiválasztott kimenet analóg vagy I2S, terhelhetőség, busz és szabad GPIO                |
+| RTC                    | DS3231 modul + megfelelő tartalékelem                                                                                                    | I2C-busz, elem/elemtöltő áramkör, óraátállítás szoftveres kezelése                   |
+| Kezelés, PTT          | Külön Wi-Fi-, helyi beszéd- és kézi stop gomb, NO relé és meghajtó                                                                 | Resetkori elengedés, független adásidő-korlát, pontos rádiókapcsolat                    |
+| Beállítások         | Meglévő ESP32 nem felejtő tára vagy a DS3231+AT24C32 modul EEPROM-ja                                                                   | Melyik tároló megbízható és elérhető; külön EEPROM csak ha kell                       |
 
 Opcionális: a felmerült OLED + forgó enkóder. A web és az automatikus rögzítés működéséhez nem kellenek; a pontos panel-GPIO-k után dönthetők el. A fejlesztéshez használjunk szabályozott gyári USB-tápot a panelhez, a rádiónál saját gyári tápot; ez **nem** a végső akkumulátoros architektúra.
 
@@ -100,3 +115,21 @@ Opcionális: a felmerült OLED + forgó enkóder. A web és az automatikus rögz
 3. Legalább 900 fájlos napterhelés mellett rögzítés közben bekapcsolni a webet, telefonról keresni, meghallgatni és letölteni; a felvétel eleje, a WAV-fejléc és a fájlrendszer maradjon ép.
 4. Saját hangszórós lejátszás, kézi/ütemezett/véletlen fájlválasztás, ütközéskezelés, Wi-Fi-gomb és RTC átállásának próbája. A relé csak **szimulált PTT terhelést** kapcsoljon; resetre vagy hibára engedjen el, legyen kézi stop.
 5. A rádió tip-sleeve kimenetén vétel alatt mért 3.5-3.6 V DC miatt a korábbi transzformátoros primer-bekötés nem alkalmazható. A rádió pontos csatlakozójának és terhelés alatti jelalakjának igazolása után külön, DC-t kezelő bemeneti fokozatot kell tervezni és csak utána készülhet rádiófelvétel. A rádióba visszajátszás fizikai/jelszintű próbája további külön lépés. Ha a kamerás panel GPIO-ja vagy a hangút nem igazolható, dokumentált, kamera nélküli S3 + SD fejlesztőpanelre váltás lehet a kisebb kockázat.
+
+
+
+
+
+
+
+Radio Mikrofon (3,5mm jack)
+Sleeve (Mic- / PPT / RX)
+Ring2 (Mic- / PPT / RX) [TRS kábel használok ezért a Sleeve és ring2 rövidzárt]
+Ring1 (Mic+)
+Tip (+3v3)
+
+Radio Hangszoró (2,5mm jack)
+Sleeve (SPK- / PPT)
+Ring2 (SPK- / PPT) [TRS kábel használok ezért a Sleeve és ring2 rövidzárt]
+Ring1 (TX data)
+Tip (SPK+)

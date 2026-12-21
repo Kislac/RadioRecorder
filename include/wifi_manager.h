@@ -20,3 +20,7 @@ bool wifiManagerKeepApHost();
 bool wifiManagerHasCredentials();
 uint16_t wifiManagerAutoOffMinutes();
 bool wifiManagerSetAutoOffMinutes(uint16_t minutes);
+String wifiManagerApPassword();
+bool wifiManagerSetApPassword(const String &password);
+String wifiManagerPublicIp();
+String wifiManagerPublicIpState();

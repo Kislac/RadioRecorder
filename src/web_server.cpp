@@ -1196,6 +1196,15 @@ void initWeb() {
     server.sendHeader("Cache-Control", "no-store");
     server.send(200, "application/json", wifiManagerStatusJson());
   });
+  server.on("/api/wifi/ap-password", HTTP_POST, []() {
+    wifiManagerNotifyActivity();
+    server.sendHeader("Cache-Control", "no-store");
+    if (!server.hasArg("password") || !wifiManagerSetApPassword(server.arg("password"))) {
+      server.send(400, "text/plain", "Invalid AP password or Wi-Fi change unavailable");
+      return;
+    }
+    server.send(202, "application/json", wifiManagerStatusJson());
+  });
   server.on("/api/wifi/scan", HTTP_POST, []() {
     wifiManagerNotifyActivity();
     if (!wifiManagerRequestScan()) {

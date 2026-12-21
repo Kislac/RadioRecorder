@@ -220,9 +220,11 @@ class PreviewDevice:
         self.radio_write_sessions = 0
         self.scan_started = None
         self.pending_network = None
+        self.ap_password = ""
         self.wifi = {"mode": "AP", "ssid": "RadioRecorder", "ip": "192.168.4.1", "apSsid": "RadioRecorder", "apIp": "192.168.4.1", "staSsid": "", "staIp": "",
                      "savedSsid": "", "hasSavedNetwork": False, "keepApHost": False,
-                     "connecting": False, "apAvailable": True, "autoOffMinutes": 5}
+                 "connecting": False, "apAvailable": True, "autoOffMinutes": 5,
+                 "apPasswordSet": False, "apRestartPending": False, "publicIp": "", "publicIpState": "offline"}
         self.automatic = PreviewAutomaticRecording(self, saved_auto)
         self.performance_logs = {}
         if self.sd_ready:
@@ -259,6 +261,8 @@ class PreviewDevice:
                                  apSsid="RadioRecorder" if keep_ap else "", apIp="192.168.4.1" if keep_ap else "",
                                  staSsid=ssid, staIp="192.168.1.80", savedSsid=ssid, hasSavedNetwork=True,
                                  keepApHost=keep_ap, apAvailable=keep_ap)
+                self.wifi.update(publicIp="203.0.113.42" if self.scenario != "wifi-no-ntp" else "",
+                                 publicIpState="available" if self.scenario != "wifi-no-ntp" else "unavailable")
                 if self.scenario != "wifi-no-ntp":
                     self.clock_epoch = self.saved_epoch = int(time.time())
                     self.clock_started_at = now
@@ -994,6 +998,15 @@ class PreviewDevice:
             if path == "/api/wifi/scan":
                 self.scan_started = time.monotonic()
                 return 202, {"state": "scanning"}
+            if path == "/api/wifi/ap-password":
+                password = params.get("password")
+                if (not isinstance(password, str) or
+                        (password and (not 8 <= len(password) <= 63 or any(not 32 <= ord(char) <= 126 for char in password))) or
+                        self.wifi["connecting"] or self.recording or self.playing):
+                    return 400, "Invalid AP password or Wi-Fi change unavailable"
+                self.ap_password = password
+                self.wifi.update(apPasswordSet=bool(password))
+                return 202, dict(self.wifi)
             if path == "/api/wifi/connect":
                 ssid = params.get("ssid", "")
                 if not 1 <= len(ssid.encode("utf-8")) <= 32 or len(params.get("password", "")) > 64:
@@ -1006,6 +1019,7 @@ class PreviewDevice:
                 self.pending_network = None
                 self.wifi.update(mode="AP", ssid="RadioRecorder", ip="192.168.4.1", apSsid="RadioRecorder", apIp="192.168.4.1", staSsid="", staIp="", savedSsid="",
                                  hasSavedNetwork=False, keepApHost=False, connecting=False, apAvailable=True)
+                self.wifi.update(publicIp="", publicIpState="offline")
                 return 200, {"state": "ap"}
         return 404, "Not found"
 

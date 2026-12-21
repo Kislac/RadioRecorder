@@ -62,6 +62,9 @@ bool browsingFiles = false;
 bool choosingPlayback = false;
 bool confirmingDelete = false;
 bool graphMode = false;
+bool wifiDetails = false;
+bool wifiConfirm = false;
+uint8_t wifiPage = 0;
 bool ownsRadioSignal = false;
 bool ownsMicSignal = false;
 uint16_t graphSamples[120] = {};
@@ -216,6 +219,37 @@ void drawBuildDate() {
 
 void drawWifi() {
   oled.setFont(u8g2_font_5x8_tf);
+  if (wifiDetails && wifiPage != 0) {
+    if (wifiConfirm) {
+      drawText(0, 30, wifiPage == 1 ? "Clear AP password?" : "Forget STA network?");
+      drawText(0, 42, "Press: confirm");
+      drawText(0, 54, "Hold: cancel");
+    } else if (wifiPage == 1) {
+      drawText(0, 30, "AP password:");
+      String password = wifiManagerApPassword();
+      if (password.isEmpty()) drawText(0, 42, "Open network");
+      else {
+        if (password.length() > 25) {
+          uint32_t offset = (millis() / 400) % (password.length() + 4);
+          password = (password + "    " + password).substring(offset, offset + 25);
+        }
+        oled.drawStr(0, 42, password.c_str());
+      }
+      drawText(0, 54, "Press: clear AP password");
+    } else if (wifiPage == 2) {
+      drawText(0, 30, "Public Internet IP:");
+      String address = wifiManagerPublicIp();
+      if (!address.isEmpty()) oled.drawStr(0, 42, address.c_str());
+      else drawText(0, 42, wifiManagerPublicIpState() == "checking" ? "Checking Internet..." : "Unavailable");
+      drawText(0, 54, "Hold: back");
+    } else if (wifiPage == 3) {
+      drawText(0, 30, "Forget STA network?");
+      String ssid = wifiManagerSavedSSID();
+      oled.drawStr(0, 42, ssid.substring(0, 25).c_str());
+      drawText(0, 54, "Press: select");
+    }
+    return;
+  }
   String mode = wifiManagerModeName();
   drawText(128 - oled.getStrWidth(mode.c_str()), 22, mode.c_str());
   bool station = WiFi.status() == WL_CONNECTED;
@@ -591,7 +625,7 @@ void drawBody(bool fullUpdate = true) {
   } else {
     drawText(0, 38, "Unavailable");
   }
-  bool inMenu = !showingAutomaticPlayback && !replayArmPending && (inSettings || (tile == kFileTile && browsingFiles) || (isSignalTile(tile) && graphMode));
+  bool inMenu = !showingAutomaticPlayback && !replayArmPending && (inSettings || (tile == kWifiTile && wifiDetails) || (tile == kFileTile && browsingFiles) || (isSignalTile(tile) && graphMode));
   if (!inMenu) oled.drawHLine(0, 56, 128);
   if (messagePending) {
     if (inMenu) { oled.setDrawColor(0); oled.drawBox(0, 55, 128, 9); oled.setDrawColor(1); }
@@ -676,10 +710,21 @@ void onPress() {
     inSettings = true;
     setting = 0;
   } else if (tile == kWifiTile) {
-    if (wifiManagerHasCredentials()) {
-      if (!wifiManagerForget()) setMessage("Cannot forget Wi-Fi");
-    } else {
-      setMessage("No saved Wi-Fi");
+    if (!wifiDetails) {
+      wifiDetails = true;
+      wifiPage = 1;
+      wifiConfirm = false;
+    } else if (wifiPage == 1 || wifiPage == 3) {
+      if (!wifiConfirm) wifiConfirm = true;
+      else {
+        wifiConfirm = false;
+        if (wifiPage == 1) {
+          if (!wifiManagerSetApPassword("")) setMessage("AP password reset failed");
+          else setMessage("AP password cleared");
+        } else if (wifiManagerHasCredentials()) {
+          if (!wifiManagerForget()) setMessage("Cannot forget Wi-Fi");
+        } else setMessage("No saved Wi-Fi");
+      }
     }
   } else if (tile == kPttTile) {
     if (playbackPttActive()) playbackStop();
@@ -810,7 +855,10 @@ void pollDisplay(int32_t steps, ButtonEvent button) {
   if (showingAutomaticPlayback) drawBody();
   bool redraw = false;
   if (button == ButtonEvent::longPress) {
-    if (editing) editing = false;
+    if (tile == kWifiTile && wifiDetails) {
+      if (wifiConfirm) wifiConfirm = false;
+      else wifiDetails = false;
+    } else if (editing) editing = false;
     else if (choosingPlayback) choosingPlayback = false;
     else if (browsingFiles) browseParent();
     else inSettings = false;
@@ -820,7 +868,10 @@ void pollDisplay(int32_t steps, ButtonEvent button) {
     redraw = true;
   }
   if (steps) {
-    if (choosingPlayback) {
+    if (tile == kWifiTile && wifiDetails && !inSettings) {
+      wifiConfirm = false;
+      wifiPage = (wifiPage + (steps % 4) + 4) % 4;
+    } else if (choosingPlayback) {
       int choices = confirmingDelete ? 2 : 4;
       playbackChoice = (playbackChoice + (steps % choices) + choices) % choices;
     } else if (browsingFiles) {

@@ -110,10 +110,15 @@ class KiCadSchematicTests(unittest.TestCase):
         })
         self.assertEqual(self.nets["TX_SPK_P"], {("U3", "8"), ("R4", "1")})
         self.assertEqual(self.nets["TX_SPK_N"], {("T2", "2"), ("U3", "9")})
-        for ref, pins in (("T1", ("2",)), ("T2", ("3", "4")),
-                          ("C3", ("1",)),
-                          ("J1", ("3",)), ("J2", ("1", "2", "3", "4")),
-                          ("J3", ("1", "2", "3", "4"))):
+        self.assertEqual(self.nets["RX_RADIO_SPK_P"], {("J2", "4"), ("C3", "1")})
+        self.assertEqual(self.nets["RX_RADIO_SPK_N"], {
+            ("J2", "1"), ("J2", "2"), ("T1", "2"),
+        })
+        self.assertEqual(self.nets["TX_RADIO_MIC_P"], {("J3", "3"), ("T2", "3")})
+        self.assertEqual(self.nets["TX_RADIO_MIC_N"], {
+            ("J3", "1"), ("J3", "2"), ("T2", "4"),
+        })
+        for ref, pins in (("J1", ("3",)), ("J2", ("3",)), ("J3", ("4",))):
             for pin in pins:
                 with self.subTest(ref=ref, pin=pin):
                     self.assertIn((ref, pin), self.open_pins)
@@ -123,10 +128,119 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("J1", "1")})
         self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("J1", "2")})
 
+    def test_rx_and_tx_paths_are_separate_and_grouped(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        for ref, x, y in (
+            ("J2", 76.2, 198.12), ("C3", 121.92, 198.12),
+            ("T1", 167.64, 203.2), ("C1", 222.25, 203.2),
+            ("R1", 261.62, 203.2), ("J3", 322.58, 81.28),
+            ("T2", 274.32, 81.28), ("R4", 233.68, 76.2),
+            ("U3", 167.64, 86.36),
+        ):
+            with self.subTest(ref=ref):
+                angle = 180 if ref == "J2" else 0
+                self.assertIn(f"(at {x:g} {y:g} {angle})", drawing)
+        self.assertIn("(start 35 162)\n\t\t(end 404 245)", drawing)
+        self.assertIn("(start 36 247)\n\t\t(end 108 283)", drawing)
+        self.assertIn(("J2", "3"), self.open_pins)
+        self.assertIn(("J3", "4"), self.open_pins)
+
+    def test_radio_jacks_reach_transformers_through_visible_wires(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        segments = re.findall(
+            r'\(wire\s+\(pts\s+\(xy ([\d.]+) ([\d.]+)\)\s+'
+            r'\(xy ([\d.]+) ([\d.]+)\)',
+            drawing,
+        )
+        neighbors = {}
+        for ax, ay, bx, by in segments:
+            a, b = (float(ax), float(ay)), (float(bx), float(by))
+            neighbors.setdefault(a, set()).add(b)
+            neighbors.setdefault(b, set()).add(a)
+
+        def connected(start, end):
+            reached = {start}
+            stack = [start]
+            while stack:
+                for next_point in neighbors.get(stack.pop(), ()):
+                    if next_point == end:
+                        return True
+                    if next_point not in reached:
+                        reached.add(next_point)
+                        stack.append(next_point)
+            return start == end
+
+        for start, end in (
+            ((88.9, 195.58), (114.3, 198.12)),  # J2 TIP -> C3
+            ((88.9, 203.2), (154.94, 200.66)),  # J2 SLEEVE -> T1 A2
+            ((88.9, 200.66), (154.94, 200.66)),  # J2 RING2 -> T1 A2
+            ((309.88, 81.28), (287.02, 81.28)),  # J3 RING1 -> T2 B1
+            ((309.88, 76.2), (287.02, 83.82)),   # J3 SLEEVE -> T2 B2
+            ((309.88, 78.74), (287.02, 83.82)),  # J3 RING2 -> T2 B2
+            ((177.8, 83.82), (226.06, 76.2)),    # U3 SPK+ -> R4
+            ((177.8, 86.36), (261.62, 78.74)),   # U3 SPK- -> T2 A2
+        ):
+            with self.subTest(start=start, end=end):
+                self.assertTrue(connected(start, end), f"No visible wire route: {start} -> {end}")
+        self.assertIn("(no_connect\n\t\t(at 88.9 198.12)", drawing)
+        self.assertFalse(re.search(r"\(junction\s+\(at 294\.64 81\.28\)", drawing))
+
+    def test_radio_jacks_show_radio_side_trs_contact_mapping(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        for line in (
+            "J2 -> RADIO SPK (2.5mm TRS plug)",
+            "1 SLEEVE: SPK- / PTT",
+            "2 RING2: SPK- / PTT (TRS shorts to 1)",
+            "3 RING1: TX DATA (not connected)",
+            "4 TIP: SPK+",
+            "J3 -> RADIO MIC (3.5mm TRS plug)",
+            "1 SLEEVE: MIC- / PTT / RX",
+            "2 RING2: MIC- / PTT / RX (TRS shorts to 1)",
+            "3 RING1: MIC+",
+            "4 TIP: +3V3 (not connected)",
+            "1/2 tied on PCB; isolated from ESP GND",
+        ):
+            with self.subTest(line=line):
+                self.assertIn(f'(text "{line}"', drawing)
+
+    def test_radio_pad_nets_match_schematic_without_joining_esp_ground(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for radio pad checks")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "refs={'J2','J3','T1','T2','C3'}\n"
+            "print(json.dumps({f.GetReference():{a.GetNumber():a.GetNetname() "
+            "for a in f.Pads()} for f in b.GetFootprints() "
+            "if f.GetReference() in refs}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        for ref, pins in {
+            "J2": {"1": "/RX_RADIO_SPK_N", "2": "/RX_RADIO_SPK_N",
+                   "4": "/RX_RADIO_SPK_P"},
+            "J3": {"1": "/TX_RADIO_MIC_N", "2": "/TX_RADIO_MIC_N",
+                   "3": "/TX_RADIO_MIC_P"},
+            "T1": {"2": "/RX_RADIO_SPK_N"},
+            "T2": {"3": "/TX_RADIO_MIC_P", "4": "/TX_RADIO_MIC_N"},
+            "C3": {"1": "/RX_RADIO_SPK_P"},
+        }.items():
+            for pin, net in pins.items():
+                with self.subTest(ref=ref, pin=pin):
+                    self.assertEqual(actual[ref][pin], net)
+                    self.assertNotEqual(net, "/ESP_GND")
+        self.assertTrue(actual["J2"]["3"].startswith("unconnected-"))
+        self.assertTrue(actual["J3"]["4"].startswith("unconnected-"))
+
     def test_audio_passives_have_visible_wires_not_just_matching_labels(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
         spans = re.findall(
-            r'\(wire \(pts \(xy ([\d.]+) ([\d.]+)\) \(xy ([\d.]+) ([\d.]+)\)\)',
+            r'\(wire\s+\(pts\s+\(xy ([\d.]+) ([\d.]+)\)\s+'
+            r'\(xy ([\d.]+) ([\d.]+)\)',
             drawing,
         )
         long_wires = [
@@ -136,7 +250,7 @@ class KiCadSchematicTests(unittest.TestCase):
         ]
         self.assertGreaterEqual(len(long_wires), 4, "RX/TX series components need visible connections")
         self.assertGreaterEqual(
-            drawing.count("(junction (at "), 2,
+            len(re.findall(r"\(junction\s+\(at ", drawing)), 2,
             "The ADC bias/filter branches need visible junctions",
         )
 
@@ -145,36 +259,39 @@ class KiCadSchematicTests(unittest.TestCase):
         frames = [
             tuple(map(float, corners))
             for corners in re.findall(
-                r'\(rectangle \(start ([\d.]+) ([\d.]+)\) '
+                r'\(rectangle\s+\(start ([\d.]+) ([\d.]+)\)\s+'
                 r'\(end ([\d.]+) ([\d.]+)\)', drawing,
             )
         ]
         labels = {
             name: (float(x), float(y))
             for name, x, y in re.findall(
-                r'\(text "([^"]+)" \(at ([\d.]+) ([\d.]+) 0\) '
-                r'\(effects \(font \(size 1\.3 1\.3\)\)', drawing,
+                r'\(text "([^"]+)"\s+\(exclude_from_sim no\)\s+'
+                r'\(at ([\d.]+) ([\d.]+) 0\)\s+'
+                r'\(effects\s+\(font\s+\(size 1\.3 1\.3\)', drawing,
             )
         }
         parts = {
             ref: (float(x), float(y))
             for x, y, ref in re.findall(
-                r'\(symbol \(lib_id "RadioRecorder:[^"]+"\) '
-                r'\(at ([\d.]+) ([\d.]+) 0\).*?'
+                r'\(symbol\s+\(lib_id "RadioRecorder:[^"]+"\)\s+'
+                r'\(at ([\d.]+) ([\d.]+) (?:0|90|180|270)\).*?'
                 r'\(property "Reference" "([^"]+)"', drawing, re.DOTALL,
             )
         }
         groups = {
             "ESP32-S3 CAM CARRIER": ("U1",),
             "LOCAL SPEAKER OUTPUT": ("U2", "LS1"),
-            "RADIO TX ISOLATED AUDIO - PENDING": ("U3", "R4", "T2"),
+            "TX: MAX - R4 - T2 - 3.5mm TRRS (trial)": ("U3", "R4", "T2", "J3"),
             "LOCAL MICROPHONE": ("U4",),
             "I2C DISPLAY": ("U5",),
             "I2C CLOCK": ("U6",),
             "USER CONTROLS": ("U7",),
             "PTT RELAY - CONTACTS OPEN": ("J5",),
-            "RX AUDIO ADC WORKING CIRCUIT": ("T1", "C1", "R1", "R2", "R3", "C2"),
-            "RADIO CONTACTS / UART - PINOUT TBD": ("J1", "J2", "J3"),
+            "RX: 2.5mm TRRS - C3 - T1 - ADC": (
+                "J2", "C3", "T1", "C1", "R1", "R2", "R3", "C2",
+            ),
+            "UART TEST CABLE": ("J1",),
         }
         for name, refs in groups.items():
             with self.subTest(block=name):
@@ -237,11 +354,12 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 5.08)
             self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
         self.assertAlmostEqual(pads["C3"]["2"][0] - pads["C3"]["1"][0], 2.5)
-        self.assertEqual(pads["C3"]["1"][3], "")
+        self.assertEqual(pads["C3"]["1"][3], "/RX_RADIO_SPK_P")
         self.assertEqual(pads["C3"]["2"][3], pads["T1"]["1"][3])
         for ref in ("J2", "J3"):
             self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
-            self.assertTrue(all(info[3].startswith("unconnected-") for info in pads[ref].values()))
+        self.assertTrue(pads["J2"]["3"][3].startswith("unconnected-"))
+        self.assertTrue(pads["J3"]["4"][3].startswith("unconnected-"))
         for ref in ("T1", "T2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 7.2)
             self.assertAlmostEqual(pads[ref]["3"][1] - pads[ref]["1"][1], 10.8)
@@ -592,7 +710,7 @@ class KiCadSchematicTests(unittest.TestCase):
                 self.assertTrue(item["board_models"][0][0].endswith(model_name))
                 self.assertEqual(item["board_models"][0][1:], transforms[ref])
 
-    def test_module_silkscreen_and_trrs_geometry_keep_radio_contacts_open(self):
+    def test_module_silkscreen_and_trrs_geometry_keep_unused_radio_contacts_open(self):
         interpreter = kicad_python()
         if interpreter is None:
             self.skipTest("KiCad Python is required for silkscreen validation")
@@ -700,7 +818,7 @@ class KiCadSchematicTests(unittest.TestCase):
                 item["pads"][str(pin)][:2] for pin in range(1, 5)
             ], [[-7.566, -3.858], [-7.566, -1.318],
                 [-7.566, 1.222], [-7.566, 3.762]])
-            for number in range(1, 5):
+            for number in ((3,) if ref == "J2" else (4,)):
                 self.assertTrue(item["pads"][str(number)][2].startswith("unconnected-"))
                 self.assertIn((ref, str(number)), self.open_pins)
             component = next(comp for comp in self.export.findall("./components/comp")
@@ -784,13 +902,10 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertEqual(board["pads"][pin][:2], list(position))
                     self.assertEqual(lib["pads"][pin][:2], list(position))
                     self.assertEqual(board["pads"][pin][2], 1)
-                    if ref == "C3" and pin == "1":
-                        self.assertEqual(board["pads"][pin][3], "")
-                    else:
-                        self.assertEqual(
-                            board["pads"][pin][3].removeprefix("/"),
-                            net_pins[(ref, pin)],
-                        )
+                    self.assertEqual(
+                        board["pads"][pin][3].removeprefix("/"),
+                        net_pins[(ref, pin)],
+                    )
                 self.assertEqual(len(board["pads"]), len(expected))
                 self.assertEqual(board["silk"], lib["silk"])
                 self.assertEqual(sorted(text for text, _ in board["silk"]),

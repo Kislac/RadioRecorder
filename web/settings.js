@@ -234,6 +234,67 @@ const wifiStatus = document.querySelector("#wifiStatus"),
   ssidInput = document.querySelector("#wifiSsid"),
   passwordInput = document.querySelector("#wifiPassword"),
   keepApInput = document.querySelector("#keepApHost");
+const apPasswordForm = document.querySelector("#apPasswordForm"),
+  apPasswordInput = document.querySelector("#apPassword"),
+  apPasswordSave = document.querySelector("#saveApPassword"),
+  apPasswordClear = document.querySelector("#clearApPassword"),
+  apPasswordResult = document.querySelector("#apPasswordResult");
+let wifiStatusPending = false, apPasswordSaving = false;
+function showWifiDetails(status) {
+  document.querySelector("#apSecurityState").textContent = status.apRestartPending ? "AP change pending..." :
+    status.apPasswordSet ? "Password protected" : "Open network";
+  apPasswordClear.disabled = apPasswordSaving || !status.apPasswordSet || !!status.apRestartPending;
+  document.querySelector("#publicIpValue").textContent = status.publicIp || "";
+  document.querySelector("#publicIpState").textContent = status.publicIp ? "" :
+    ({ offline: "No STA connection", checking: "Checking Internet...", unavailable: "Unavailable" })[status.publicIpState] || "Unavailable";
+}
+async function refreshWifiDetails() {
+  if (wifiStatusPending) return;
+  wifiStatusPending = true;
+  try {
+    const response = await fetch("/api/wifi/status", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    if (!response.ok) throw Error();
+    const status = await response.json();
+    showWifiDetails(status);
+    wifiStatus.textContent = wifiSummary(status);
+  } catch {
+    document.querySelector("#publicIpState").textContent = "Wi-Fi status unavailable";
+  } finally {
+    wifiStatusPending = false;
+  }
+}
+async function saveApPassword(password) {
+  if (apPasswordSaving) return;
+  if (!password && !confirm("Clear the AP password and open the network?")) return;
+  apPasswordSaving = true;
+  apPasswordSave.disabled = apPasswordClear.disabled = true;
+  apPasswordResult.textContent = "Saving...";
+  try {
+    const response = await fetch("/api/wifi/ap-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ password }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw Error(await response.text());
+    const status = await response.json();
+    showWifiDetails(status);
+    apPasswordInput.value = "";
+    apPasswordResult.textContent = status.apRestartPending ? "AP password saved. Reconnect to the AP with the new settings." : "AP password saved.";
+  } catch (error) {
+    apPasswordResult.textContent = error.message || "Could not save AP password.";
+  } finally {
+    apPasswordSaving = false;
+    apPasswordSave.disabled = false;
+    refreshWifiDetails();
+  }
+}
+apPasswordForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (apPasswordForm.reportValidity()) saveApPassword(apPasswordInput.value);
+});
+apPasswordClear.addEventListener("click", () => saveApPassword(""));
+setInterval(refreshWifiDetails, 5000);
 const clockForm = document.querySelector("#clockForm"),
   clockLocal = document.querySelector("#clockLocal"),
   clockZone = document.querySelector("#clockZone"),
@@ -322,6 +383,7 @@ async function loadSettings() {
     keepApInput.checked = !!settings.wifi.keepApHost;
     forgetButton.disabled = !settings.wifi.hasSavedNetwork;
     wifiStatus.textContent = wifiSummary(settings.wifi);
+    showWifiDetails(settings.wifi);
     result.textContent = "Settings loaded.";
   } catch {
     result.textContent = "Could not load settings.";
