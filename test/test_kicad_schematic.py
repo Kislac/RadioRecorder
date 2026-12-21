@@ -66,7 +66,7 @@ class KiCadSchematicTests(unittest.TestCase):
     def test_all_modules_and_audio_passives_are_in_schematic(self):
         self.assertEqual(set(self.components), {
             "U1", "U2", "U3", "U4", "U5", "U6", "U7",
-            "T1", "T2", "J1", "J2", "J3", "J5",
+            "T1", "T2", "JP1", "JP2", "J2", "J3", "J5",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
@@ -90,7 +90,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "MIC_WS": {("U1", "6"), ("U4", "2")},
             "MIC_SD": {("U1", "11"), ("U4", "3")},
             "PTT_IN": {("U1", "15"), ("J5", "1")},
-            "PTT_IN2": {("U1", "17"), ("J5", "4")},
+            "PROGRAM_GND_IN2": {("U1", "17"), ("J5", "4")},
             "LOCAL_SPK_P": {("U2", "8"), ("LS1", "1")},
             "LOCAL_SPK_N": {("U2", "9"), ("LS1", "2")},
         }
@@ -112,21 +112,21 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(self.nets["TX_SPK_N"], {("T2", "2"), ("U3", "9")})
         self.assertEqual(self.nets["RX_RADIO_SPK_P"], {("J2", "4"), ("C3", "1")})
         self.assertEqual(self.nets["RX_RADIO_SPK_N"], {
-            ("J2", "1"), ("J2", "2"), ("T1", "2"),
+            ("J2", "1"), ("J2", "2"), ("T1", "2"), ("SW1", "1"), ("SW2", "1"),
         })
         self.assertEqual(self.nets["TX_RADIO_MIC_P"], {("J3", "3"), ("T2", "3")})
         self.assertEqual(self.nets["TX_RADIO_MIC_N"], {
-            ("J3", "1"), ("J3", "2"), ("T2", "4"),
+            ("J3", "1"), ("J3", "2"), ("T2", "4"), ("SW1", "2"), ("JP1", "2"),
         })
-        for ref, pins in (("J1", ("3",)), ("J2", ("3",)), ("J3", ("4",))):
+        for ref, pins in (("J3", ("4",)),):
             for pin in pins:
                 with self.subTest(ref=ref, pin=pin):
                     self.assertIn((ref, pin), self.open_pins)
         for forbidden in (("U2", "9"), ("U3", "9"), ("T1", "1"),
-                          ("T2", "3"), ("T2", "4"), ("J1", "3")):
+                          ("T2", "3"), ("T2", "4")):
             self.assertNotIn(forbidden, self.nets["ESP_GND"])
-        self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("J1", "1")})
-        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("J1", "2")})
+        self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
 
     def test_rx_and_tx_paths_are_separate_and_grouped(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
@@ -141,8 +141,9 @@ class KiCadSchematicTests(unittest.TestCase):
                 angle = 180 if ref == "J2" else 0
                 self.assertIn(f"(at {x:g} {y:g} {angle})", drawing)
         self.assertIn("(start 35 162)\n\t\t(end 404 245)", drawing)
-        self.assertIn("(start 36 247)\n\t\t(end 108 283)", drawing)
-        self.assertIn(("J2", "3"), self.open_pins)
+        self.assertNotIn("(start 36 247)\n\t\t(end 108 283)", drawing)
+        self.assertIn("(start 110 247)\n\t\t(end 230 285)", drawing)
+        self.assertNotIn(("J2", "3"), self.open_pins)
         self.assertIn(("J3", "4"), self.open_pins)
 
     def test_radio_jacks_reach_transformers_through_visible_wires(self):
@@ -182,7 +183,7 @@ class KiCadSchematicTests(unittest.TestCase):
         ):
             with self.subTest(start=start, end=end):
                 self.assertTrue(connected(start, end), f"No visible wire route: {start} -> {end}")
-        self.assertIn("(no_connect\n\t\t(at 88.9 198.12)", drawing)
+        self.assertTrue("(no_connect\n\t\t(at 88.9 198.12)" not in drawing)
         self.assertFalse(re.search(r"\(junction\s+\(at 294\.64 81\.28\)", drawing))
 
     def test_radio_jacks_show_radio_side_trs_contact_mapping(self):
@@ -191,7 +192,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "J2 -> RADIO SPK (2.5mm TRS plug)",
             "1 SLEEVE: SPK- / PTT",
             "2 RING2: SPK- / PTT (TRS shorts to 1)",
-            "3 RING1: TX DATA (not connected)",
+            "3 RING1: TX DATA (plug-in programming only)",
             "4 TIP: SPK+",
             "J3 -> RADIO MIC (3.5mm TRS plug)",
             "1 SLEEVE: MIC- / PTT / RX",
@@ -202,6 +203,69 @@ class KiCadSchematicTests(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 self.assertIn(f'(text "{line}"', drawing)
+
+    def test_external_relay_contacts_and_removable_uart_leads_stay_open(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        for ref in ("SW1", "SW2"):
+            with self.subTest(ref=ref):
+                self.assertIsNotNone(re.search(
+                    rf'\(symbol\s+\(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK"\)'
+                    rf'.*?\(in_bom no\)\s+\(on_board no\).*?'
+                    rf'\(property "Reference" "{ref}"',
+                    drawing, re.DOTALL,
+                ))
+        self.assertEqual(self.nets["RX_RADIO_SPK_N"], {
+            ("J2", "1"), ("J2", "2"), ("T1", "2"), ("SW1", "1"), ("SW2", "1"),
+        })
+        self.assertEqual(self.nets["TX_RADIO_MIC_N"], {
+            ("J3", "1"), ("J3", "2"), ("T2", "4"), ("SW1", "2"), ("JP1", "2"),
+        })
+        self.assertEqual(self.nets["ESP_GND"] & {
+            ("SW2", "2"), ("SW1", "2"), ("J2", "1"),
+        }, {("SW2", "2")})
+        self.assertEqual(self.nets["UART_TX"], {
+            ("U1", "9"), ("JP1", "1"),
+        })
+        self.assertEqual(self.nets["UART_RX"], {
+            ("U1", "8"), ("JP2", "1"),
+        })
+        self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
+        self.assertNotIn(("J2", "3"), self.open_pins)
+        self.assertIn(("J3", "4"), self.open_pins)
+        self.assertIn('(label "RX_RADIO_SPK_P"\n\t\t(at 109.22 198.12 90)', drawing)
+
+    def test_programming_headers_replace_uart_test_cable_without_merging_audio_ground(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        self.assertNotIn("J1", self.components)
+        self.assertNotIn('(text "UART TEST CABLE"', drawing)
+        self.assertNotIn('(label "PTT_IN2"', drawing)
+        self.assertEqual(self.nets["PROGRAM_GND_IN2"], {("U1", "17"), ("J5", "4")})
+        self.assertIn('(text "RADIO_RX_DATA = J3 SLEEVE / MIC-"', drawing)
+        self.assertIn('(text "RADIO_RX_DATA (J3 SLEEVE)"', drawing)
+        self.assertEqual(self.nets["TX_RADIO_MIC_N"], {
+            ("J3", "1"), ("J3", "2"), ("T2", "4"), ("SW1", "2"), ("JP1", "2"),
+        })
+        self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
+        self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for physical jumper checks")
+        script = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "print(json.dumps({f.GetReference():{a.GetNumber():a.GetNetname() "
+            "for a in f.Pads()} for f in b.GetFootprints() "
+            "if f.GetReference() in ('JP1','JP2','J1')}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", script, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(json.loads(result.stdout), {
+            "JP1": {"1": "/UART_TX", "2": "/TX_RADIO_MIC_N"},
+            "JP2": {"1": "/UART_RX", "2": "/RADIO_TX_DATA"},
+        })
 
     def test_radio_pad_nets_match_schematic_without_joining_esp_ground(self):
         interpreter = kicad_python()
@@ -222,7 +286,7 @@ class KiCadSchematicTests(unittest.TestCase):
         actual = json.loads(result.stdout)
         for ref, pins in {
             "J2": {"1": "/RX_RADIO_SPK_N", "2": "/RX_RADIO_SPK_N",
-                   "4": "/RX_RADIO_SPK_P"},
+                   "3": "/RADIO_TX_DATA", "4": "/RX_RADIO_SPK_P"},
             "J3": {"1": "/TX_RADIO_MIC_N", "2": "/TX_RADIO_MIC_N",
                    "3": "/TX_RADIO_MIC_P"},
             "T1": {"2": "/RX_RADIO_SPK_N"},
@@ -233,7 +297,7 @@ class KiCadSchematicTests(unittest.TestCase):
                 with self.subTest(ref=ref, pin=pin):
                     self.assertEqual(actual[ref][pin], net)
                     self.assertNotEqual(net, "/ESP_GND")
-        self.assertTrue(actual["J2"]["3"].startswith("unconnected-"))
+        self.assertEqual(actual["J2"]["3"], "/RADIO_TX_DATA")
         self.assertTrue(actual["J3"]["4"].startswith("unconnected-"))
 
     def test_audio_passives_have_visible_wires_not_just_matching_labels(self):
@@ -287,11 +351,11 @@ class KiCadSchematicTests(unittest.TestCase):
             "I2C DISPLAY": ("U5",),
             "I2C CLOCK": ("U6",),
             "USER CONTROLS": ("U7",),
-            "PTT RELAY - CONTACTS OPEN": ("J5",),
+            "RADIO RELAYS - PTT + PROGRAMMING": ("J5",),
             "RX: 2.5mm TRRS - C3 - T1 - ADC": (
                 "J2", "C3", "T1", "C1", "R1", "R2", "R3", "C2",
             ),
-            "UART TEST CABLE": ("J1",),
+            "PROGRAMMING JUMPERS - REMOVE FOR AUDIO": ("JP1", "JP2"),
         }
         for name, refs in groups.items():
             with self.subTest(block=name):
@@ -339,7 +403,7 @@ class KiCadSchematicTests(unittest.TestCase):
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
-            "J2": 4, "J3": 4, "J5": 4,
+            "J2": 4, "J3": 4, "J5": 4, "JP1": 2, "JP2": 2,
             "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
         })
         self.assertTrue(all(info[4] and info[2] == 1
@@ -358,7 +422,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(pads["C3"]["2"][3], pads["T1"]["1"][3])
         for ref in ("J2", "J3"):
             self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
-        self.assertTrue(pads["J2"]["3"][3].startswith("unconnected-"))
+        self.assertEqual(pads["J2"]["3"][3], "/RADIO_TX_DATA")
         self.assertTrue(pads["J3"]["4"][3].startswith("unconnected-"))
         for ref in ("T1", "T2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 7.2)
@@ -481,7 +545,7 @@ class KiCadSchematicTests(unittest.TestCase):
                 endpoint_x = 167.64 + x
                 endpoint_y = 132.08 - y
                 label_x = 149.86 if x < 0 else 185.42
-                angle = 180 if x < 0 else 0
+                angle = 180
                 wire = (f"(xy {endpoint_x:g} {endpoint_y:g}) "
                         f"(xy {label_x:g} {endpoint_y:g})")
                 self.assertTrue(wire in drawing, f"U4 pin {number} wire missing")
@@ -818,9 +882,11 @@ class KiCadSchematicTests(unittest.TestCase):
                 item["pads"][str(pin)][:2] for pin in range(1, 5)
             ], [[-7.566, -3.858], [-7.566, -1.318],
                 [-7.566, 1.222], [-7.566, 3.762]])
-            for number in ((3,) if ref == "J2" else (4,)):
+            for number in (() if ref == "J2" else (4,)):
                 self.assertTrue(item["pads"][str(number)][2].startswith("unconnected-"))
                 self.assertIn((ref, str(number)), self.open_pins)
+            if ref == "J2":
+                self.assertEqual(item["pads"]["3"][2], "/RADIO_TX_DATA")
             component = next(comp for comp in self.export.findall("./components/comp")
                              if comp.get("ref") == ref)
             self.assertEqual(component.findtext("footprint"), item["id"])
@@ -943,12 +1009,16 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(actual["C3"]["board"]["fab_circle_radii"], [2.5])
         self.assertNotIn("J4", self.components)
         self.assertNotIn("U8", self.components)
-        self.assertEqual(self.nets["PTT_IN2"], {("U1", "17"), ("J5", "4")})
+        self.assertEqual(self.nets["PROGRAM_GND_IN2"], {("U1", "17"), ("J5", "4")})
         self.assertEqual(self.nets["LOCAL_SPK_P"], {("U2", "8"), ("LS1", "1")})
         self.assertEqual(self.nets["LOCAL_SPK_N"], {("U2", "9"), ("LS1", "2")})
 
     def test_speaker_symbol_is_external_and_max_outputs_have_no_board_connector(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
+        self.assertTrue('(text "OFF-BOARD 2-WIRE SPEAKER CABLE"' in drawing)
+        self.assertTrue(
+            '(text "U2 SPK+/- screw terminals -> loose wires -> LS1; no PCB traces"' in drawing
+        )
         symbol = drawing.split('(lib_id "RadioRecorder:SPEAKER_EXTERNAL")', 1)[1]
         symbol = symbol.split("\n\t(symbol", 1)[0]
         self.assertIn('(property "Reference" "LS1"', symbol)

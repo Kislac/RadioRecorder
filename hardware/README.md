@@ -73,11 +73,21 @@ az RTC és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
 hangszóró- és relémodul-testkontúr helyett az LS1 külső hangszóró közvetlenül
 az U2 helyi MAX `SPK+`/`SPK-` csavaros kimenetére csatlakozik; a nyákon
-csak a J5 négytűs külső relévezérlő fejléc szerepel. J5 kiosztása
+a J5 négytűs relévezérlő és a JP1/JP2 kétpines programozói fejlécek
+szerepelnek. J5 kiosztása
 `IN1 / 5V / GND / IN2`; IN1 a GPIO10, IN2 a GPIO12 kivezetésre megy.
 Az új relémodul kétcsatornás, aktív LOW-os 5 V-os típus; az IN2-t a
 firmware még nem vezérli. A fizikai modul és a COM/NO/NC érintkezők nincsenek
-a nyákon; mindkét csatorna bekapcsolási és resetkori nyugalmi állapota,
+a nyákon. A rajzon SW1 az IN1-hez tartozó, nyitott COM–NO érintkező
+J2 SLEEVE és J3 SLEEVE között (PTT); SW2 az IN2 nyitott érintkezője
+J2 SLEEVE és ESP GND között (csak programozói adatföld).
+JP1/JP2 az egykori J1 helyére kerülő, valódi kétpines nyáki
+jumperfejlécek: egy-egy levehető átkötéssel GPIO17 → J3 SLEEVE,
+illetve J2 RING1 → GPIO16; nincs állandó nyáki rövidzár.
+SW1/SW2 továbbra is csak rajzi, nyákon kívüli érintkezők:
+COM/NO csatlakozó nincs a hordozónyákon. A JP1/JP2 átkötéseket
+hangüzem előtt fizikailag el kell távolítani.
+Mindkét csatorna bekapcsolási és resetkori nyugalmi állapota,
 valamint a 3,3 V-os HIGH szint hatása még ellenőrizendő.
 Az U1 két 20 lábas sora a felhasználó által megadott és a STEP-ben is látható
 25,4 mm-es sorközt és 2,54 mm-es soron belüli osztást követi; a STEP
@@ -121,6 +131,8 @@ valamint az ismert hálókat már összerendelte, de a többi helyőrző mechani
 illeszkedését és fizikai lábkiosztását ez nem igazolja.
 Az LS1 `Exclude from board` beállítása miatt a rajzi `SPK+` és `SPK-`
 háló az U2 8/9 padján marad, de nem keletkezik új nyáki hangszórópad.
+A rajzon jelölt két külső, szabad vezeték közvetlenül az U2 MAX
+csavaros kimenetétől az LS1 hangszóróhoz megy, nem nyáki rézvezetés.
 A korábban exportált `freerouting.dsn`/`.ses` J4-et tartalmazhat: az új
 nyákhoz új DSN-export szükséges, a korábbi fájlokat ne importáld vissza.
 Az előnézet újragenerálásához a KiCad saját Pythonjával futtasd a
@@ -139,11 +151,12 @@ a külön 3–4 tekercs J3 `RING1` (MIC+) és `SLEEVE/RING2` (MIC−)
 azonos háló, nem ESP GND. A felhasználó a két tekercspárt és a
 TRS-érintkezőket visszaigazolta; a MIC-bias, az RX terhelés és az
 erősítő/trafó együttműködése továbbra is csak mérésre váró próbakapcsolás.
-A 2,5 mm-es `RING1` (TX adat), a 3,5 mm-es `TIP` (+3,3 V), a külső
-relémodul COM/NO/NC érintkezői (nem szerepelnek a nyákon) és a külön
-UART-adatkábel GND-je szándékosan nyitott. Az UART-vonalak csak
-külön kábeles üzemmódban használhatók; az `X` jelölés nem építési
-jóváhagyás.
+A 2,5 mm-es `RING1` immár külön `RADIO_TX_DATA` háló, a J3 `TIP`
+(+3,3 V) továbbra is nyitott. JP1/JP2 átkötő nélkül nyitottak
+normál hangüzemben; SW1 és SW2 **soha nem kapcsolhat egyszerre**, mert
+GPIO17 TX az ESP GND felé záródhat. A relévezérlő firmware az IN2-t
+még nem kezeli; külön fizikai reteszelés és rádió nélküli szint-,
+indulási és PTT-próba nélkül a kapcsolás nem építési jóváhagyás.
 
 Az [elektromos feltételek](../docs/device-gpio-map.md), a
 [mechanikai hiányok](../docs/pcb-mechanical.md) és a

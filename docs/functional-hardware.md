@@ -76,7 +76,7 @@ A trafó MIC-oldali kb. 95-100 Ω DC-tekercsellenállásán C_TX nélkül a rád
 **Vételi teljesítménykorlát:** a korábbi 3,4-4 V AC *multiméteres* adat nem megbízható terhelt RMS. A 10 kΩ-os ADC-csillapító **a trafó után** van, ezért nem védi a trafó rádióoldali tekercsét. A rádióoldali terhelt csúcs-/RMS-szint és az EI14 megengedett terhelése nélkül a C3 és a trafó közé szükséges esetleges további csillapító még nem méretezhető. Ha a terhelhetőség nem tisztázható vagy a próbán torzít, vissza kell térni a dokumentált [Triad TY-145P](<Auidio%20Transformer/TY-145P_4000555.pdf>) RX-jelölthöz; a [Bourns LM-NP-1001-B1L](<Auidio%20Transformer/LM-NP-1001-B1L_1430862.pdf>) korábbi TX-jelölt marad.
 
 **KiCad-próbakiosztás (felhasználói visszaigazolás):** a 2,5 mm-es RX J2 breakouton
-1 `SLEEVE` és 2 `RING2` = SPK−/PTT, 3 `RING1` = TX-adat (nyitott),
+1 `SLEEVE` és 2 `RING2` = SPK−/PTT, 3 `RING1` = TX-adat (csak levehető programozóvezetékkel),
 4 `TIP` = SPK+; a 3,5 mm-es TX J3-on 1 `SLEEVE` és 2 `RING2` =
 MIC−/PTT/RX, 3 `RING1` = MIC+, 4 `TIP` = +3,3 V (nyitott).
 Az alkalmazott TRS-dugó a `SLEEVE` és `RING2` érintkezőket közösíti;
@@ -85,7 +85,15 @@ vezetősáv még nincs, tehát ez nem kész fizikai rövidzár. A felhasználó
 megerősítette, hogy mindkét négytűs trafó 1–2 és 3–4 lába két külön
 tekercset alkot. RX: J2 TIP → C3 → T1 1–2 → J2 SLEEVE/RING2,
 T1 3–4 → ADC-kör. TX: U3 SPK+ → R4 → T2 1–2 → SPK−,
-T2 3–4 → J3 RING1 és SLEEVE/RING2. A két oldal nem közös GND.
+T2 3–4 → J3 RING1 és SLEEVE/RING2. A két oldal normál üzemben
+nem közös GND. Az IN1 nyitott SW1 érintkező J2 és J3 SLEEVE
+között PTT-t kapcsol; az IN2 nyitott SW2 érintkező csak programozáskor
+J2 SLEEVE-et ESP GND-re köti. JP1/JP2 valódi kétpines nyáki
+jumperfejlécek GPIO17 TX → J3 SLEEVE és GPIO16 RX ← J2 RING1
+pontok között; a korábbi J1 csatlakozó eltűnt. Az átkötőket
+normál hangüzemben el kell távolítani. SW1/SW2 csak a külső
+relémodul rajzi érintkezői. IN1 és IN2 egyidejű zárásakor GPIO17
+földre kerülhet: hardveres reteszelés és mérések nélkül ne építsd meg.
 Az elhangzott működő kézi TX-próba nem igazolja a MIC-bias és a
 MAX kimenet tartós terhelhetőségét; a konkrét TRS-dugóval való
 érintkezést és az RX feszültség/terhelés szintjét ellenőrizni kell.

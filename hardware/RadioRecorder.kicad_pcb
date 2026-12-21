@@ -290,6 +290,234 @@
 			)
 		)
 	)
+	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(layer "F.Cu")
+		(uuid "0723f708-944c-4677-bd9e-80ad83b1b0c9")
+		(at 47 134)
+		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
+		(tags "Through hole pin header THT 1x02 2.54mm single row")
+		(property "Reference" "JP1"
+			(at 0 -2.38 0)
+			(layer "F.SilkS")
+			(uuid "525de77f-1201-46b4-876f-953ed7833cb1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "PROG TX 2-PIN JUMPER"
+			(at 0 4.92 0)
+			(layer "F.Fab")
+			(uuid "fc6fde87-2856-4660-bfc2-dc1158222594")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d1098f8d-d2bc-450d-b9c8-6c4980ba8ee5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "07f1ca20-1a2f-495a-a2d4-a11b0d7f8a8e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "53f2fc60-6360-47d6-ae8a-bccde792dff9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/7df94589-3cac-4e42-9ba9-1a71cde9e036")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.38 -1.38)
+			(end 0 -1.38)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "46380ba9-7df6-401c-8c79-b27c56083379")
+		)
+		(fp_line
+			(start -1.38 0)
+			(end -1.38 -1.38)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "085cef95-bb69-417d-87d5-1cea3f1b4333")
+		)
+		(fp_line
+			(start -1.38 1.27)
+			(end -1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "0924a9a3-d22c-46d3-a10f-0d6e7b59fadc")
+		)
+		(fp_line
+			(start -1.38 1.27)
+			(end 1.38 1.27)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "37ee5e8d-95af-4f1f-ae31-ecc9ee74d0d0")
+		)
+		(fp_line
+			(start -1.38 3.92)
+			(end 1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "eafbc025-8ea9-484e-bc04-09c3062f321b")
+		)
+		(fp_line
+			(start 1.38 1.27)
+			(end 1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "46762a24-690c-4f9e-ad2a-b2ef5d16ce1c")
+		)
+		(fp_rect
+			(start -1.77 -1.77)
+			(end 1.77 4.32)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "a4071644-c986-41bd-a570-a6eea135b8f4")
+		)
+		(fp_line
+			(start -1.27 -0.635)
+			(end -0.635 -1.27)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "bc7b5f53-79a3-4ddd-9768-c4a95c92d485")
+		)
+		(fp_line
+			(start -1.27 3.81)
+			(end -1.27 -0.635)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "057f7e20-1fec-497d-8e9f-fdec337ee772")
+		)
+		(fp_line
+			(start -0.635 -1.27)
+			(end 1.27 -1.27)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "71b4ab49-e770-456c-bfe0-6bfd36d19596")
+		)
+		(fp_line
+			(start 1.27 -1.27)
+			(end 1.27 3.81)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "d49c2da5-7dd5-4400-ae4e-55c47ace8c2d")
+		)
+		(fp_line
+			(start 1.27 3.81)
+			(end -1.27 3.81)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "65c1de05-06d4-4b15-a2d7-e65aa246e4f6")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 1.27 90)
+			(layer "F.Fab")
+			(uuid "d8c3964a-99f3-4e6a-b411-af49485602b2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "1" thru_hole rect
+			(at 0 0)
+			(size 1.7 1.7)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/UART_TX")
+			(uuid "abbabae5-79c3-4b8f-909e-4d1a3141011a")
+		)
+		(pad "2" thru_hole circle
+			(at 0 2.54)
+			(size 1.7 1.7)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/TX_RADIO_MIC_N")
+			(uuid "b1c3ad94-8834-4574-b585-e4adf234a807")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "RadioRecorder_Modules:ESP32_S3_CAM_Module"
 		(layer "F.Cu")
 		(uuid "0b35ef99-c3dc-4d33-b7df-54640ab068f2")
@@ -1036,7 +1264,7 @@
 			(drill 1)
 			(layers "*.Cu")
 			(remove_unused_layers no)
-			(net "/PTT_IN2")
+			(net "/PROGRAM_GND_IN2")
 			(pinfunction "GPIO12_17")
 			(pintype "passive+no_connect")
 			(uuid "0f47c079-01ac-46a8-94cf-1d9cca819b14")
@@ -1304,6 +1532,315 @@
 			)
 			(rotate
 				(xyz -90 0 90)
+			)
+		)
+	)
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
+		(layer "F.Cu")
+		(uuid "1a428778-2e10-40bc-bad1-82b570072371")
+		(at 25 25)
+		(property "Reference" "H1"
+			(at 0 -4.15 0)
+			(layer "F.SilkS")
+			(uuid "5dfd9913-b856-4892-ac68-80d283dc730c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 0 4.15 0)
+			(layer "F.Fab")
+			(uuid "94fe5899-6ec5-4dd6-91ea-70ddc2fe4bf9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "81f32c6d-e308-4d29-a7b7-cdd42eceafd8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7355555f-e73a-4188-bc92-a2286898315d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 3.2 0)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(fill no)
+			(layer "Cmts.User")
+			(uuid "62330976-ec55-42db-9d6c-3413dc46b62d")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 3.45 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "83a46fee-9c21-4b9e-986d-347fbdb593be")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 3.2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "09a88809-136e-4e4b-ad6b-53a875ac13c0")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(layer "F.Cu")
+		(uuid "1fa60115-92bc-46e5-80c8-f6a048774e18")
+		(at 55 134)
+		(descr "Through hole straight pin header, 1x02, 2.54mm pitch, single row")
+		(tags "Through hole pin header THT 1x02 2.54mm single row")
+		(property "Reference" "JP2"
+			(at 0 -2.38 0)
+			(layer "F.SilkS")
+			(uuid "9d953e08-53d2-4285-a8fa-830814f65b20")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "PROG RX 2-PIN JUMPER"
+			(at 0 4.92 0)
+			(layer "F.Fab")
+			(uuid "35a5755e-33ea-496f-a5a1-543e20770f03")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a5e6812b-9c52-4e71-b8f7-b22c5ef5b8a2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "473b3457-d6d8-46f9-bf1f-cd5354686b45")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "connector/pin_header_socket"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "efd152eb-3153-4694-8bee-3d9adfec0810")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/7df94589-3cac-4e42-9ba9-1a71cde9e039")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.38 -1.38)
+			(end 0 -1.38)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "bd88adf2-d7f0-4cdb-ad75-4ccb0ddd7085")
+		)
+		(fp_line
+			(start -1.38 0)
+			(end -1.38 -1.38)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "33ac40ff-50a9-4ed7-8bf2-0a23b6e399bf")
+		)
+		(fp_line
+			(start -1.38 1.27)
+			(end -1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "3daffd29-b17b-4783-9dbb-6f4a26666107")
+		)
+		(fp_line
+			(start -1.38 1.27)
+			(end 1.38 1.27)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "83a9571b-49ed-430a-8a2c-67a21bd3159f")
+		)
+		(fp_line
+			(start -1.38 3.92)
+			(end 1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "ea8c3963-4ea5-40ec-b3d5-7fabdd94b0d2")
+		)
+		(fp_line
+			(start 1.38 1.27)
+			(end 1.38 3.92)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "a20b8e28-b380-4ad6-88c8-5971e8e1a34f")
+		)
+		(fp_rect
+			(start -1.77 -1.77)
+			(end 1.77 4.32)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "1227a2a3-4176-4446-8518-02043192c5ba")
+		)
+		(fp_line
+			(start -1.27 -0.635)
+			(end -0.635 -1.27)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "c7e8c51d-7152-48cc-b2f6-3637b6d399b2")
+		)
+		(fp_line
+			(start -1.27 3.81)
+			(end -1.27 -0.635)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "04af550d-5c0e-4e65-84dc-bc70322ee5d7")
+		)
+		(fp_line
+			(start -0.635 -1.27)
+			(end 1.27 -1.27)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "91f776c9-7475-4f05-9c18-de0c30e37ee5")
+		)
+		(fp_line
+			(start 1.27 -1.27)
+			(end 1.27 3.81)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "609fab02-ce7b-4b8c-9fad-128088ad9b1c")
+		)
+		(fp_line
+			(start 1.27 3.81)
+			(end -1.27 3.81)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "6fcc5ed1-50ce-42e5-984d-6e9bc27ab704")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 1.27 90)
+			(layer "F.Fab")
+			(uuid "fbb6430c-8e57-472a-8eb5-63117fbf4b8d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "1" thru_hole rect
+			(at 0 0)
+			(size 1.7 1.7)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/UART_RX")
+			(uuid "19a8af0c-88f8-4672-bf58-4d72be6dbe04")
+		)
+		(pad "2" thru_hole circle
+			(at 0 2.54)
+			(size 1.7 1.7)
+			(drill 1)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/RADIO_TX_DATA")
+			(uuid "375728f3-8f8b-4c8c-93ea-03224195437f")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -1906,6 +2443,87 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
+		(layer "F.Cu")
+		(uuid "43f86447-e7b4-4a98-a41e-606e5f6e046b")
+		(at 215 155)
+		(property "Reference" "H4"
+			(at 0 -4.15 0)
+			(layer "F.SilkS")
+			(uuid "3c0f1d7b-9f76-4962-a247-91ccf18eef9c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 0 4.15 0)
+			(layer "F.Fab")
+			(uuid "d26c3e74-d5ad-4360-9467-778b5174aa6b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "abf8a706-0e8c-437a-b7b7-64343559a25c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4adb40b6-d725-47c8-b42b-4b062e139e24")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 3.2 0)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(fill no)
+			(layer "Cmts.User")
+			(uuid "e98604be-0c99-485e-a7db-fd9c0f06943d")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 3.45 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "673b163a-5464-4f63-abd2-485f3ec78fb3")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 3.2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "bdc95eec-5adb-46cb-81a7-b486d5c06209")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "RadioRecorder_Modules:Bipolar_Radial_D5_P2.50_ECEA1EN220XI"
 		(layer "F.Cu")
 		(uuid "4dd7a261-0651-4053-835d-d4caee76d2c4")
@@ -2026,6 +2644,87 @@
 				(xyz 0 0 0)
 			)
 		)
+	)
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
+		(layer "F.Cu")
+		(uuid "4ec62558-63ee-45db-a642-14a46dfa9c4a")
+		(at 215 25)
+		(property "Reference" "H2"
+			(at 0 -4.15 0)
+			(layer "F.SilkS")
+			(uuid "02c4479c-7ecc-4890-8d54-7abc1cd7831c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "MountingHole_3.2mm_M3"
+			(at 0 4.15 0)
+			(layer "F.Fab")
+			(uuid "6483feee-7216-4dfe-8037-84796b129d19")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "efdeb8e1-b841-4671-bd18-398b005bcf70")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "da5aa446-13ec-44e0-a808-b193aa35b335")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 3.2 0)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(fill no)
+			(layer "Cmts.User")
+			(uuid "b53251ef-d93b-4f2f-97b8-3df51f205d9a")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 3.45 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "f9620c4d-8aa1-494a-9071-74645a48cad5")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 3.2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "0574b116-ac6d-49ed-9761-30b1dc355d46")
+		)
+		(embedded_fonts no)
 	)
 	(footprint "RadioRecorder_Modules:MAX98357A_Module"
 		(layer "F.Cu")
@@ -2922,9 +3621,9 @@
 			(drill 1)
 			(layers "*.Cu")
 			(remove_unused_layers no)
-			(net "unconnected-(J2-RING1-Pad3)")
+			(net "/RADIO_TX_DATA")
 			(pinfunction "RING1_3")
-			(pintype "passive+no_connect")
+			(pintype "passive")
 			(uuid "cba6ac06-b764-40e4-9c36-9a1c3cd859fc")
 		)
 		(pad "4" thru_hole circle
@@ -3075,105 +3774,6 @@
 				(xyz 0 0 0)
 			)
 		)
-	)
-	(footprint ""
-		(layer "F.Cu")
-		(uuid "ba547bf0-9a9e-4cc8-9922-5944ed98b146")
-		(at 47 138)
-		(property "Reference" "J1"
-			(at 0 -7 0)
-			(layer "F.SilkS")
-			(uuid "f14ce2a1-a172-44c9-8e02-b792f351a5bc")
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Value" "UART1 separate cable"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "154ca709-532c-4151-b0f5-29b2016c00c0")
-			(effects
-				(font
-					(size 0.9 0.9)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "ef83c20c-a251-40a5-a017-3adb04132868")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "3311b68d-92ed-48d2-9362-3b9f82ff4d5c")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(path "/32368131-828e-5079-aeec-5fb4e2438ded")
-		(sheetname "/")
-		(sheetfile "RadioRecorder.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3")
-			)
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -10.5 -5.5)
-			(end 10.5 -5.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "d889e4b2-8457-4bfb-bbc9-34755633dcf8")
-		)
-		(fp_line
-			(start -10.5 5.5)
-			(end -10.5 -5.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "83ffe9d0-64f4-4327-88d2-bccd4d29a09e")
-		)
-		(fp_line
-			(start 10.5 -5.5)
-			(end 10.5 5.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "02c2441f-ff00-4835-a5ac-0e56d487e8bd")
-		)
-		(fp_line
-			(start 10.5 5.5)
-			(end -10.5 5.5)
-			(stroke
-				(width 0.15)
-				(type default)
-			)
-			(layer "F.SilkS")
-			(uuid "c6daf21c-90b9-4620-8cd0-603c7e6fd010")
-		)
-		(embedded_fonts no)
 	)
 	(footprint "RadioRecorder_Modules:KY040_Upright_5Pin"
 		(layer "F.Cu")
@@ -3690,7 +4290,7 @@
 			(drill 1)
 			(layers "*.Cu")
 			(remove_unused_layers no)
-			(net "/PTT_IN2")
+			(net "/PROGRAM_GND_IN2")
 			(uuid "84b79c6d-fac6-456b-8c47-162cf8592293")
 		)
 		(embedded_fonts no)
@@ -4536,101 +5136,61 @@
 	)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
-		(uuid "1a428778-2e10-40bc-bad1-82b570072371")
-		(at 25 25)
-		(property "Reference" "H1"
-			(at 0 -4.15)
-			(layer "F.SilkS")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(property "Value" "MountingHole_3.2mm_M3"
-			(at 0 4.15)
-			(layer "F.Fab")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
-		(fp_circle
-			(center 0 0)
-			(end 3.2 0)
-			(stroke (width 0.15) (type solid))
-			(fill no)
-			(layer "Cmts.User")
-			(uuid "62330976-ec55-42db-9d6c-3413dc46b62d")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 3.45 0)
-			(stroke (width 0.05) (type solid))
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "83a46fee-9c21-4b9e-986d-347fbdb593be")
-		)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 3.2)
-			(layers "*.Cu" "*.Mask")
-			(uuid "09a88809-136e-4e4b-ad6b-53a875ac13c0")
-		)
-	)
-	(footprint "MountingHole:MountingHole_3.2mm_M3"
-		(layer "F.Cu")
-		(uuid "4ec62558-63ee-45db-a642-14a46dfa9c4a")
-		(at 215 25)
-		(property "Reference" "H2"
-			(at 0 -4.15)
-			(layer "F.SilkS")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(property "Value" "MountingHole_3.2mm_M3"
-			(at 0 4.15)
-			(layer "F.Fab")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
-		(fp_circle
-			(center 0 0)
-			(end 3.2 0)
-			(stroke (width 0.15) (type solid))
-			(fill no)
-			(layer "Cmts.User")
-			(uuid "b53251ef-d93b-4f2f-97b8-3df51f205d9a")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 3.45 0)
-			(stroke (width 0.05) (type solid))
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "f9620c4d-8aa1-494a-9071-74645a48cad5")
-		)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 3.2)
-			(layers "*.Cu" "*.Mask")
-			(uuid "0574b116-ac6d-49ed-9761-30b1dc355d46")
-		)
-	)
-	(footprint "MountingHole:MountingHole_3.2mm_M3"
-		(layer "F.Cu")
 		(uuid "fd0b017a-4a46-4907-9be5-0cbcc7322a1c")
 		(at 25 155)
 		(property "Reference" "H3"
-			(at 0 -4.15)
+			(at 0 -4.15 0)
 			(layer "F.SilkS")
-			(effects (font (size 1 1) (thickness 0.15)))
+			(uuid "7bb58027-0e73-4c90-8fa2-89be0ffb8045")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
 		)
 		(property "Value" "MountingHole_3.2mm_M3"
-			(at 0 4.15)
+			(at 0 4.15 0)
 			(layer "F.Fab")
-			(effects (font (size 1 1) (thickness 0.15)))
+			(uuid "9881a034-3b4d-4360-99a5-1cfd06cfa68a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3a8f9e0a-5c9e-49d0-a350-9bac8165dc54")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4f41deb6-d417-47c7-a796-eda6468d1fdd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(attr exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
 			(end 3.2 0)
-			(stroke (width 0.15) (type solid))
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
 			(fill no)
 			(layer "Cmts.User")
 			(uuid "835978b0-a6c1-43c7-8fa4-b27911e88463")
@@ -4638,7 +5198,10 @@
 		(fp_circle
 			(center 0 0)
 			(end 3.45 0)
-			(stroke (width 0.05) (type solid))
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
 			(fill no)
 			(layer "F.CrtYd")
 			(uuid "53dd6abb-f9a2-4ccd-a2c7-ecb6fa49ca26")
@@ -4650,45 +5213,7 @@
 			(layers "*.Cu" "*.Mask")
 			(uuid "38bf3f83-8720-4785-a5c6-5622d5418808")
 		)
-	)
-	(footprint "MountingHole:MountingHole_3.2mm_M3"
-		(layer "F.Cu")
-		(uuid "43f86447-e7b4-4a98-a41e-606e5f6e046b")
-		(at 215 155)
-		(property "Reference" "H4"
-			(at 0 -4.15)
-			(layer "F.SilkS")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(property "Value" "MountingHole_3.2mm_M3"
-			(at 0 4.15)
-			(layer "F.Fab")
-			(effects (font (size 1 1) (thickness 0.15)))
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
-		(fp_circle
-			(center 0 0)
-			(end 3.2 0)
-			(stroke (width 0.15) (type solid))
-			(fill no)
-			(layer "Cmts.User")
-			(uuid "e98604be-0c99-485e-a7db-fd9c0f06943d")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 3.45 0)
-			(stroke (width 0.05) (type solid))
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "673b163a-5464-4f63-abd2-485f3ec78fb3")
-		)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 3.2)
-			(layers "*.Cu" "*.Mask")
-			(uuid "bdc95eec-5adb-46cb-81a7-b486d5c06209")
-		)
+		(embedded_fonts no)
 	)
 	(gr_line
 		(start 20 20)

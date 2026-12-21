@@ -20,13 +20,14 @@ hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
 | OLED, DS3231 RTC, ROT-1AB enkóder | Az OLED STEP négy tüskéje 2,54 mm-es sor, négy 2 mm-es szerelőfurattal; az RTC 1x6 és az enkóder 1x5 tüskesora is 2,54 mm-es. Funkcionális bekötés a [GPIO-térképen](device-gpio-map.md). | A saját OLED **kijelzővel szemből, tüskesor felül: VCC/GND/SCK/SDA**; a STEP felirata ezzel szemben **GND/VCC/SCL/SDA**, ezért a 3D-felirat nem használható bekötéshez. Az RTC **elemtartó felől, tűsor balra, felülről: GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű nem kap hálózati funkciót. Az enkóder a STEP tengely felőli CLK/DT/SW/+/GND sorrendjét követi. Az RTC és az enkóder állítva, 90°-kal elforgatva kerül a hordozónyákra; magasságuk, szerelési helyük és a tűk beültetési mélysége fizikai próbát igényel. |
 | Külső 4 ohm / 3 W hangszóró | LS1 csak rajzi szimbólum; közvetlen bekötés a helyi U2 MAX `SPK+` és `SPK-` csavaros kimenetére | J4 fejléc és hangszóró-footprint nincs a hordozónyákon. Egyik kivezetés sem GND; a kábel terhelhetőségét és a csavaros bekötés rögzítését ellenőrizni kell. |
 | [RELC-2CH-5V](https://www.hestore.hu/prod_10035501.html) külső relémodul | J5 négytűs 2,54 mm-es fejléc: 1 IN1 → GPIO10, 2 5V → USB 5 V, 3 GND → ESP GND, 4 IN2 → GPIO12 | A modul maga és a COM/NO/NC érintkezők **nincsenek a hordozónyákon**. A termékoldal kétcsatornás, aktív LOW-os 5 V-os modult ír; az IN2-t a firmware még nem kezeli. GPIO12-t az adott ESP-panel kamerája is használhatja. Az ESP 3,3 V-os HIGH szintjének kikapcsoló hatása, a bekapcsolás/reset alatti mindkét csatorna és a táp visszatáplálásának hiánya rádiótól leválasztott fizikai mérést igényel. A relét csak felügyelt, rádiótól lecsatlakoztatott méréshez helyezd feszültség alá; rádióérintkezőit addig ne csatlakoztasd. |
+| JP1/JP2 programozói átkötések | Két külön, szabványos 1×2 / 2,54 mm-es furatos fejléc a korábbi J1 helyett; JP1 GPIO17 ↔ J3 SLEEVE, JP2 GPIO16 ↔ J2 RING1 | Csak felhelyezett átkötővel vezetnek; hangüzem előtt az átkötőket el kell távolítani. A nyák még nincs huzalozva, a konkrét fejléc és átkötő mechanikája külön ellenőrzendő. |
 
 ## Hangút és felülvizsgálati határ
 
 - A GPIO1 ADC-előfeszítő kör a felhasználó szerint a 600 ohmos trafóval **működő valós bekötés**; a Cherry `ADC TEST ONLY` címke és az RX trafó nélküli rajz ennek nem felel meg. Az ADC nyugalmi pontja kb. 1,65 V. A tényleges trafóláb-párok és a rádióhoz menő csatlakozás külön ellenőrzendők; működő ADC-ből nem következik jóváhagyott rádióoldali bekötés.
 - RX tervezési kapcsolat: rádió oldali 2,5 mm SPK tip -> külön soros, megfelelően méretezett DC-blokkoló C3 -> T1 egyik **kimért** teljes tekercse -> ugyanazon SPK sleeve; a másik tekercs -> ADC C1 (100 nF), 10 kohm soros ellenállás, 10 kohm / 10 kohm előfeszítés és 4,7 nF szűrő -> GPIO1, visszavezetés kizárólag ESP GND-re. A C3 értéke és a rádió szintje még nem igazolt.
 - TX tervezési kapcsolat: a külön rádiós MAX `SPK+` -> 470 ohm -> T2 egyik **kimért** teljes tekercse -> ugyanazon MAX `SPK-`. A másik tekercs és a MIC-bias/leválasztás a [TX próbajegyzet](functional-hardware.md#leválasztott-rádiós-hangutak---tervezési-rajzok-nem-kész-bekötés) szerint mérendő; nincs jóváhagyott közvetlen rádió-MIC kapcsolat. A PTT-relé COM/NO külön áramkör.
-- A két TRRS breakoutot RX és TX helynek szánjuk; a `TIP/RING1/RING2/SLEEVE` -> konkrét 2,5/3,5 mm rádióérintkező és a közös PTT-viselkedés megfeleltetése **nem igazolt**. Ne kösd át e két breakout sleeve-jét ESP GND-re, és ne csatlakoztasd egyszerre a programozókábel adat-GND-jét a galvanikusan leválasztott hangút mellé.
+- A két TRRS breakoutot RX és TX helynek szánjuk; a `TIP/RING1/RING2/SLEEVE` -> konkrét 2,5/3,5 mm rádióérintkező és a közös PTT-viselkedés megfeleltetése **nem igazolt**. A sleeve nem köthető **állandóan** ESP GND-re: az IN2 külső, alaphelyzetben nyitott reléje csak programozáskor zárhat. Az IN1/PTT és IN2 egyidejű zárását külön meg kell akadályozni; a levehető UART-vezetékeket hangpróba előtt húzd le.
 
 Gyártás előtt: minden beültetendő modulról méretezett, felülnézeti fotó vagy
 adatlap, pin-1 jelölés, furatátmérő és panelmagasság kell; T1/T2 tekercspárok
@@ -37,7 +38,10 @@ nyákútvonalat vagy gyártási Gerbert nem szabad véglegesnek tekinteni.
 A KiCad terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett ideiglenes
 12,70 mm-es THT ellenállás-, 5,08 mm-es THT kerámia- és 2,50 mm-es bipoláris kondenzátor-footprintek vannak;
 a két TRRS breakout hangérintkezőinek hálói a felhasználó által
-visszaigazolt TRS-kiosztást követik; J2 RING1 és J3 TIP nyitott.
+visszaigazolt TRS-kiosztást követik; J2 RING1 a `RADIO_TX_DATA`
+pad-háló, de csak a kétpines JP2 fejléc levehető átkötőjével jut a GPIO16-ra.
+J3 TIP továbbra is nyitott. Az IN1/PTT és IN2/adat-GND külső
+COM–NO érintkezői csak rajzi kapcsolók; a nyákon nem jelentek meg.
 A két trafó a mért négyfuratos geometriát kapta; a felhasználó
 visszaigazolta, hogy az 1–2 és a 3–4 két külön tekercspár. Az A/B
 oldalak 1:1 trafóként felcserélhetők, de az egyes pár lábai nem.

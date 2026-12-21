@@ -1096,6 +1096,144 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "RadioRecorder:EXTERNAL_OPEN_LINK"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board no)
+			(in_pos_files no)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Value" "EXTERNAL_OPEN_LINK"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "EXTERNAL_OPEN_LINK_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 0.254) (xy 1.524 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "EXTERNAL_OPEN_LINK_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "RadioRecorder:INMP441_MODULE"
 			(pin_numbers
 				(hide yes)
@@ -2731,18 +2869,6 @@
 		(uuid "52b699b4-d818-5f62-b354-14140197d643")
 	)
 	(rectangle
-		(start 36 247)
-		(end 108 283)
-		(stroke
-			(width 0.254)
-			(type default)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "56dab30b-1482-523f-abd1-c5956aec4e69")
-	)
-	(rectangle
 		(start 35 162)
 		(end 404 245)
 		(stroke
@@ -2765,6 +2891,18 @@
 			(type none)
 		)
 		(uuid "66f9289a-291b-52e0-9441-e9f1c63b0990")
+	)
+	(rectangle
+		(start 110 247)
+		(end 230 284.48)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e001")
 	)
 	(rectangle
 		(start 343 62)
@@ -2834,17 +2972,6 @@
 		)
 		(uuid "121b535f-01e3-4373-9177-5fca9b00bf19")
 	)
-	(text "UART TEST CABLE"
-		(exclude_from_sim no)
-		(at 38.54 250.81 0)
-		(effects
-			(font
-				(size 1.3 1.3)
-			)
-			(justify left)
-		)
-		(uuid "19bf6f47-eca4-549f-b70b-bffa8e217bd8")
-	)
 	(text "RX: 2.5mm TRRS - C3 - T1 - ADC"
 		(exclude_from_sim no)
 		(at 38.54 169.81 0)
@@ -2855,6 +2982,47 @@
 			(justify left)
 		)
 		(uuid "1eb299b4-df76-5ece-a4cc-2e79037cc468")
+	)
+	(text "OFF-BOARD 2-WIRE SPEAKER CABLE"
+		(exclude_from_sim no)
+		(at 200 27.94 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+		)
+		(uuid "55f76684-0468-43df-a18a-1e4b7f99a401")
+	)
+	(text "U2 SPK+/- screw terminals -> loose wires -> LS1; no PCB traces"
+		(exclude_from_sim no)
+		(at 200 54.61 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+		)
+		(uuid "55f76684-0468-43df-a18a-1e4b7f99a402")
+	)
+	(text "RADIO_RX_DATA (J3 SLEEVE)"
+		(exclude_from_sim no)
+		(at 189 257 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+		)
+		(uuid "5794527f-99aa-466a-8be8-2bab920ce091")
+	)
+	(text "RADIO_RX_DATA = J3 SLEEVE / MIC-"
+		(exclude_from_sim no)
+		(at 298 68.5 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "5794527f-99aa-466a-8be8-2bab920ce092")
 	)
 	(text "LOCAL MICROPHONE"
 		(exclude_from_sim no)
@@ -2889,6 +3057,39 @@
 		)
 		(uuid "6b953d69-5e3e-5df4-9ce2-1918605c96a9")
 	)
+	(text "SW1 = J5 IN1 / PTT; SW2 = J5 IN2 / PROG GND"
+		(exclude_from_sim no)
+		(at 346 208 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e002")
+	)
+	(text "NEVER close SW1 + SW2 together; disconnect JP1/JP2 for audio"
+		(exclude_from_sim no)
+		(at 343 241 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e003")
+	)
+	(text "JP1/JP2 = physical 2-pin headers, open for audio; IN2 closes GND"
+		(exclude_from_sim no)
+		(at 114 282 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e004")
+	)
 	(text "J2 -> RADIO SPK (2.5mm TRS plug)"
 		(exclude_from_sim no)
 		(at 43 215 0)
@@ -2922,7 +3123,7 @@
 		)
 		(uuid "81e76c4c-e4ea-42e5-b7de-05e489fac603")
 	)
-	(text "3 RING1: TX DATA (not connected)"
+	(text "3 RING1: TX DATA (plug-in programming only)"
 		(exclude_from_sim no)
 		(at 43 224 0)
 		(effects
@@ -3064,7 +3265,7 @@
 		)
 		(uuid "ad0ae274-4f5d-5901-821d-20f24799457b")
 	)
-	(text "PTT RELAY - CONTACTS OPEN"
+	(text "RADIO RELAYS - PTT + PROGRAMMING"
 		(exclude_from_sim no)
 		(at 345.54 115.81 0)
 		(effects
@@ -3086,13 +3287,14 @@
 		)
 		(uuid "d29321d0-7668-51c9-822f-19155e35d464")
 	)
-	(text "UART data GND, unused radio contacts and PTT remain OPEN"
+	(text "PROGRAMMING JUMPERS - REMOVE FOR AUDIO"
 		(exclude_from_sim no)
-		(at 112 264.16 0)
+		(at 113 250 0)
 		(effects
 			(font
-				(size 1 1)
+				(size 1.3 1.3)
 			)
+			(justify left)
 		)
 		(uuid "f9575229-ffe7-52de-8fe3-b5eabe9aa3cb")
 	)
@@ -3109,16 +3311,40 @@
 		(uuid "121b535f-01e3-4373-9177-5fca9b00bf31")
 	)
 	(junction
+		(at 372.11 127)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "520eca8f-4fa6-490f-a0bd-e821ded99dd9")
+	)
+	(junction
 		(at 284.48 203.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7ae6ac17-66a5-518d-90d6-7366b57298fa")
 	)
 	(junction
+		(at 372.11 132.08)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7c7dba70-2dac-43a3-a984-28c6be702858")
+	)
+	(junction
+		(at 372.11 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8c384cb9-9da2-49ef-adc0-34339b786593")
+	)
+	(junction
 		(at 330.2 180.34)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b9e08cf2-de53-5ef8-b1fe-e9c4949e20a5")
+	)
+	(junction
+		(at 372.11 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "dc198fc3-5ef3-4643-ae18-2e7ed4f5cb70")
 	)
 	(no_connect
 		(at 88.9 49.53)
@@ -3127,10 +3353,6 @@
 	(no_connect
 		(at 287.02 133.35)
 		(uuid "1350fac6-07d3-54ce-832e-1826c3a9995e")
-	)
-	(no_connect
-		(at 88.9 198.12)
-		(uuid "25cbe1cd-7721-53be-ac76-f42255f0fd47")
 	)
 	(no_connect
 		(at 88.9 54.61)
@@ -3216,10 +3438,6 @@
 		(at 63.5 59.69)
 		(uuid "f4f85ecc-b5fc-5c7d-9257-d78e6517ff8e")
 	)
-	(no_connect
-		(at 63.5 261.62)
-		(uuid "fe8beaa1-9a16-54a4-a653-c8b10d6f0f36")
-	)
 	(wire
 		(pts
 			(xy 358.14 88.9) (xy 353.06 88.9)
@@ -3302,16 +3520,6 @@
 	)
 	(wire
 		(pts
-			(xy 358.14 134.62) (xy 353.06 134.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0d62cee9-b853-4706-a3d2-8f8c616890e5")
-	)
-	(wire
-		(pts
 			(xy 180.34 125.73) (xy 185.42 125.73)
 		)
 		(stroke
@@ -3342,7 +3550,7 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 195.58) (xy 100.33 195.58)
+			(xy 88.9 195.58) (xy 93.98 195.58)
 		)
 		(stroke
 			(width 0)
@@ -3412,16 +3620,6 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 203.2) (xy 142.24 200.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "121b535f-01e3-4373-9177-5fca9b00bf22")
-	)
-	(wire
-		(pts
 			(xy 142.24 200.66) (xy 154.94 200.66)
 		)
 		(stroke
@@ -3432,7 +3630,7 @@
 	)
 	(wire
 		(pts
-			(xy 100.33 195.58) (xy 100.33 198.12)
+			(xy 93.98 195.58) (xy 93.98 186.69)
 		)
 		(stroke
 			(width 0)
@@ -3442,7 +3640,7 @@
 	)
 	(wire
 		(pts
-			(xy 100.33 198.12) (xy 114.3 198.12)
+			(xy 93.98 186.69) (xy 109.22 186.69)
 		)
 		(stroke
 			(width 0)
@@ -3542,7 +3740,7 @@
 	)
 	(wire
 		(pts
-			(xy 358.14 132.08) (xy 353.06 132.08)
+			(xy 378.46 132.08) (xy 372.11 132.08)
 		)
 		(stroke
 			(width 0)
@@ -3552,13 +3750,13 @@
 	)
 	(wire
 		(pts
-			(xy 358.14 127) (xy 353.06 127)
+			(xy 372.11 134.62) (xy 359.41 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "297f72e7-24c1-5efe-8390-9c23e807ee9b")
+		(uuid "282cb96e-faef-4b2f-aba1-a6ff1b30c921")
 	)
 	(wire
 		(pts
@@ -3579,16 +3777,6 @@
 			(type default)
 		)
 		(uuid "2cc8aa52-89ea-5305-8044-d9de343a2789")
-	)
-	(wire
-		(pts
-			(xy 63.5 256.54) (xy 58.42 256.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "30649bba-e885-58f0-bb0a-d12c9e5e2167")
 	)
 	(wire
 		(pts
@@ -3652,6 +3840,16 @@
 	)
 	(wire
 		(pts
+			(xy 114.3 186.69) (xy 114.3 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "409235e5-de77-4a25-b19c-de2646a339e1")
+	)
+	(wire
+		(pts
 			(xy 63.5 44.45) (xy 58.42 44.45)
 		)
 		(stroke
@@ -3689,6 +3887,16 @@
 			(type default)
 		)
 		(uuid "4bf2869d-1f91-5158-a170-b113f0ef1b22")
+	)
+	(wire
+		(pts
+			(xy 372.11 127) (xy 359.41 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "53f75864-7510-4aba-9a26-ed5063fd7338")
 	)
 	(wire
 		(pts
@@ -3749,6 +3957,16 @@
 			(type default)
 		)
 		(uuid "60b3be1a-9dc7-594f-84d3-95379f6cde0c")
+	)
+	(wire
+		(pts
+			(xy 142.24 200.66) (xy 142.24 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6299911f-d7d4-4ad1-984d-79299d8da6eb")
 	)
 	(wire
 		(pts
@@ -3872,6 +4090,106 @@
 	)
 	(wire
 		(pts
+			(xy 88.9 198.12) (xy 93.98 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e010")
+	)
+	(wire
+		(pts
+			(xy 355.6 217.17) (xy 360.68 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e012")
+	)
+	(wire
+		(pts
+			(xy 370.84 217.17) (xy 375.92 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e014")
+	)
+	(wire
+		(pts
+			(xy 355.6 232.41) (xy 360.68 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e016")
+	)
+	(wire
+		(pts
+			(xy 370.84 232.41) (xy 375.92 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e018")
+	)
+	(wire
+		(pts
+			(xy 142.24 261.62) (xy 147.32 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01a")
+	)
+	(wire
+		(pts
+			(xy 157.48 261.62) (xy 162.56 261.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01c")
+	)
+	(wire
+		(pts
+			(xy 142.24 274.32) (xy 147.32 274.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01e")
+	)
+	(wire
+		(pts
+			(xy 157.48 274.32) (xy 162.56 274.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e020")
+	)
+	(wire
+		(pts
+			(xy 378.46 134.62) (xy 372.11 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7eda64b9-aaa4-4fb5-a563-df9c8dcad4cc")
+	)
+	(wire
+		(pts
 			(xy 177.8 83.82) (xy 184.15 83.82)
 		)
 		(stroke
@@ -3942,6 +4260,16 @@
 	)
 	(wire
 		(pts
+			(xy 372.11 132.08) (xy 359.41 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a0137572-ad3a-45f9-96f5-6290242bd6a6")
+	)
+	(wire
+		(pts
 			(xy 63.5 69.85) (xy 58.42 69.85)
 		)
 		(stroke
@@ -3972,13 +4300,13 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 259.08) (xy 58.42 259.08)
+			(xy 372.11 129.54) (xy 359.41 129.54)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ac21e728-66f6-5141-895a-c70d7112b0b5")
+		(uuid "b11b7615-2e65-41c3-ac92-15251cb25d52")
 	)
 	(wire
 		(pts
@@ -4022,7 +4350,7 @@
 	)
 	(wire
 		(pts
-			(xy 358.14 129.54) (xy 353.06 129.54)
+			(xy 378.46 129.54) (xy 372.11 129.54)
 		)
 		(stroke
 			(width 0)
@@ -4099,6 +4427,16 @@
 			(type default)
 		)
 		(uuid "cfb5f4c6-cc7c-586b-947a-e0eaa86c4260")
+	)
+	(wire
+		(pts
+			(xy 378.46 127) (xy 372.11 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d32b147f-98bd-4b29-bcc6-578fb1a76452")
 	)
 	(wire
 		(pts
@@ -4261,17 +4599,17 @@
 		(uuid "0f270896-b097-587b-b6f4-d6d5f0a8522d")
 	)
 	(label "RX_RADIO_SPK_P"
-		(at 109.22 198.12 180)
+		(at 109.22 186.69 0)
 		(effects
 			(font
 				(size 1 1)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "121b535f-01e3-4373-9177-5fca9b00bf13")
 	)
 	(label "RX_RADIO_SPK_N"
-		(at 149.86 200.66 180)
+		(at 154.94 200.66 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4370,16 +4708,6 @@
 		)
 		(uuid "3709e8b6-ff15-5b84-a0a7-07db0d3fe3ef")
 	)
-	(label "UART_TX"
-		(at 58.42 256.54 180)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify right bottom)
-		)
-		(uuid "37fe4a00-2985-5b91-8118-1bab3f4b2085")
-	)
 	(label "ADC_GPIO1"
 		(at 93.98 34.29 0)
 		(effects
@@ -4431,7 +4759,7 @@
 		(uuid "55116599-0f25-5121-9846-a0c8f3657e0c")
 	)
 	(label "ESP_GND"
-		(at 353.06 132.08 180)
+		(at 359.41 132.08 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4471,7 +4799,7 @@
 		(uuid "63408034-f906-5510-a876-04306a43f2f1")
 	)
 	(label "PTT_IN"
-		(at 353.06 127 180)
+		(at 359.41 127 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4520,6 +4848,96 @@
 		)
 		(uuid "740ba73e-f3bc-568b-b0c8-51309b9ec7cc")
 	)
+	(label "RADIO_TX_DATA"
+		(at 93.98 198.12 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e011")
+	)
+	(label "RX_RADIO_SPK_N"
+		(at 355.6 217.17 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e013")
+	)
+	(label "TX_RADIO_MIC_N"
+		(at 375.92 217.17 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e015")
+	)
+	(label "RX_RADIO_SPK_N"
+		(at 355.6 232.41 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e017")
+	)
+	(label "ESP_GND"
+		(at 375.92 232.41 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e019")
+	)
+	(label "UART_TX"
+		(at 142.24 261.62 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01b")
+	)
+	(label "TX_RADIO_MIC_N"
+		(at 162.56 261.62 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01d")
+	)
+	(label "UART_RX"
+		(at 142.24 274.32 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e01f")
+	)
+	(label "RADIO_TX_DATA"
+		(at 162.56 274.32 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e021")
+	)
 	(label "LOCAL_SPK_N"
 		(at 182.88 38.1 0)
 		(effects
@@ -4529,16 +4947,6 @@
 			(justify left bottom)
 		)
 		(uuid "7dfbdf6e-8bc1-410a-8212-bb95b27b579c")
-	)
-	(label "UART_RX"
-		(at 58.42 259.08 180)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify right bottom)
-		)
-		(uuid "7fac9801-ebb0-5835-bf55-dcd015f75707")
 	)
 	(label "RADIO_DIN"
 		(at 58.42 44.45 180)
@@ -4650,7 +5058,7 @@
 		)
 		(uuid "9a74a92c-2156-57da-83ad-a2a059864303")
 	)
-	(label "PTT_IN2"
+	(label "PROGRAM_GND_IN2"
 		(at 58.42 69.85 180)
 		(effects
 			(font
@@ -4711,7 +5119,7 @@
 		(uuid "ab34498c-8c7b-5adb-adcd-3641af3745ca")
 	)
 	(label "USB_5V"
-		(at 353.06 129.54 180)
+		(at 359.41 129.54 180)
 		(effects
 			(font
 				(size 1 1)
@@ -4810,8 +5218,8 @@
 		)
 		(uuid "c9236364-ac97-52b9-8706-7544f334cfa6")
 	)
-	(label "PTT_IN2"
-		(at 353.06 134.62 180)
+	(label "PROGRAM_GND_IN2"
+		(at 359.41 134.62 180)
 		(effects
 			(font
 				(size 1 1)
@@ -5635,97 +6043,6 @@
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:UART_TEST_CABLE")
-		(at 76.2 261.62 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "32368131-828e-5079-aeec-5fb4e2438ded")
-		(property "Reference" "J1"
-			(at 76.2 252.73 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "UART1 separate cable"
-			(at 76.2 273.05 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 76.2 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 261.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 76.2 261.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Review" "DATA_GND intentionally OPEN; verify 2.5/3.5 mm contacts and 3.3V levels"
-			(at 76.2 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "3"
-			(uuid "aafacb46-b3e2-4465-9a54-e4d93c25b30f")
-		)
-		(pin "2"
-			(uuid "bddc1258-9640-41b7-bd86-6f307ddb3cd0")
-		)
-		(pin "1"
-			(uuid "95d12358-5cd1-4dae-b1f4-6f5f464b0f77")
-		)
-		(instances
-			(project "RadioRecorder"
-				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "J1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "RadioRecorder:MAX98357A_MODULE")
 		(at 167.64 86.36 0)
 		(unit 1)
@@ -5999,8 +6316,314 @@
 		)
 	)
 	(symbol
+		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(at 365.76 217.17 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e030")
+		(property "Reference" "SW1"
+			(at 365.76 213.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "IN1 COM-NO PTT"
+			(at 365.76 220.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 365.76 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 365.76 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 365.76 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e031")
+		)
+		(pin "2"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e032")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(at 365.76 232.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e033")
+		(property "Reference" "SW2"
+			(at 365.76 228.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "IN2 COM-NO PROG GND"
+			(at 365.76 236.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 365.76 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 365.76 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 365.76 232.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e034")
+		)
+		(pin "2"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e035")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "SW2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(at 152.4 261.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e036")
+		(property "Reference" "JP1"
+			(at 152.4 257.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "PROG TX 2-PIN JUMPER"
+			(at 152.4 265.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 152.4 261.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 261.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 152.4 261.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e037")
+		)
+		(pin "2"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e038")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(at 152.4 274.32 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e039")
+		(property "Reference" "JP2"
+			(at 152.4 270.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "PROG RX 2-PIN JUMPER"
+			(at 152.4 278.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 152.4 274.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 274.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 152.4 274.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e03a")
+		)
+		(pin "2"
+			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e03b")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "RadioRecorder:PTT_RELAY_HEADER")
-		(at 370.84 132.08 0)
+		(at 384.81 132.08 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6010,7 +6633,7 @@
 		(dnp no)
 		(uuid "9d120cd3-9cc2-5966-bb66-e450c727cf38")
 		(property "Reference" "J5"
-			(at 370.84 123.19 0)
+			(at 384.81 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6020,7 +6643,7 @@
 			)
 		)
 		(property "Value" "RELC-2CH-5V CONTROL"
-			(at 370.84 143.51 0)
+			(at 384.81 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6030,7 +6653,7 @@
 			)
 		)
 		(property "Footprint" "RadioRecorder_Modules:Relay_Control_1x04"
-			(at 370.84 132.08 0)
+			(at 384.81 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6041,7 +6664,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 370.84 132.08 0)
+			(at 384.81 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6051,7 +6674,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 370.84 132.08 0)
+			(at 384.81 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6061,7 +6684,7 @@
 			)
 		)
 		(property "Review" "External contacts; both active-LOW inputs need boot/reset and 3.3V-HIGH tests"
-			(at 370.84 132.08 0)
+			(at 384.81 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
