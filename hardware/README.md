@@ -52,8 +52,11 @@ Az U6 RTC és U7 enkóder saját furatos footprintöt és STEP-modellt kapott.
 Az RTC hat lába elemtartó felől, bal oldali
 tűsorban felülről **GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű
 szándékosan nyitott. Az enkóder tűsora a STEP szerint CLK/DT/SW/+/GND;
-az RTC és az enkóder állítva kerül a nyákra. A modellek beültetési magassága
-és tényleges rögzítése még fizikai próbát igényel.
+az RTC most fektetve, három saját Ø2,0 mm-es, nem galvanizált rögzítőfurattal
+és egyenes lábú, az eredeti mellett megőrzött STEP-másolattal szerepel a nyákon;
+az enkóder továbbra is állítva van. Az RTC 6,5 mm-es modell-eltartása csak
+tervezési érték: a tényleges távtartót, csavarilleszkedést és lábhosszt
+beültetés előtt a megvett modullal ellenőrizni kell.
 
 A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
 lap: az alkatrészek és csatlakozók külön mozgatható kontúrokként szerepelnek; az LS1 hangszóró
@@ -74,7 +77,7 @@ egyezik. Az ESP, MAX, mikrofon, RTC, enkóder, trafók és TRRS-modulok
 F.SilkS padfeliratokat kaptak; a trafón csak a még nem kimért logikai
 A/B jelölés szerepel. A J6 OLED-csatlakozó 1-es padja négyszögletes.
 Az eredeti mechanikai helyfoglalás
-az RTC és az állítva szerelt modulok helyigénye, valamint a
+az RTC fektetett beültetése és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
 hangszóró- és relémodul-testkontúr helyett az LS1 külső hangszóró közvetlenül
 az U2 helyi MAX `SPK+`/`SPK-` csavaros kimenetére csatlakozik; a nyákon

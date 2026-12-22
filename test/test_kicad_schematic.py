@@ -806,10 +806,10 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_display_clock_encoder_and_four_pin_transformers(self):
         footprints = {
-            "U6": ("DS3231_RTC_6Pin", {"4": (2.8, -6.35), "3": (2.8, -3.81),
-                                        "1": (2.8, -1.27), "2": (2.8, 1.27),
-                                        "5": (2.8, 3.81), "6": (2.8, 6.35)},
-                   "DS3231 RTC.step"),
+            "U6": ("DS3231_RTC_6Pin", {"4": (-18.03, -6.35), "3": (-18.03, -3.81),
+                                        "1": (-18.03, -1.27), "2": (-18.03, 1.27),
+                                        "5": (-18.03, 3.81), "6": (-18.03, 6.35)},
+                   "DS3231 RTC Straight.step"),
             "U7": ("KY040_Upright_5Pin", {"5": (-5.08, 0), "4": (-2.54, 0),
                                           "3": (0, 0), "2": (2.54, 0),
                                           "1": (5.08, 0)},
@@ -858,7 +858,7 @@ class KiCadSchematicTests(unittest.TestCase):
             for ref, pin in nodes
         }
         transforms = {
-            "U6": [0, 0, 20, 180, 90, 0],
+            "U6": [0, 0, 6.5, 180, 0, 0],
             "U7": [-4.92, 7, 28.5, 0, -180, -180],
             "T1": [0, 0, 5, 0, 0, 0],
             "T2": [0, 0, 5, 0, 0, 0],
@@ -884,6 +884,49 @@ class KiCadSchematicTests(unittest.TestCase):
                 self.assertEqual(len(item["board_models"]), 1)
                 self.assertTrue(item["board_models"][0][0].endswith(model_name))
                 self.assertEqual(item["board_models"][0][1:], transforms[ref])
+
+    def test_flat_rtc_model_and_three_standoff_holes_follow_source_geometry(self):
+        source = ROOT / "hardware" / "3d_models" / "ds3231-rtc-module-1.snapshot.2"
+        original = source / "DS3231 RTC.step"
+        straight = source / "DS3231 RTC Straight.step"
+        self.assertTrue(original.is_file())
+        self.assertTrue(straight.is_file())
+        self.assertNotEqual(original.read_bytes(), straight.read_bytes())
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for RTC mounting-hole validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "lib=p.FootprintLoad(sys.argv[2],'DS3231_RTC_6Pin')\n"
+            "board=next(f for f in b.GetFootprints() if f.GetReference()=='U6')\n"
+            "def holes(f):\n"
+            " return sorted([[round(p.ToMM(a.GetPosition().x-f.GetPosition().x),2),"
+            "round(p.ToMM(a.GetPosition().y-f.GetPosition().y),2),"
+            "round(p.ToMM(a.GetDrillSize().x),2),a.GetNetname()]"
+            " for a in f.Pads() if not a.GetNumber() and "
+            "a.GetAttribute()==p.PAD_ATTRIB_NPTH])\n"
+            "print(json.dumps({'board':holes(board),'lib':holes(lib),"
+            "'position':[p.ToMM(board.GetPosition().x),p.ToMM(board.GetPosition().y)],"
+            "'pins':{a.GetNumber():a.GetNetname() for a in board.Pads()"
+            " if a.GetNumber()}}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD),
+             str(ROOT / "hardware" / "RadioRecorder_Modules.pretty")],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        holes = [[-11.6, -9, 2, ""], [-11.6, 9, 2, ""], [14.9, -9, 2, ""]]
+        self.assertEqual(actual["lib"], holes)
+        self.assertEqual(actual["board"], holes)
+        self.assertEqual(actual["position"], [181, 59])
+        self.assertEqual(actual["pins"], {
+            "4": "/ESP_GND", "3": "/ESP_3V3",
+            "1": "/I2C_SDA", "2": "/I2C_SCL",
+            "5": "unconnected-(U6-SQW-Pad5)",
+            "6": "unconnected-(U6-32K-Pad6)",
+        })
 
     def test_module_silkscreen_and_trrs_geometry_keep_unused_radio_contacts_open(self):
         interpreter = kicad_python()

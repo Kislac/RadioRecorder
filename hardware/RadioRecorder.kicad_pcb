@@ -1770,210 +1770,6 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "RadioRecorder_Modules:DS3231_RTC_6Pin"
-		(layer "F.Cu")
-		(uuid "216d8bc6-bd9c-4a15-a51d-fea262898e4b")
-		(at 170 39)
-		(property "Reference" "U6"
-			(at 0 -13 0)
-			(layer "F.SilkS")
-			(uuid "963f660e-325e-466b-b501-e0b8708dee06")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "DS3231+AT24C32 RTCM"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "e0c298e3-36c8-41f5-b9f2-6e7f2429de84")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "b2e33058-4465-4ab2-a6a5-105224c798ee")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "3711bf06-4b3c-4796-a3ef-36cc79c3bb2e")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(path "/d15d0f81-c558-5db6-8f9b-aec10ae7c26c")
-		(attr through_hole)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -11.5 -12.5)
-			(end 6 12.5)
-			(stroke
-				(width 0.05)
-				(type default)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "bead39ba-fe36-4588-9484-25488ee95027")
-		)
-		(fp_rect
-			(start -10.5 -11.4)
-			(end 5 11.4)
-			(stroke
-				(width 0.1)
-				(type default)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "fbef38c2-83e7-45d5-8f56-a4cf15c72017")
-		)
-		(fp_text user "GND"
-			(at 7.5 -6.35 0)
-			(layer "F.SilkS")
-			(uuid "d9a86427-f403-4cef-8044-63224fa47b2d")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(fp_text user "VCC"
-			(at 7.5 -3.809999 0)
-			(layer "F.SilkS")
-			(uuid "eb833034-a9a1-4de8-a720-ebfa84415c95")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(fp_text user "SDA"
-			(at 7.5 -1.269999 0)
-			(layer "F.SilkS")
-			(uuid "d682be56-6a4c-429c-b048-3f1526ab1fab")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(fp_text user "SCL"
-			(at 7.5 1.27 0)
-			(layer "F.SilkS")
-			(uuid "39896842-d8b4-4461-82b2-ea2110b5b2c8")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(fp_text user "SQW"
-			(at 7.5 3.81 0)
-			(layer "F.SilkS")
-			(uuid "bdd54423-a4a2-4e46-b2db-2eb85c44ed71")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(fp_text user "32K"
-			(at 7.5 6.35 0)
-			(layer "F.SilkS")
-			(uuid "270a4f4f-b294-4853-b2e4-48288e4e03e5")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.12)
-				)
-			)
-		)
-		(pad "1" thru_hole circle
-			(at 2.8 -1.27)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "/I2C_SDA")
-			(uuid "827facb3-f767-438d-bbe9-5ac34a552294")
-		)
-		(pad "2" thru_hole circle
-			(at 2.8 1.27)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "/I2C_SCL")
-			(uuid "c7c3057d-b7e7-43a0-9cc9-1d2e7b321755")
-		)
-		(pad "3" thru_hole circle
-			(at 2.8 -3.81)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "/ESP_3V3")
-			(uuid "8574ede9-6f24-4332-b104-797f1f5c8b02")
-		)
-		(pad "4" thru_hole circle
-			(at 2.8 -6.35)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "/ESP_GND")
-			(uuid "ed46e226-f3ef-48bb-a834-a13164b6d224")
-		)
-		(pad "5" thru_hole circle
-			(at 2.8 3.81)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "unconnected-(U6-SQW-Pad5)")
-			(uuid "c9eef85d-9c5b-4cef-9310-cc2ed1f65c4f")
-		)
-		(pad "6" thru_hole circle
-			(at 2.8 6.35)
-			(size 1.9 1.9)
-			(drill 1)
-			(layers "*.Cu")
-			(remove_unused_layers no)
-			(net "unconnected-(U6-32K-Pad6)")
-			(uuid "9f66d73a-dcc1-4a85-b70c-a7a396bb200b")
-		)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/3d_models/ds3231-rtc-module-1.snapshot.2/DS3231 RTC.step"
-			(offset
-				(xyz 0 0 20)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 180 90 0)
-			)
-		)
-	)
 	(footprint "RadioRecorder_Modules:EI14_4Pin_Prototype"
 		(layer "F.Cu")
 		(uuid "25124c1c-e656-4999-ae2e-fd5fdf7e2b7b")
@@ -4085,6 +3881,281 @@
 			)
 			(rotate
 				(xyz 0 0 180)
+			)
+		)
+	)
+	(footprint "RadioRecorder_Modules:DS3231_RTC_6Pin"
+		(layer "F.Cu")
+		(uuid "a437ba1e-61b5-4c1f-9dce-92a59689e24d")
+		(at 181 59)
+		(property "Reference" "U6"
+			(at 0 -11.9 0)
+			(layer "F.SilkS")
+			(uuid "1abd8e9d-549b-4d1f-867a-f3afbc8540b3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DS3231+AT24C32 RTCM"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "bbdf9d7a-6cd3-4e69-9a55-7ead8e9b6a34")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "aa6bbb7a-13a1-48a9-b7b6-3701b6956ccc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "21cac944-fa68-44cd-a213-a150889dc1fb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/d15d0f81-c558-5db6-8f9b-aec10ae7c26c")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -19.3 -11.4)
+			(end -3 -11.4)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "1c4da579-e903-4628-b9b2-13e9a32d09e1")
+		)
+		(fp_line
+			(start -19.3 11.4)
+			(end -19.3 -11.4)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "c3a859eb-a703-42aa-b3ec-c8143360eaca")
+		)
+		(fp_line
+			(start 3 -11.4)
+			(end 19.3 -11.4)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "247389a0-fb59-4768-8490-7e553edc8568")
+		)
+		(fp_line
+			(start 19.3 -11.4)
+			(end 19.3 11.4)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "ad8dba1f-9a28-4f07-83f4-459c3dfba6b8")
+		)
+		(fp_line
+			(start 19.3 11.4)
+			(end -19.3 11.4)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "5182b159-7186-4c7e-963d-f3629361a33c")
+		)
+		(fp_rect
+			(start -25 -13)
+			(end 21 13)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "e271268b-da2d-4ed1-8e3c-ec8cb8900df8")
+		)
+		(fp_rect
+			(start -19.3 -11.4)
+			(end 19.3 11.4)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "6ec2828e-9630-4e83-b307-b03832d6c189")
+		)
+		(fp_text user "GND"
+			(at -22.25 -6.35 0)
+			(layer "F.SilkS")
+			(uuid "08964b62-77e9-4d7a-bfa1-847ce19feb94")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "VCC"
+			(at -22.25 -3.81 0)
+			(layer "F.SilkS")
+			(uuid "94cca5f8-5fed-43ec-ab1e-fa310f9635e1")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "SDA"
+			(at -22.25 -1.27 0)
+			(layer "F.SilkS")
+			(uuid "b3c8bc0c-aa57-48a8-b5bf-99100a21cfd4")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "SCL"
+			(at -22.25 1.27 0)
+			(layer "F.SilkS")
+			(uuid "39b3c079-d663-44f5-8b35-65cdc24ee70d")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "SQW"
+			(at -22.25 3.81 0)
+			(layer "F.SilkS")
+			(uuid "bce4e6d3-2ab3-4624-8a29-5c301d6d1315")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(fp_text user "32K"
+			(at -22.25 6.35 0)
+			(layer "F.SilkS")
+			(uuid "9478881d-af8b-457b-b1c4-69e0e00aaa53")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(pad "" np_thru_hole circle
+			(at -11.6 -9)
+			(size 2 2)
+			(drill 2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "584494ae-0d6a-4ac1-8f15-b69d6035dd60")
+		)
+		(pad "" np_thru_hole circle
+			(at -11.6 9)
+			(size 2 2)
+			(drill 2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "4834ec7d-3d46-4fde-b6e2-e31a5f13b436")
+		)
+		(pad "" np_thru_hole circle
+			(at 14.9 -9)
+			(size 2 2)
+			(drill 2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "2a39dfb2-81b8-4852-8e41-f9b28605f67c")
+		)
+		(pad "1" thru_hole circle
+			(at -18.03 -1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/I2C_SDA")
+			(uuid "72e4819f-ee41-4f46-8e95-fd3265bcc296")
+		)
+		(pad "2" thru_hole circle
+			(at -18.03 1.27)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/I2C_SCL")
+			(uuid "c32f89af-a8c8-48a4-8c2d-dc2520704bcd")
+		)
+		(pad "3" thru_hole circle
+			(at -18.03 -3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/ESP_3V3")
+			(uuid "40887610-f97d-4e90-8c83-e2cde1890955")
+		)
+		(pad "4" thru_hole circle
+			(at -18.03 -6.35)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "/ESP_GND")
+			(uuid "007e1418-3d23-4b1f-9280-b0248e86e8cf")
+		)
+		(pad "5" thru_hole circle
+			(at -18.03 3.81)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "unconnected-(U6-SQW-Pad5)")
+			(uuid "04d4d810-bd2b-4568-890b-19b31d0304c2")
+		)
+		(pad "6" thru_hole circle
+			(at -18.03 6.35)
+			(size 1.9 1.9)
+			(drill 1)
+			(layers "*.Cu")
+			(remove_unused_layers no)
+			(net "unconnected-(U6-32K-Pad6)")
+			(uuid "cf454d61-e7f4-435f-b5f0-21d99d9f47e6")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d_models/ds3231-rtc-module-1.snapshot.2/DS3231 RTC Straight.step"
+			(offset
+				(xyz 0 0 6.5)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 180 0 0)
 			)
 		)
 	)
