@@ -48,13 +48,15 @@ Az U5 OLED csak külső, rajzi modul: a nyákon helyette J6 4 pólusú XH
 csatlakozó van, 1 VCC / 2 GND / 3 SCK / 4 SDA kiosztással. Az OLED valós
 tűsora kijelző felől balról **VCC/GND/SCK/SDA**; a régi OLED STEP felirata
 a VCC és GND sorrendjét fordítva mutatta, ezért nem bekötési útmutató.
-Az U6 RTC és U7 enkóder saját furatos footprintöt és STEP-modellt kapott.
+Az U6 RTC saját furatos footprintöt és STEP-modellt kapott.
 Az RTC hat lába elemtartó felől, bal oldali
 tűsorban felülről **GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű
-szándékosan nyitott. Az enkóder tűsora a STEP szerint CLK/DT/SW/+/GND;
-az RTC most fektetve, három saját Ø2,0 mm-es, nem galvanizált rögzítőfurattal
+szándékosan nyitott. Az enkóder U7 csak rajzi modul: a hordozónyákon
+helyette J8 öt pólusú XH kábelcsatlakozó van, 1 CLK / 2 DT / 3 SW /
+4 ESP 3V3 / 5 ESP GND sorrendben. Az enkóder tűsora a STEP szerint
+CLK/DT/SW/+/GND; az RTC most fektetve, három saját Ø2,0 mm-es, nem galvanizált rögzítőfurattal
 és egyenes lábú, az eredeti mellett megőrzött STEP-másolattal szerepel a nyákon;
-az enkóder továbbra is állítva van. Az RTC 6,5 mm-es modell-eltartása csak
+az enkóder a kijelző mellé, kábelen kerül. Az RTC 6,5 mm-es modell-eltartása csak
 tervezési érték: a tényleges távtartót, csavarilleszkedést és lábhosszt
 beültetés előtt a megvett modullal ellenőrizni kell.
 
@@ -73,7 +75,7 @@ megnyitható, nagyítható elhelyezési nézete.
 A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es
 furatsorú footprintöt és ideiglenes magasságú 3D-modellt kapott; a fotó
 18,4 × 12,6 mm-es és a STEP 17,75 × 12,75 mm-es panelje nem teljesen
-egyezik. Az ESP, MAX, mikrofon, RTC, enkóder, trafók és TRRS-modulok
+egyezik. Az ESP, MAX, mikrofon, RTC, trafók és TRRS-modulok
 F.SilkS padfeliratokat kaptak; a trafón csak a még nem kimért logikai
 A/B jelölés szerepel. A J6 OLED-csatlakozó 1-es padja négyszögletes.
 Az eredeti mechanikai helyfoglalás
@@ -82,10 +84,10 @@ passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
 hangszóró- és relémodul-testkontúr helyett az LS1 külső hangszóró közvetlenül
 az U2 helyi MAX `SPK+`/`SPK-` csavaros kimenetére csatlakozik; a nyákon
 a J5 négytűs XH relévezérlő, a J6 négytűs XH külső OLED,
-a J7 kéttűs XH külső táp és a JP1/JP2 hárompines programozói fejlécek
+a J7 kéttűs XH külső táp, a J8 öttűs XH enkóderkábel és a JP1/JP2 hárompines programozói fejlécek
 szerepelnek. J5 kiosztása
 `IN1 / 5V / GND / IN2`; IN1 a GPIO10, IN2 a GPIO12 kivezetésre megy.
-J5/J6/J7 a KiCad gyári, 2,50 mm-es JST-XH footprintjét és STEP-modelljét
+J5/J6/J7/J8 a KiCad gyári, 2,50 mm-es JST-XH footprintjét és STEP-modelljét
 használják. A belinkelt XH-2A egy másik gyártó terméke; a burkolat,
 reteszelés és a kábelpár tényleges illeszkedését még ellenőrizni kell.
 J7 kiosztása `1 USB_5V / 2 ESP_GND`: szabályozott, helyes polaritású 5 V
@@ -136,8 +138,8 @@ Az elektromos padok 1,0 mm-es furata és 1,9 mm-es rézfelülete ideiglenes
 méretezés; az XH 2/4 pólusú footprint furata 1,00/0,95 mm, a tényleges
 csatlakozóval ellenőrzendő. Ellenőrizni kell a
 tényleges lábátmérőket és a szigetelési közöket. Az ESP, a MAX-ok, a
-mikrofon, az RTC és az enkóder furatos footprintöt kapott; az
-R1–R4, C1–C3 projektkönyvtári, J5–J7 gyári KiCad JST-XH footprint,
+mikrofon és az RTC furatos footprintöt kapott; az
+R1–R4, C1–C3 projektkönyvtári, J5–J8 gyári KiCad JST-XH footprint,
 még mechanikailag ellenőrzendő footprint.
 
 Az U1/R1–R4/C1/C2 igazolt *funkcionális* csatlakozásai a KiCad netlist

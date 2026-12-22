@@ -65,8 +65,8 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_all_modules_and_audio_passives_are_in_schematic(self):
         self.assertEqual(set(self.components), {
-            "U1", "U2", "U3", "U4", "U6", "U7",
-            "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7",
+            "U1", "U2", "U3", "U4", "U6",
+            "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7", "J8",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
             "H1", "H2", "H3", "H4",
         })
@@ -397,6 +397,56 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(actual["J2"]["3"], "/RADIO_TX_DATA")
         self.assertTrue(actual["J3"]["4"].startswith("unconnected-"))
 
+    def test_encoder_moves_off_board_to_five_pin_xh_cable(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        self.assertIsNotNone(re.search(
+            r'\(lib_id "RadioRecorder:ENCODER_MODULE"\).*?'
+            r'\(on_board no\).*?\(property "Reference" "U7".*?'
+            r'\(property "Footprint" ""',
+            drawing, re.DOTALL,
+        ))
+        names = ("ENC_CLK", "ENC_DT", "ENC_SW", "ESP_3V3", "ESP_GND")
+        for pin, net in enumerate(names, 1):
+            with self.subTest(pin=pin):
+                self.assertEqual(self.nets[net] & {("U7", str(pin)), ("J8", str(pin))},
+                                 {("U7", str(pin)), ("J8", str(pin))})
+        component = next(c for c in self.export.findall("./components/comp")
+                         if c.get("ref") == "J8")
+        name = "JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
+        self.assertEqual(component.findtext("footprint"), "Connector_JST:" + name)
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for encoder connector validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "print(json.dumps({f.GetReference():{'id':f.GetFPIDAsString(),"
+            "'path':f.GetPath().AsString(),"
+            "'position':[round(p.ToMM(f.GetPosition().x),2),"
+            "round(p.ToMM(f.GetPosition().y),2)],"
+            "'pads':{a.GetNumber():[a.GetNetname(),round(p.ToMM(a.GetDrillSize().x),2),"
+            "round(p.ToMM(a.GetPosition().x-f.GetPosition().x),2)] for a in f.Pads()},"
+            "'models':[m.m_Filename for m in f.Models()]}"
+            " for f in b.GetFootprints() if f.GetReference() in ('U7','J8','J6')}))\n"
+        )
+        result = subprocess.run([interpreter, "-c", inspector, str(BOARD)],
+                                capture_output=True, text=True, check=True)
+        board = json.loads(result.stdout)
+        self.assertEqual(set(board), {"J6", "J8"})
+        self.assertEqual(board["J8"]["id"], component.findtext("footprint"))
+        self.assertEqual(board["J8"]["path"], "/" + component.findtext("tstamps"))
+        self.assertLessEqual(abs(board["J8"]["position"][0] - board["J6"]["position"][0]), 20)
+        self.assertLessEqual(abs(board["J8"]["position"][1] - board["J6"]["position"][1]), 20)
+        self.assertEqual(set(board["J8"]["pads"]), {str(p) for p in range(1, 6)})
+        for pin, net in enumerate(names, 1):
+            self.assertEqual(board["J8"]["pads"][str(pin)],
+                             ["/" + net, 0.95, (pin - 1) * 2.5])
+        self.assertEqual(len(board["J8"]["models"]), 1)
+        self.assertTrue(board["J8"]["models"][0].endswith(name + ".step"))
+        preview = BOARD.with_name("RadioRecorder-placement-preview.svg").read_text(encoding="utf-8")
+        self.assertIn("<desc>J8</desc>", preview)
+        self.assertNotIn("<desc>U7</desc>", preview)
+
     def test_audio_passives_have_visible_wires_not_just_matching_labels(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
         spans = re.findall(
@@ -447,7 +497,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "LOCAL MICROPHONE": ("U4",),
             "I2C DISPLAY": ("U5", "J6"),
             "I2C CLOCK": ("U6",),
-            "USER CONTROLS": ("U7",),
+            "USER CONTROLS": ("U7", "J8"),
             "RADIO RELAYS - PTT + PROGRAMMING": ("J5", "J7"),
             "RX: 2.5mm TRRS - C3 - T1 - ADC": (
                 "J2", "C3", "T1", "C1", "R1", "R2", "R3", "C2",
@@ -499,12 +549,12 @@ class KiCadSchematicTests(unittest.TestCase):
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
-            "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2,
+            "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2, "J8": 5,
             "JP1": 3, "JP2": 3,
-            "U2": 9, "U3": 9, "U4": 6, "U6": 6, "U7": 5,
+            "U2": 9, "U3": 9, "U4": 6, "U6": 6,
         })
         self.assertTrue(all(
-            info[4] and info[2] == (0.95 if ref in ("J5", "J6") else 1)
+            info[4] and info[2] == (0.95 if ref in ("J5", "J6", "J8") else 1)
             for ref, part in pads.items()
             for number, info in part.items() if number
         ))
@@ -810,10 +860,6 @@ class KiCadSchematicTests(unittest.TestCase):
                                         "1": (-18.03, -1.27), "2": (-18.03, 1.27),
                                         "5": (-18.03, 3.81), "6": (-18.03, 6.35)},
                    "DS3231 RTC Straight.step"),
-            "U7": ("KY040_Upright_5Pin", {"5": (-5.08, 0), "4": (-2.54, 0),
-                                          "3": (0, 0), "2": (2.54, 0),
-                                          "1": (5.08, 0)},
-                   "KY-040 Rotary Encoder.STEP"),
             "T1": ("EI14_4Pin_Prototype", {"1": (-3.6, -5.4), "2": (3.6, -5.4),
                                             "3": (-3.6, 5.4), "4": (3.6, 5.4)},
                    "EI14_YELLOW.stp"),
@@ -859,7 +905,6 @@ class KiCadSchematicTests(unittest.TestCase):
         }
         transforms = {
             "U6": [0, 0, 6.5, 180, 0, 0],
-            "U7": [-4.92, 7, 28.5, 0, -180, -180],
             "T1": [0, 0, 5, 0, 0, 0],
             "T2": [0, 0, 5, 0, 0, 0],
         }
@@ -958,7 +1003,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1": "ESP32_S3_CAM_Module",
             "U2": "MAX98357A_Module", "U3": "MAX98357A_Module",
             "U4": "INMP441_M_Module",
-            "U6": "DS3231_RTC_6Pin", "U7": "KY040_Upright_5Pin",
+            "U6": "DS3231_RTC_6Pin",
             "T1": "EI14_4Pin_Prototype", "T2": "EI14_4Pin_Prototype",
             "J2": "TRRS_Breakout_4Pin_Provisional",
             "J3": "TRRS_Breakout_4Pin_Provisional",
@@ -995,7 +1040,6 @@ class KiCadSchematicTests(unittest.TestCase):
                    (4, "L/R"), (2, "WS"), (1, "SCK")],
             "U6": [(4, "GND"), (3, "VCC"), (1, "SDA"), (2, "SCL"),
                    (5, "SQW"), (6, "32K")],
-            "U7": [(5, "GND"), (4, "+"), (3, "SW"), (2, "DT"), (1, "CLK")],
             "T1": [(1, "A1"), (2, "A2"), (3, "B1"), (4, "B2")],
             "T2": [(1, "A1"), (2, "A2"), (3, "B1"), (4, "B2")],
             "J2": [(1, "SLEEVE"), (2, "RING2"), (3, "RING1"), (4, "TIP")],
@@ -1024,7 +1068,7 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertLessEqual(abs(text_x - pad_x), 8)
                     if ref in ("U1", "U6", "J2", "J3"):
                         self.assertAlmostEqual(text_y, pad_y, delta=0.01)
-                    if ref in ("U7", "T1", "T2"):
+                    if ref in ("T1", "T2"):
                         self.assertAlmostEqual(text_x, pad_x, delta=0.01)
         for ref in ("J2", "J3"):
             item = actual[ref]["board"]
