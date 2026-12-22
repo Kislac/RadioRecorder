@@ -109,46 +109,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RadioRecorder:PROG_PARK_HEADER"
-			(pin_names (hide yes))
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "JP"
-				(at 0 3.81 0)
-				(effects (font (size 1 1)))
-			)
-			(property "Value" "PROG_PARK_HEADER"
-				(at 0 -7.62 0)
-				(effects (font (size 1 1)))
-			)
-			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-				(at 0 0 0)
-				(effects (font (size 1.27 1.27)) (hide yes))
-			)
-			(symbol "PROG_PARK_HEADER_0_1"
-				(circle (center -2.54 0) (radius 0.508)
-					(stroke (width 0) (type default)) (fill (type none)))
-				(circle (center 2.54 0) (radius 0.508)
-					(stroke (width 0) (type default)) (fill (type none)))
-				(circle (center 0 -2.54) (radius 0.508)
-					(stroke (width 0) (type default)) (fill (type none)))
-			)
-			(symbol "PROG_PARK_HEADER_1_1"
-				(pin passive line (at -5.08 0 0) (length 2.54)
-					(name "ESP" (effects (font (size 1 1))))
-					(number "1" (effects (font (size 1 1)))))
-				(pin passive line (at 5.08 0 180) (length 2.54)
-					(name "RADIO" (effects (font (size 1 1))))
-					(number "2" (effects (font (size 1 1)))))
-				(pin passive line (at 0 -5.08 90) (length 2.54)
-					(name "PARK" (effects (font (size 1 1))))
-					(number "3" (effects (font (size 1 1)))))
-			)
-			(embedded_fonts no)
-		)
 		(symbol "RadioRecorder:CAPACITOR_THT"
 			(pin_numbers
 				(hide yes)
@@ -1952,6 +1912,161 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "RadioRecorder:PROG_PARK_HEADER"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Value" "PROG_PARK_HEADER"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PROG_PARK_HEADER_0_1"
+				(circle
+					(center -2.54 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PROG_PARK_HEADER_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "ESP"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "RADIO"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -5.08 90)
+					(length 2.54)
+					(name "PARK"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "RadioRecorder:PTT_RELAY_HEADER"
 			(pin_numbers
 				(hide yes)
@@ -2970,6 +3085,272 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "RadioRecorder:XH_2"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Value" "XH-2"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "XH_2_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "XH_2_1_1"
+				(pin passive line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "5V"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "RadioRecorder:XH_4"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Value" "XH-4"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "XH_4_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "XH_4_1_1"
+				(pin passive line
+					(at -10.16 3.81 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 1.27 0)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -1.27 0)
+					(length 2.54)
+					(name "3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -3.81 0)
+					(length 2.54)
+					(name "4"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(rectangle
 		(start 204 112)
@@ -3121,6 +3502,28 @@
 			(justify left)
 		)
 		(uuid "1eb299b4-df76-5ece-a4cc-2e79037cc468")
+	)
+	(text "U5 OFF-BOARD; CABLE VCC/GND/SCK/SDA -> J6 XH-4: 1/2/3/4"
+		(exclude_from_sim no)
+		(at 207 147 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c001")
+	)
+	(text "USB OR EXT 5V ONLY - NEVER BOTH"
+		(exclude_from_sim no)
+		(at 345 156 0)
+		(effects
+			(font
+				(size 0.9 0.9)
+			)
+			(justify left)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c002")
 	)
 	(text "OFF-BOARD 2-WIRE SPEAKER CABLE"
 		(exclude_from_sim no)
@@ -3638,6 +4041,16 @@
 	)
 	(wire
 		(pts
+			(xy 63.5 99.06) (xy 68.58 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0797cb47-c90a-496c-992b-51cc8158194a")
+	)
+	(wire
+		(pts
 			(xy 63.5 67.31) (xy 58.42 67.31)
 		)
 		(stroke
@@ -4138,6 +4551,16 @@
 	)
 	(wire
 		(pts
+			(xy 63.5 93.98) (xy 68.58 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6443b3e0-264a-4090-aca5-05e64d5eafaf")
+	)
+	(wire
+		(pts
 			(xy 330.2 180.34) (xy 330.2 203.2)
 		)
 		(stroke
@@ -4208,7 +4631,7 @@
 	)
 	(wire
 		(pts
-			(xy 220.98 127) (xy 215.9 127)
+			(xy 215.9 127) (xy 210.82 127)
 		)
 		(stroke
 			(width 0)
@@ -4368,7 +4791,7 @@
 	)
 	(wire
 		(pts
-			(xy 220.98 124.46) (xy 215.9 124.46)
+			(xy 215.9 124.46) (xy 210.82 124.46)
 		)
 		(stroke
 			(width 0)
@@ -4408,7 +4831,7 @@
 	)
 	(wire
 		(pts
-			(xy 220.98 129.54) (xy 215.9 129.54)
+			(xy 215.9 129.54) (xy 210.82 129.54)
 		)
 		(stroke
 			(width 0)
@@ -4648,7 +5071,7 @@
 	)
 	(wire
 		(pts
-			(xy 220.98 132.08) (xy 215.9 132.08)
+			(xy 215.9 132.08) (xy 210.82 132.08)
 		)
 		(stroke
 			(width 0)
@@ -4805,6 +5228,66 @@
 			(justify right bottom)
 		)
 		(uuid "1307e9af-fe5e-57e6-9d46-9d595ea4bbd4")
+	)
+	(label "ESP_3V3"
+		(at 248.92 127 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c003")
+	)
+	(label "ESP_GND"
+		(at 248.92 129.54 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c004")
+	)
+	(label "I2C_SCL"
+		(at 248.92 132.08 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c005")
+	)
+	(label "I2C_SDA"
+		(at 248.92 134.62 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c006")
+	)
+	(label "USB_5V"
+		(at 63.5 93.98 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c007")
+	)
+	(label "ESP_GND"
+		(at 63.5 99.06 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c008")
 	)
 	(label "ENC_DT"
 		(at 93.98 67.31 0)
@@ -5167,7 +5650,7 @@
 		(uuid "89ea8114-1206-5b17-a4d3-269bdc74b367")
 	)
 	(label "I2C_SCL"
-		(at 215.9 127 180)
+		(at 210.82 127 180)
 		(effects
 			(font
 				(size 1 1)
@@ -5317,7 +5800,7 @@
 		(uuid "b5b865f6-7c4a-5fdc-bce4-a956f168c8f8")
 	)
 	(label "I2C_SDA"
-		(at 215.9 124.46 180)
+		(at 210.82 124.46 180)
 		(effects
 			(font
 				(size 1 1)
@@ -5427,7 +5910,7 @@
 		(uuid "d3129a61-7d9c-5fd6-ace8-819275118fe0")
 	)
 	(label "ESP_3V3"
-		(at 215.9 129.54 180)
+		(at 210.82 129.54 180)
 		(effects
 			(font
 				(size 1 1)
@@ -5477,7 +5960,7 @@
 		(uuid "e28d06d9-a2c1-55d4-a45a-7653ef882b39")
 	)
 	(label "ESP_GND"
-		(at 215.9 132.08 180)
+		(at 210.82 132.08 180)
 		(effects
 			(font
 				(size 1 1)
@@ -5914,6 +6397,167 @@
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
 					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:XH_4")
+		(at 259.08 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c009")
+		(property "Reference" "J6"
+			(at 259.08 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "OLED XH-4"
+			(at 259.08 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+			(at 259.08 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 130.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 259.08 130.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00a")
+		)
+		(pin "2"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00b")
+		)
+		(pin "3"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00c")
+		)
+		(pin "4"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00d")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "J6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:XH_2")
+		(at 78.74 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00e")
+		(property "Reference" "J7"
+			(at 78.74 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "EXT 5V XH-2"
+			(at 78.74 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+			(at 78.74 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 78.74 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c00f")
+		)
+		(pin "2"
+			(uuid "2043a622-cf69-4c48-b796-5b3e37a3c010")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "J7")
 					(unit 1)
 				)
 			)
@@ -7100,7 +7744,7 @@
 				)
 			)
 		)
-		(property "Footprint" "RadioRecorder_Modules:Relay_Control_1x04"
+		(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 			(at 384.81 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -7259,17 +7903,17 @@
 	)
 	(symbol
 		(lib_id "RadioRecorder:OLED_MODULE")
-		(at 233.68 129.54 0)
+		(at 228.6 129.54 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
+		(on_board no)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "c9b2c2ab-cc9c-5231-907f-bbc8bf51790b")
 		(property "Reference" "U5"
-			(at 233.68 120.65 0)
+			(at 228.6 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7279,7 +7923,7 @@
 			)
 		)
 		(property "Value" "D096-12864-I2C-GV-WH"
-			(at 233.68 140.97 0)
+			(at 228.6 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7288,8 +7932,8 @@
 				)
 			)
 		)
-		(property "Footprint" "RadioRecorder_Modules:OLED_096_4Pin"
-			(at 233.68 129.54 0)
+		(property "Footprint" ""
+			(at 228.6 129.54 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7300,7 +7944,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 129.54 0)
+			(at 228.6 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7310,7 +7954,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 233.68 129.54 0)
+			(at 228.6 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7320,7 +7964,7 @@
 			)
 		)
 		(property "Review" "Verify controller and module pin order"
-			(at 233.68 129.54 0)
+			(at 228.6 129.54 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

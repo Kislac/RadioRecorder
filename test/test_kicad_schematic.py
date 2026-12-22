@@ -65,8 +65,8 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_all_modules_and_audio_passives_are_in_schematic(self):
         self.assertEqual(set(self.components), {
-            "U1", "U2", "U3", "U4", "U5", "U6", "U7",
-            "T1", "T2", "JP1", "JP2", "J2", "J3", "J5",
+            "U1", "U2", "U3", "U4", "U6", "U7",
+            "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
             "H1", "H2", "H3", "H4",
         })
@@ -79,8 +79,8 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_gpio_and_module_signals_use_separate_nets(self):
         expected = {
-            "I2C_SDA": {("U1", "3"), ("U5", "1"), ("U6", "1")},
-            "I2C_SCL": {("U1", "4"), ("U5", "2"), ("U6", "2")},
+            "I2C_SDA": {("U1", "3"), ("U5", "1"), ("U6", "1"), ("J6", "4")},
+            "I2C_SCL": {("U1", "4"), ("U5", "2"), ("U6", "2"), ("J6", "3")},
             "LOCAL_WS": {("U1", "26"), ("U2", "1")},
             "LOCAL_BCLK": {("U1", "25"), ("U2", "2")},
             "LOCAL_DIN": {("U1", "16"), ("U2", "3")},
@@ -287,6 +287,83 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertEqual(component.find("libsource").get("lib"), "RadioRecorder")
             self.assertEqual(component.find("libsource").get("part"), "PROG_PARK_HEADER")
 
+    def test_external_xh_connectors_keep_display_off_board_and_power_separate(self):
+        drawing = SCHEMATIC.read_text(encoding="utf-8")
+        self.assertNotIn("U5", self.components)
+        self.assertEqual(
+            {ref for ref in self.components if ref in ("J5", "J6", "J7")},
+            {"J5", "J6", "J7"},
+        )
+        self.assertEqual(self.nets["USB_5V"] & {("J7", "1")}, {("J7", "1")})
+        self.assertEqual(self.nets["ESP_GND"] & {("J7", "2")}, {("J7", "2")})
+        for net, pin in (("ESP_3V3", "1"), ("ESP_GND", "2"),
+                         ("I2C_SCL", "3"), ("I2C_SDA", "4")):
+            with self.subTest(net=net):
+                self.assertIn(("J6", pin), self.nets[net])
+        self.assertIsNotNone(re.search(
+            r'\(lib_id "RadioRecorder:OLED_MODULE"\).*?'
+            r'\(on_board no\).*?\(property "Reference" "U5"',
+            drawing, re.DOTALL,
+        ))
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for XH connector validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "print(json.dumps({f.GetReference():{'id':f.GetFPIDAsString(),"
+            "'path':f.GetPath().AsString(),"
+            "'pads':{a.GetNumber():[a.GetNetname(),"
+            "round(p.ToMM(a.GetDrillSize().x),2),"
+            "round(p.ToMM(a.GetPosition().x-f.GetPosition().x),2),"
+            "round(p.ToMM(a.GetPosition().y-f.GetPosition().y),2)]"
+            " for a in f.Pads()},"
+            "'models':[m.m_Filename for m in f.Models()]}"
+            " for f in b.GetFootprints() "
+            "if f.GetReference() in ('U5','J5','J6','J7')}))\n"
+        )
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD)],
+            capture_output=True, text=True, check=True,
+        )
+        actual = json.loads(result.stdout)
+        self.assertEqual(set(actual), {"J5", "J6", "J7"})
+        names = {
+            "J5": "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+            "J6": "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+            "J7": "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+        }
+        for ref, count in (("J5", 4), ("J6", 4), ("J7", 2)):
+            with self.subTest(ref=ref):
+                component = next(comp for comp in self.export.findall("./components/comp")
+                                 if comp.get("ref") == ref)
+                self.assertEqual(actual[ref]["path"], "/" + component.findtext("tstamps"))
+                self.assertEqual(actual[ref]["id"],
+                                 "Connector_JST:" + names[ref])
+                self.assertEqual(actual[ref]["id"], component.findtext("footprint"))
+                self.assertEqual(set(actual[ref]["pads"]), {str(p) for p in range(1, count + 1)})
+                self.assertTrue(all(info[1] == (1 if ref == "J7" else 0.95)
+                                    for info in actual[ref]["pads"].values()))
+                self.assertEqual(len(actual[ref]["models"]), 1)
+                self.assertTrue(actual[ref]["models"][0].endswith(names[ref] + ".step"))
+                places = [actual[ref]["pads"][str(pin)][2:]
+                          for pin in range(1, count + 1)]
+                for first, second in zip(places, places[1:]):
+                    self.assertAlmostEqual(abs(second[0] - first[0]) +
+                                           abs(second[1] - first[1]), 2.5)
+        expected_nets = {
+            "J5": ("PTT_IN", "USB_5V", "ESP_GND", "PROGRAM_GND_IN2"),
+            "J6": ("ESP_3V3", "ESP_GND", "I2C_SCL", "I2C_SDA"),
+            "J7": ("USB_5V", "ESP_GND"),
+        }
+        for ref, nets in expected_nets.items():
+            with self.subTest(ref=ref):
+                self.assertEqual(
+                    [actual[ref]["pads"][str(pin)][0].removeprefix("/")
+                     for pin in range(1, len(nets) + 1)],
+                    list(nets),
+                )
+
     def test_radio_pad_nets_match_schematic_without_joining_esp_ground(self):
         interpreter = kicad_python()
         if interpreter is None:
@@ -368,10 +445,10 @@ class KiCadSchematicTests(unittest.TestCase):
             "LOCAL SPEAKER OUTPUT": ("U2", "LS1"),
             "TX: MAX - R4 - T2 - 3.5mm TRRS (trial)": ("U3", "R4", "T2", "J3"),
             "LOCAL MICROPHONE": ("U4",),
-            "I2C DISPLAY": ("U5",),
+            "I2C DISPLAY": ("U5", "J6"),
             "I2C CLOCK": ("U6",),
             "USER CONTROLS": ("U7",),
-            "RADIO RELAYS - PTT + PROGRAMMING": ("J5",),
+            "RADIO RELAYS - PTT + PROGRAMMING": ("J5", "J7"),
             "RX: 2.5mm TRRS - C3 - T1 - ADC": (
                 "J2", "C3", "T1", "C1", "R1", "R2", "R3", "C2",
             ),
@@ -422,11 +499,15 @@ class KiCadSchematicTests(unittest.TestCase):
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
-            "J2": 4, "J3": 4, "J5": 4, "JP1": 3, "JP2": 3,
-            "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
+            "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2,
+            "JP1": 3, "JP2": 3,
+            "U2": 9, "U3": 9, "U4": 6, "U6": 6, "U7": 5,
         })
-        self.assertTrue(all(info[4] and info[2] == 1
-                            for part in pads.values() for number, info in part.items() if number))
+        self.assertTrue(all(
+            info[4] and info[2] == (0.95 if ref in ("J5", "J6") else 1)
+            for ref, part in pads.items()
+            for number, info in part.items() if number
+        ))
         esp = pads["U1"]
         self.assertAlmostEqual(esp["21"][0] - esp["1"][0], 25.4)
         self.assertAlmostEqual(esp["20"][1] - esp["1"][1], 48.26)
@@ -468,7 +549,7 @@ class KiCadSchematicTests(unittest.TestCase):
         places = placement["locations"]
         self.assertLess(places["U1"][0], places["T1"][0])
         self.assertLess(places["T1"][0], places["U3"][0])
-        self.assertLess(places["U5"][1], places["U2"][1])
+        self.assertLess(places["J6"][1], places["U2"][1])
         self.assertLess(places["U2"][1], places["J2"][1])
         self.assertIn("PTH PREVIEW ONLY", BOARD.read_text(encoding="utf-8"))
         preview = BOARD.with_name("RadioRecorder-placement-preview.svg")
@@ -725,9 +806,6 @@ class KiCadSchematicTests(unittest.TestCase):
 
     def test_display_clock_encoder_and_four_pin_transformers(self):
         footprints = {
-            "U5": ("OLED_096_4Pin", {"3": (-3.81, -11.58), "4": (-1.27, -11.58),
-                                      "2": (1.27, -11.58), "1": (3.81, -11.58)},
-                   "OLED-128x64-0.96.step"),
             "U6": ("DS3231_RTC_6Pin", {"4": (2.8, -6.35), "3": (2.8, -3.81),
                                         "1": (2.8, -1.27), "2": (2.8, 1.27),
                                         "5": (2.8, 3.81), "6": (2.8, 6.35)},
@@ -780,7 +858,6 @@ class KiCadSchematicTests(unittest.TestCase):
             for ref, pin in nodes
         }
         transforms = {
-            "U5": [34.33, 4.37, 4, 0, 0, 0],
             "U6": [0, 0, 20, 180, 90, 0],
             "U7": [-4.92, 7, 28.5, 0, -180, -180],
             "T1": [0, 0, 5, 0, 0, 0],
@@ -837,7 +914,7 @@ class KiCadSchematicTests(unittest.TestCase):
         modules = {
             "U1": "ESP32_S3_CAM_Module",
             "U2": "MAX98357A_Module", "U3": "MAX98357A_Module",
-            "U4": "INMP441_M_Module", "U5": "OLED_096_4Pin",
+            "U4": "INMP441_M_Module",
             "U6": "DS3231_RTC_6Pin", "U7": "KY040_Upright_5Pin",
             "T1": "EI14_4Pin_Prototype", "T2": "EI14_4Pin_Prototype",
             "J2": "TRRS_Breakout_4Pin_Provisional",
@@ -873,7 +950,6 @@ class KiCadSchematicTests(unittest.TestCase):
             )),
             "U4": [(6, "GND"), (5, "VDD"), (3, "SD"),
                    (4, "L/R"), (2, "WS"), (1, "SCK")],
-            "U5": [(3, "VCC"), (4, "GND"), (2, "SCK"), (1, "SDA")],
             "U6": [(4, "GND"), (3, "VCC"), (1, "SDA"), (2, "SCL"),
                    (5, "SQW"), (6, "32K")],
             "U7": [(5, "GND"), (4, "+"), (3, "SW"), (2, "DT"), (1, "CLK")],
@@ -905,7 +981,7 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertLessEqual(abs(text_x - pad_x), 8)
                     if ref in ("U1", "U6", "J2", "J3"):
                         self.assertAlmostEqual(text_y, pad_y, delta=0.01)
-                    if ref in ("U5", "U7", "T1", "T2"):
+                    if ref in ("U7", "T1", "T2"):
                         self.assertAlmostEqual(text_x, pad_x, delta=0.01)
         for ref in ("J2", "J3"):
             item = actual[ref]["board"]
@@ -935,7 +1011,6 @@ class KiCadSchematicTests(unittest.TestCase):
             **{ref: "Ceramic_THT_P5.08_Provisional"
                for ref in ("C1", "C2")},
             "C3": "Bipolar_Radial_D5_P2.50_ECEA1EN220XI",
-            "J5": "Relay_Control_1x04",
         }
         inspector = (
             "import json,pcbnew as p,sys\n"
@@ -979,11 +1054,8 @@ class KiCadSchematicTests(unittest.TestCase):
             **{ref: {"1": (-2.54, 0), "2": (2.54, 0)}
                for ref in ("C1", "C2")},
             "C3": {"1": (-1.25, 0), "2": (1.25, 0)},
-            "J5": {"1": (0, -3.81), "2": (0, -1.27),
-                   "3": (0, 1.27), "4": (0, 3.81)},
         }
         names_by_pin = {
-            "J5": ["IN1", "5V", "GND", "IN2"],
             "C3": ["NP"],
         }
         net_pins = {
@@ -1033,11 +1105,6 @@ class KiCadSchematicTests(unittest.TestCase):
                     self.assertTrue((Path(kicad_cli()).parent.parent / "share" / "kicad" /
                                      "3dmodels" / "Capacitor_THT.3dshapes" /
                                      "C_Radial_D5.0mm_H11.0mm_P2.00mm.step").is_file())
-                elif ref == "J5":
-                    self.assertEqual(len(board["models"]), 1)
-                    self.assertTrue(board["models"][0][0].endswith(
-                        f"PinHeader_1x0{len(expected)}_P2.54mm_Vertical.step"))
-                    self.assertEqual(board["models"][0][1:], [0, 0, 0])
                 else:
                     self.assertEqual(board["models"], [])
         self.assertEqual(actual["C3"]["board"]["fab_circle_radii"], [2.5])
