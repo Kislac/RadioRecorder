@@ -58,6 +58,9 @@ lap: 20 alkatrész/modul külön mozgatható kontúrként szerepel; az LS1 hangs
 csak a kapcsolási rajzon látható, footprint és J4 nyáki csatlakozó nélkül.
 A négy sarokban H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es,
 nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/215 × 25/155 mm).
+H1–H4 a kapcsolási rajzon is `Mechanical:MountingHole` szimbólumként szerepelnek,
+és a már elhelyezett nyáki footprintökhöz vannak kapcsolva; a
+**Kapcsolási rajz frissítése a nyákon** művelet így nem törli őket.
 Ezek nem elektromos alkatrészek és nem csatlakoznak hálózathoz; a végleges
 csavarfej/távtartó helyigényét és a házzal való illeszkedést még ellenőrizni kell.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is

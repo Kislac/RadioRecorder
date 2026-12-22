@@ -1538,6 +1538,7 @@
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "1a428778-2e10-40bc-bad1-82b570072371")
+		(path "/92ecfbd7-5234-4fa2-b911-ea4500000001")
 		(at 25 25)
 		(property "Reference" "H1"
 			(at 0 -4.15 0)
@@ -2446,6 +2447,7 @@
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "43f86447-e7b4-4a98-a41e-606e5f6e046b")
+		(path "/92ecfbd7-5234-4fa2-b911-ea4500000004")
 		(at 215 155)
 		(property "Reference" "H4"
 			(at 0 -4.15 0)
@@ -2648,6 +2650,7 @@
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "4ec62558-63ee-45db-a642-14a46dfa9c4a")
+		(path "/92ecfbd7-5234-4fa2-b911-ea4500000002")
 		(at 215 25)
 		(property "Reference" "H2"
 			(at 0 -4.15 0)
@@ -5137,6 +5140,7 @@
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "fd0b017a-4a46-4907-9be5-0cbcc7322a1c")
+		(path "/92ecfbd7-5234-4fa2-b911-ea4500000003")
 		(at 25 155)
 		(property "Reference" "H3"
 			(at 0 -4.15 0)

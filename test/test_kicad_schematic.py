@@ -68,6 +68,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1", "U2", "U3", "U4", "U5", "U6", "U7",
             "T1", "T2", "JP1", "JP2", "J2", "J3", "J5",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
+            "H1", "H2", "H3", "H4",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
                            ("C2", "4.7nF"), ("C3", "22uF")):
@@ -396,8 +397,7 @@ class KiCadSchematicTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         placement = json.loads(result.stdout)
-        self.assertEqual(set(placement["locations"]) - {"H1", "H2", "H3", "H4"},
-                         set(self.components))
+        self.assertEqual(set(placement["locations"]), set(self.components))
         pads = placement["pads"]
         self.assertEqual({ref: len([number for number in items if number])
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
@@ -662,6 +662,18 @@ class KiCadSchematicTests(unittest.TestCase):
                     )
 
     def test_board_mounting_holes_are_npth_and_clear_of_edges(self):
+        schematic_holes = {
+            comp.get("ref"): comp
+            for comp in self.export.findall("./components/comp")
+            if comp.get("ref", "").startswith("H")
+        }
+        self.assertEqual(set(schematic_holes), {"H1", "H2", "H3", "H4"})
+        for ref, comp in schematic_holes.items():
+            with self.subTest(ref=ref):
+                self.assertEqual(comp.find("libsource").get("lib"), "Mechanical")
+                self.assertEqual(comp.find("libsource").get("part"), "MountingHole")
+                self.assertEqual(comp.findtext("footprint"),
+                                 "MountingHole:MountingHole_3.2mm_M3")
         interpreter = kicad_python()
         if interpreter is None:
             self.skipTest("KiCad Python is required for mounting hole validation")
@@ -675,19 +687,22 @@ class KiCadSchematicTests(unittest.TestCase):
             "  items[f.GetReference()]=[f.GetFPIDAsString(),"
             "round(p.ToMM(f.GetPosition().x),2),round(p.ToMM(f.GetPosition().y),2),"
             "len(a),p.ToMM(a[0].GetDrillSize().x),"
-            "a[0].GetAttribute()==p.PAD_ATTRIB_NPTH,a[0].GetNumber()]\n"
+            "a[0].GetAttribute()==p.PAD_ATTRIB_NPTH,a[0].GetNumber(),"
+            "f.GetPath().AsString()]\n"
             "print(json.dumps(items))\n"
         )
         result = subprocess.run(
             [interpreter, "-c", inspector, str(BOARD)],
             capture_output=True, text=True, check=True,
         )
-        self.assertEqual(json.loads(result.stdout), {
-            "H1": ["MountingHole:MountingHole_3.2mm_M3", 25, 25, 1, 3.2, True, ""],
-            "H2": ["MountingHole:MountingHole_3.2mm_M3", 215, 25, 1, 3.2, True, ""],
-            "H3": ["MountingHole:MountingHole_3.2mm_M3", 25, 155, 1, 3.2, True, ""],
-            "H4": ["MountingHole:MountingHole_3.2mm_M3", 215, 155, 1, 3.2, True, ""],
-        })
+        for ref, x, y in (("H1", 25, 25), ("H2", 215, 25),
+                          ("H3", 25, 155), ("H4", 215, 155)):
+            with self.subTest(ref=ref):
+                self.assertEqual(json.loads(result.stdout)[ref], [
+                    "MountingHole:MountingHole_3.2mm_M3", x, y,
+                    1, 3.2, True, "",
+                    "/" + schematic_holes[ref].findtext("tstamps"),
+                ])
 
     def test_display_clock_encoder_and_four_pin_transformers(self):
         footprints = {
