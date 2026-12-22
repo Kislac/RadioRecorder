@@ -88,10 +88,12 @@ T1 3–4 → ADC-kör. TX: U3 SPK+ → R4 → T2 1–2 → SPK−,
 T2 3–4 → J3 RING1 és SLEEVE/RING2. A két oldal normál üzemben
 nem közös GND. Az IN1 nyitott SW1 érintkező J2 és J3 SLEEVE
 között PTT-t kapcsol; az IN2 nyitott SW2 érintkező csak programozáskor
-J2 SLEEVE-et ESP GND-re köti. JP1/JP2 valódi kétpines nyáki
+J2 SLEEVE-et ESP GND-re köti. JP1/JP2 valódi hárompines nyáki
 jumperfejlécek GPIO17 TX → J3 SLEEVE és GPIO16 RX ← J2 RING1
-pontok között; a korábbi J1 csatlakozó eltűnt. Az átkötőket
-normál hangüzemben el kell távolítani. SW1/SW2 csak a külső
+pontok között; 1–2 a programozói kapcsolat, 2–3 a bekötetlen
+3-as tüskén parkol, így az UART leválik. A korábbi J1 csatlakozó
+eltűnt. Hangüzemhez 2–3 állás vagy az átkötő eltávolítása szükséges.
+SW1/SW2 csak a külső
 relémodul rajzi érintkezői. IN1 és IN2 egyidejű zárásakor GPIO17
 földre kerülhet: hardveres reteszelés és mérések nélkül ne építsd meg.
 Az elhangzott működő kézi TX-próba nem igazolja a MIC-bias és a

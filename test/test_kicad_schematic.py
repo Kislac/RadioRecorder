@@ -249,24 +249,43 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
         self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
         self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
+        for ref in ("JP1", "JP2"):
+            self.assertIn((ref, "3"), self.open_pins)
         interpreter = kicad_python()
         if interpreter is None:
             self.skipTest("KiCad Python is required for physical jumper checks")
         script = (
             "import json,pcbnew as p,sys\n"
             "b=p.LoadBoard(sys.argv[1])\n"
-            "print(json.dumps({f.GetReference():{a.GetNumber():a.GetNetname() "
-            "for a in f.Pads()} for f in b.GetFootprints() "
+            "print(json.dumps({f.GetReference():{"
+            "'footprint':f.GetFPIDAsString(),"
+            "'path':f.GetPath().AsString(),"
+            "'pads':{a.GetNumber():[a.GetNetname(),p.ToMM(a.GetPosition().y)] "
+            "for a in f.Pads()}} for f in b.GetFootprints() "
             "if f.GetReference() in ('JP1','JP2','J1')}))\n"
         )
         result = subprocess.run(
             [interpreter, "-c", script, str(BOARD)],
             capture_output=True, text=True, check=True,
         )
-        self.assertEqual(json.loads(result.stdout), {
-            "JP1": {"1": "/UART_TX", "2": "/TX_RADIO_MIC_N"},
-            "JP2": {"1": "/UART_RX", "2": "/RADIO_TX_DATA"},
-        })
+        expected = {
+            "JP1": { "1": ["/UART_TX", 134], "2": ["/TX_RADIO_MIC_N", 136.54],
+                     "3": ["", 139.08]},
+            "JP2": { "1": ["/UART_RX", 134], "2": ["/RADIO_TX_DATA", 136.54],
+                     "3": ["", 139.08]},
+        }
+        actual = json.loads(result.stdout)
+        self.assertEqual(set(actual), set(expected))
+        for ref in ("JP1", "JP2"):
+            component = next(comp for comp in self.export.findall("./components/comp")
+                             if comp.get("ref") == ref)
+            self.assertEqual(actual[ref]["pads"], expected[ref])
+            self.assertEqual(actual[ref]["path"], "/" + component.findtext("tstamps"))
+            self.assertEqual(component.findtext("footprint"),
+                             "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+            self.assertEqual(actual[ref]["footprint"], component.findtext("footprint"))
+            self.assertEqual(component.find("libsource").get("lib"), "RadioRecorder")
+            self.assertEqual(component.find("libsource").get("part"), "PROG_PARK_HEADER")
 
     def test_radio_pad_nets_match_schematic_without_joining_esp_ground(self):
         interpreter = kicad_python()
@@ -356,7 +375,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "RX: 2.5mm TRRS - C3 - T1 - ADC": (
                 "J2", "C3", "T1", "C1", "R1", "R2", "R3", "C2",
             ),
-            "PROGRAMMING JUMPERS - REMOVE FOR AUDIO": ("JP1", "JP2"),
+            "PROGRAMMING JUMPERS - PARK 2-3 FOR AUDIO": ("JP1", "JP2"),
         }
         for name, refs in groups.items():
             with self.subTest(block=name):
@@ -403,7 +422,7 @@ class KiCadSchematicTests(unittest.TestCase):
                           for ref, items in pads.items() if items and not ref.startswith("H")}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
-            "J2": 4, "J3": 4, "J5": 4, "JP1": 2, "JP2": 2,
+            "J2": 4, "J3": 4, "J5": 4, "JP1": 3, "JP2": 3,
             "U2": 9, "U3": 9, "U4": 6, "U5": 4, "U6": 6, "U7": 5,
         })
         self.assertTrue(all(info[4] and info[2] == 1

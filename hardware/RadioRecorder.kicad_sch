@@ -109,6 +109,46 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "RadioRecorder:PROG_PARK_HEADER"
+			(pin_names (hide yes))
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 3.81 0)
+				(effects (font (size 1 1)))
+			)
+			(property "Value" "PROG_PARK_HEADER"
+				(at 0 -7.62 0)
+				(effects (font (size 1 1)))
+			)
+			(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+				(at 0 0 0)
+				(effects (font (size 1.27 1.27)) (hide yes))
+			)
+			(symbol "PROG_PARK_HEADER_0_1"
+				(circle (center -2.54 0) (radius 0.508)
+					(stroke (width 0) (type default)) (fill (type none)))
+				(circle (center 2.54 0) (radius 0.508)
+					(stroke (width 0) (type default)) (fill (type none)))
+				(circle (center 0 -2.54) (radius 0.508)
+					(stroke (width 0) (type default)) (fill (type none)))
+			)
+			(symbol "PROG_PARK_HEADER_1_1"
+				(pin passive line (at -5.08 0 0) (length 2.54)
+					(name "ESP" (effects (font (size 1 1))))
+					(number "1" (effects (font (size 1 1)))))
+				(pin passive line (at 5.08 0 180) (length 2.54)
+					(name "RADIO" (effects (font (size 1 1))))
+					(number "2" (effects (font (size 1 1)))))
+				(pin passive line (at 0 -5.08 90) (length 2.54)
+					(name "PARK" (effects (font (size 1 1))))
+					(number "3" (effects (font (size 1 1)))))
+			)
+			(embedded_fonts no)
+		)
 		(symbol "RadioRecorder:CAPACITOR_THT"
 			(pin_numbers
 				(hide yes)
@@ -3167,7 +3207,7 @@
 		)
 		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e002")
 	)
-	(text "NEVER close SW1 + SW2 together; disconnect JP1/JP2 for audio"
+	(text "NEVER close SW1 + SW2 together; park JP1/JP2 at 2-3 for audio"
 		(exclude_from_sim no)
 		(at 343 241 0)
 		(effects
@@ -3178,7 +3218,7 @@
 		)
 		(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e003")
 	)
-	(text "JP1/JP2 = physical 2-pin headers, open for audio; IN2 closes GND"
+	(text "JP1/JP2: 1-2 PROG, 2-3 PARK (pin 3 NC); IN2 closes GND"
 		(exclude_from_sim no)
 		(at 114 282 0)
 		(effects
@@ -3397,7 +3437,7 @@
 		)
 		(uuid "eb353bd5-922c-4054-b913-e69465f5e625")
 	)
-	(text "PROGRAMMING JUMPERS - REMOVE FOR AUDIO"
+	(text "PROGRAMMING JUMPERS - PARK 2-3 FOR AUDIO"
 		(exclude_from_sim no)
 		(at 113 250 0)
 		(effects
@@ -3455,6 +3495,14 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "dc198fc3-5ef3-4643-ae18-2e7ed4f5cb70")
+	)
+	(no_connect
+		(at 152.4 266.7)
+		(uuid "0b980561-53a6-42c6-b2f4-197cf363aa01")
+	)
+	(no_connect
+		(at 152.4 279.4)
+		(uuid "0b980561-53a6-42c6-b2f4-197cf363aa02")
 	)
 	(no_connect
 		(at 88.9 49.53)
@@ -6578,7 +6626,7 @@
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(lib_id "RadioRecorder:PROG_PARK_HEADER")
 		(at 152.4 261.62 0)
 		(unit 1)
 		(body_style 1)
@@ -6598,8 +6646,8 @@
 				)
 			)
 		)
-		(property "Value" "PROG TX 2-PIN JUMPER"
-			(at 152.4 265.43 0)
+		(property "Value" "PROG TX 1x3 PARK"
+			(at 200 263 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6608,7 +6656,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 			(at 152.4 261.62 0)
 			(hide yes)
 			(show_name no)
@@ -6645,6 +6693,9 @@
 		(pin "2"
 			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e038")
 		)
+		(pin "3"
+			(uuid "0b980561-53a6-42c6-b2f4-197cf363aa03")
+		)
 		(instances
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
@@ -6655,7 +6706,7 @@
 		)
 	)
 	(symbol
-		(lib_id "RadioRecorder:EXTERNAL_OPEN_LINK")
+		(lib_id "RadioRecorder:PROG_PARK_HEADER")
 		(at 152.4 274.32 0)
 		(unit 1)
 		(body_style 1)
@@ -6675,8 +6726,8 @@
 				)
 			)
 		)
-		(property "Value" "PROG RX 2-PIN JUMPER"
-			(at 152.4 278.13 0)
+		(property "Value" "PROG RX 1x3 PARK"
+			(at 200 275 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6685,7 +6736,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 			(at 152.4 274.32 0)
 			(hide yes)
 			(show_name no)
@@ -6721,6 +6772,9 @@
 		)
 		(pin "2"
 			(uuid "7df94589-3cac-4e42-9ba9-1a71cde9e03b")
+		)
+		(pin "3"
+			(uuid "0b980561-53a6-42c6-b2f4-197cf363aa04")
 		)
 		(instances
 			(project "RadioRecorder"

@@ -76,7 +76,7 @@ az RTC és az állítva szerelt modulok helyigénye, valamint a
 passzívak testmérete részben **becslés**, nem gyártási adat. A korábbi
 hangszóró- és relémodul-testkontúr helyett az LS1 külső hangszóró közvetlenül
 az U2 helyi MAX `SPK+`/`SPK-` csavaros kimenetére csatlakozik; a nyákon
-a J5 négytűs relévezérlő és a JP1/JP2 kétpines programozói fejlécek
+a J5 négytűs relévezérlő és a JP1/JP2 hárompines programozói fejlécek
 szerepelnek. J5 kiosztása
 `IN1 / 5V / GND / IN2`; IN1 a GPIO10, IN2 a GPIO12 kivezetésre megy.
 Az új relémodul kétcsatornás, aktív LOW-os 5 V-os típus; az IN2-t a
@@ -84,12 +84,14 @@ firmware még nem vezérli. A fizikai modul és a COM/NO/NC érintkezők nincsen
 a nyákon. A rajzon SW1 az IN1-hez tartozó, nyitott COM–NO érintkező
 J2 SLEEVE és J3 SLEEVE között (PTT); SW2 az IN2 nyitott érintkezője
 J2 SLEEVE és ESP GND között (csak programozói adatföld).
-JP1/JP2 az egykori J1 helyére kerülő, valódi kétpines nyáki
-jumperfejlécek: egy-egy levehető átkötéssel GPIO17 → J3 SLEEVE,
-illetve J2 RING1 → GPIO16; nincs állandó nyáki rövidzár.
+JP1/JP2 az egykori J1 helyére kerülő, valódi 1×3-as nyáki
+jumperfejlécek. Mindkettőn 1 = ESP UART, 2 = rádiós adatpont,
+3 = bekötetlen parkoló tüske. Az átkötő 1–2 állásában
+GPIO17 → J3 SLEEVE, illetve J2 RING1 → GPIO16; a 2–3 állás
+nem köti össze az ESP-t a rádióval. Nincs állandó nyáki rövidzár.
 SW1/SW2 továbbra is csak rajzi, nyákon kívüli érintkezők:
-COM/NO csatlakozó nincs a hordozónyákon. A JP1/JP2 átkötéseket
-hangüzem előtt fizikailag el kell távolítani.
+COM/NO csatlakozó nincs a hordozónyákon. Hangüzem előtt mindkét
+átkötőt 2–3 parkoló állásba kell áthelyezni (vagy el kell távolítani).
 Mindkét csatorna bekapcsolási és resetkori nyugalmi állapota,
 valamint a 3,3 V-os HIGH szint hatása még ellenőrizendő.
 Az U1 két 20 lábas sora a felhasználó által megadott és a STEP-ben is látható
@@ -155,7 +157,7 @@ azonos háló, nem ESP GND. A felhasználó a két tekercspárt és a
 TRS-érintkezőket visszaigazolta; a MIC-bias, az RX terhelés és az
 erősítő/trafó együttműködése továbbra is csak mérésre váró próbakapcsolás.
 A 2,5 mm-es `RING1` immár külön `RADIO_TX_DATA` háló, a J3 `TIP`
-(+3,3 V) továbbra is nyitott. JP1/JP2 átkötő nélkül nyitottak
+(+3,3 V) továbbra is nyitott. JP1/JP2 2–3 parkoló állásban is nyitottak
 normál hangüzemben; SW1 és SW2 **soha nem kapcsolhat egyszerre**, mert
 GPIO17 TX az ESP GND felé záródhat. A relévezérlő firmware az IN2-t
 még nem kezeli; külön fizikai reteszelés és rádió nélküli szint-,
