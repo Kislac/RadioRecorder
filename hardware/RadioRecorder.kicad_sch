@@ -4121,16 +4121,6 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 195.58) (xy 93.98 195.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "121b535f-01e3-4373-9177-5fca9b00bf03")
-	)
-	(wire
-		(pts
 			(xy 309.88 76.2) (xy 304.8 76.2)
 		)
 		(stroke
@@ -4198,26 +4188,6 @@
 			(type default)
 		)
 		(uuid "121b535f-01e3-4373-9177-5fca9b00bf23")
-	)
-	(wire
-		(pts
-			(xy 93.98 195.58) (xy 93.98 186.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "121b535f-01e3-4373-9177-5fca9b00bf24")
-	)
-	(wire
-		(pts
-			(xy 93.98 186.69) (xy 109.22 186.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "121b535f-01e3-4373-9177-5fca9b00bf25")
 	)
 	(wire
 		(pts
@@ -4411,16 +4381,6 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 186.69) (xy 114.3 198.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "409235e5-de77-4a25-b19c-de2646a339e1")
-	)
-	(wire
-		(pts
 			(xy 63.5 44.45) (xy 58.42 44.45)
 		)
 		(stroke
@@ -4521,6 +4481,16 @@
 	)
 	(wire
 		(pts
+			(xy 93.98 195.58) (xy 88.9 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6006634b-f9fd-4b49-8e4f-169629b8556a")
+	)
+	(wire
+		(pts
 			(xy 241.3 76.2) (xy 261.62 76.2)
 		)
 		(stroke
@@ -4618,6 +4588,16 @@
 			(type default)
 		)
 		(uuid "6c63c1ae-9616-543d-a6b6-5f35ca0155f5")
+	)
+	(wire
+		(pts
+			(xy 93.98 187.96) (xy 93.98 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6fa11aad-785a-4a55-a9ff-3bedbc32c290")
 	)
 	(wire
 		(pts
@@ -4821,6 +4801,16 @@
 	)
 	(wire
 		(pts
+			(xy 114.3 187.96) (xy 114.3 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88b0d5a9-2fd5-4b51-8874-ccfae345846d")
+	)
+	(wire
+		(pts
 			(xy 129.54 198.12) (xy 154.94 198.12)
 		)
 		(stroke
@@ -5011,6 +5001,16 @@
 	)
 	(wire
 		(pts
+			(xy 93.98 187.96) (xy 114.3 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d2f94394-93ca-4ea9-beb1-e1791e316e93")
+	)
+	(wire
+		(pts
 			(xy 378.46 127) (xy 372.11 127)
 		)
 		(stroke
@@ -5180,7 +5180,7 @@
 		(uuid "0f270896-b097-587b-b6f4-d6d5f0a8522d")
 	)
 	(label "RX_RADIO_SPK_P"
-		(at 109.22 186.69 0)
+		(at 95.25 187.96 0)
 		(effects
 			(font
 				(size 1 1)

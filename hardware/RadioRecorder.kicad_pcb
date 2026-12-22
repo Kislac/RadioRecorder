@@ -104,7 +104,7 @@
 				)
 			)
 		)
-		(property "Value" "RELAY XH-4"
+		(property "Value" "RELC-2CH-5V CONTROL"
 			(at 3.75 4.6 270)
 			(layer "F.Fab")
 			(uuid "8926fc70-1774-47d0-8431-238d7ae65db0")
@@ -149,7 +149,28 @@
 				)
 			)
 		)
+		(property "Review" "External contacts; both active-LOW inputs need boot/reset and 3.3V-HIGH tests"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "03adb6ae-2892-4012-8057-18c84e9b3b22")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/9d120cd3-9cc2-5966-bb66-e450c727cf38")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -337,6 +358,8 @@
 			(remove_unused_layers no)
 			(roundrect_rratio 0.147059)
 			(net "/PTT_IN")
+			(pinfunction "IN1_1")
+			(pintype "passive")
 			(uuid "8954d3d9-eda4-4c2f-aa37-9d565708c0a4")
 		)
 		(pad "2" thru_hole oval
@@ -346,6 +369,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/USB_5V")
+			(pinfunction "VCC_2")
+			(pintype "passive")
 			(uuid "a1fa10d8-166b-4e7a-b280-871a2a6ca6b6")
 		)
 		(pad "3" thru_hole oval
@@ -355,6 +380,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "GND_3")
+			(pintype "passive")
 			(uuid "6a2a160b-2e02-48da-b507-ee905ce09d83")
 		)
 		(pad "4" thru_hole oval
@@ -364,6 +391,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/PROGRAM_GND_IN2")
+			(pinfunction "IN2_4")
+			(pintype "passive")
 			(uuid "02b6e3bf-1d73-4871-a6c5-c067dbfc07e6")
 		)
 		(embedded_fonts no)
@@ -425,6 +454,19 @@
 				)
 			)
 		)
+		(property "Review" "Header order from photo; verify actual board; camera disconnected"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "11200b13-98fc-41d9-833c-d06766de42d4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/0f917806-d02f-5059-be5d-dd313cf8d80a")
 		(sheetname "/")
 		(sheetfile "RadioRecorder.kicad_sch")
@@ -469,6 +511,28 @@
 			)
 			(layer "F.SilkS")
 			(uuid "0381c716-4a78-4832-ae9e-b6187c43bbd7")
+		)
+		(fp_rect
+			(start -10.033 20.2438)
+			(end -2.4638 25.6286)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "266c4b91-dd83-4755-847b-afd933e7e5f4")
+		)
+		(fp_rect
+			(start 2.5908 20.2438)
+			(end 10.2616 25.654)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "a7efc55c-0d80-4305-bed8-63aecee2de11")
 		)
 		(fp_rect
 			(start -15.1 -32.2)
@@ -1127,7 +1191,7 @@
 			(remove_unused_layers no)
 			(net "/PROGRAM_GND_IN2")
 			(pinfunction "GPIO12_17")
-			(pintype "passive+no_connect")
+			(pintype "passive")
 			(uuid "0f47c079-01ac-46a8-94cf-1d9cca819b14")
 		)
 		(pad "18" thru_hole circle
@@ -1459,6 +1523,14 @@
 			)
 		)
 		(path "/2043a622-cf69-4c48-b796-5b3e37a3c009")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1646,6 +1718,8 @@
 			(remove_unused_layers no)
 			(roundrect_rratio 0.147059)
 			(net "/ESP_3V3")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "c1ff442b-4d0e-4999-b248-4544118787b4")
 		)
 		(pad "2" thru_hole oval
@@ -1655,6 +1729,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "d2b0543e-3a3b-4eab-a8cd-fb1ef3134991")
 		)
 		(pad "3" thru_hole oval
@@ -1664,6 +1740,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/I2C_SCL")
+			(pinfunction "3_3")
+			(pintype "passive")
 			(uuid "474093f8-7550-458e-bffc-4c3b6770c1b8")
 		)
 		(pad "4" thru_hole oval
@@ -1673,6 +1751,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/I2C_SDA")
+			(pinfunction "4_4")
+			(pintype "passive")
 			(uuid "b9eaef0c-ffb8-4450-884c-aa0da84eea54")
 		)
 		(embedded_fonts no)
@@ -1736,7 +1816,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/92ecfbd7-5234-4fa2-b911-ea4500000001")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1816,7 +1905,28 @@
 				)
 			)
 		)
+		(property "Review" "RX radio winding OPEN until level/jack/winding verification"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bfef2022-9c2a-4ad0-a866-1d4644530fac")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/0e41bebf-24ae-561b-bad5-256d079eadba")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -1903,6 +2013,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "Net-(T1-A1)")
+			(pinfunction "A1_1")
+			(pintype "passive")
 			(uuid "d74c4842-743b-4242-b1d5-49a0723c7fed")
 		)
 		(pad "2" thru_hole circle
@@ -1912,6 +2024,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/RX_RADIO_SPK_N")
+			(pinfunction "A2_2")
+			(pintype "passive")
 			(uuid "cf173fe6-4de0-4e37-8b41-08f58de7362a")
 		)
 		(pad "3" thru_hole circle
@@ -1921,6 +2035,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "Net-(T1-B1)")
+			(pinfunction "B1_3")
+			(pintype "passive")
 			(uuid "f720dd9f-45c4-433c-a638-4e076bf2517b")
 		)
 		(pad "4" thru_hole circle
@@ -1930,6 +2046,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "B2_4")
+			(pintype "passive")
 			(uuid "567f7a6c-7b52-40d7-9249-2f3d0ff27785")
 		)
 		(embedded_fonts no)
@@ -1991,16 +2109,22 @@
 				)
 			)
 		)
+		(property "Review" "TRS: sleeve/ring2 common; ring1 MIC+; tip 3V3 OPEN; check MIC bias"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4b870e2f-9bec-4a73-9f7f-b579b1b8efeb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/a8ce7991-34a8-55af-abdd-525b4d08bb7d")
 		(sheetname "/")
 		(sheetfile "RadioRecorder.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
-			)
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -9.2 -6.3)
@@ -2043,8 +2167,30 @@
 			(uuid "37141f8e-89e0-49a7-b6d7-ad2d66632ecc")
 		)
 		(fp_rect
-			(start -9.4 -6.85)
-			(end 9.4 6.85)
+			(start 2.54 -6.3246)
+			(end 7.62 6.3)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "7ba1c293-dc67-4bf5-9f47-f141e13f3951")
+		)
+		(fp_rect
+			(start 3.5052 -7.5946)
+			(end 6.858 -6.35)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "719a6a8e-0181-4674-a0a6-7aac295e3e49")
+		)
+		(fp_rect
+			(start -9.4 -7.62)
+			(end 9.4 11.176)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -2107,6 +2253,22 @@
 					(thickness 0.12)
 				)
 			)
+		)
+		(pad "" np_thru_hole roundrect
+			(at -4.5466 9.1948)
+			(size 3.5 3.5)
+			(drill 3)
+			(layers "*.Cu" "*.Mask")
+			(roundrect_rratio 0.15)
+			(uuid "eb473fe7-8c14-47cf-b3bc-d4dd35dfb58d")
+		)
+		(pad "" np_thru_hole roundrect
+			(at 4.826 9.1948)
+			(size 3.5 3.5)
+			(drill 3)
+			(layers "*.Cu" "*.Mask")
+			(roundrect_rratio 0.15)
+			(uuid "7b7752b1-134c-46ec-a0ec-88666a5aae41")
 		)
 		(pad "1" thru_hole circle
 			(at -7.566 -3.858)
@@ -2228,6 +2390,14 @@
 			)
 		)
 		(path "/2043a622-cf69-4c48-b796-5b3e37a3c00e")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2415,6 +2585,8 @@
 			(remove_unused_layers no)
 			(roundrect_rratio 0.147059)
 			(net "/USB_5V")
+			(pinfunction "5V_1")
+			(pintype "passive")
 			(uuid "4ec29139-f4fb-4e93-b513-67d69520f7c2")
 		)
 		(pad "2" thru_hole oval
@@ -2424,6 +2596,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "GND_2")
+			(pintype "passive")
 			(uuid "b59ee78a-dae9-4f03-80e1-9779a9a789da")
 		)
 		(embedded_fonts no)
@@ -2487,7 +2661,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/92ecfbd7-5234-4fa2-b911-ea4500000004")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -2567,6 +2750,19 @@
 				)
 			)
 		)
+		(property "Review" "Radio-side DC block value and connection pending measurement"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "624e0e40-ff82-4531-907b-83471e252dfc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/e2f6e0a8-58e0-5b16-b760-75e8fe480223")
 		(sheetname "/")
 		(sheetfile "RadioRecorder.kicad_sch")
@@ -2576,7 +2772,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.1 -3.1)
@@ -2618,6 +2813,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/RX_RADIO_SPK_P")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "683bd006-8db3-4c09-853a-adc60b1e7ff9")
 		)
 		(pad "2" thru_hole circle
@@ -2627,6 +2824,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "Net-(T1-A1)")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "abe3392f-3326-4abd-8411-bbf98a613743")
 		)
 		(embedded_fonts no)
@@ -2690,7 +2889,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/92ecfbd7-5234-4fa2-b911-ea4500000002")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -2787,6 +2995,14 @@
 			)
 		)
 		(path "/7df94589-3cac-4e42-9ba9-1a71cde9e039")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2928,6 +3144,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/UART_RX")
+			(pinfunction "ESP_1")
+			(pintype "passive")
 			(uuid "894d35d2-d498-49e9-89c4-adbc1198fff4")
 		)
 		(pad "2" thru_hole circle
@@ -2937,6 +3155,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/RADIO_TX_DATA")
+			(pinfunction "RADIO_2")
+			(pintype "passive")
 			(uuid "654f0ea8-2773-4aaa-b799-69ace946a184")
 		)
 		(pad "3" thru_hole circle
@@ -2945,6 +3165,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
+			(net "unconnected-(JP2-PARK-Pad3)")
+			(pinfunction "PARK_3")
+			(pintype "passive+no_connect")
 			(uuid "39f0e4ad-0d9d-4e36-a021-78dc469bac46")
 		)
 		(embedded_fonts no)
@@ -3007,6 +3230,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "9f904b5f-dca8-4713-be3a-354b9c08592d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Review" "Isolated experimental load; not approved for radio"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "be0747e3-790d-4917-a51f-72eedaad08b2")
 			(effects
 				(font
 					(size 1 1)
@@ -3355,7 +3591,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.85 -2.25)
@@ -3469,7 +3704,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.65 -1.7)
@@ -3594,7 +3828,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.65 -1.7)
@@ -3710,16 +3943,22 @@
 				)
 			)
 		)
+		(property "Review" "TRS: sleeve/ring2 common; ring1 TX data OPEN; tip to C3; verify radio level"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "afb62729-7954-41f9-99bb-fabdd4a07b4b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/27da8894-2191-5e78-85b8-7934d3f7f3bc")
 		(sheetname "/")
 		(sheetfile "RadioRecorder.kicad_sch")
-		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
-			)
-		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -9.2 -6.3)
@@ -3762,8 +4001,30 @@
 			(uuid "c198a7c3-cce6-4944-b578-2360bccef55d")
 		)
 		(fp_rect
-			(start -9.4 -6.85)
-			(end 9.4 6.85)
+			(start 2.54 -6.3246)
+			(end 7.62 6.3)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "44ceb86f-c284-40d5-81e0-1e6b3f1a8140")
+		)
+		(fp_rect
+			(start 3.5052 -7.5946)
+			(end 6.858 -6.35)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "10c43c1c-cdc0-49dc-b030-30bf0d1ee6b0")
+		)
+		(fp_rect
+			(start -9.4 -7.62)
+			(end 9.4 11.176)
 			(stroke
 				(width 0.05)
 				(type default)
@@ -3826,6 +4087,22 @@
 					(thickness 0.12)
 				)
 			)
+		)
+		(pad "" np_thru_hole roundrect
+			(at -4.5466 9.1948)
+			(size 3.5 3.5)
+			(drill 3)
+			(layers "*.Cu" "*.Mask")
+			(roundrect_rratio 0.15)
+			(uuid "0b5f22d0-43cd-4142-9471-a004d4e642c5")
+		)
+		(pad "" np_thru_hole roundrect
+			(at 4.826 9.1948)
+			(size 3.5 3.5)
+			(drill 3)
+			(layers "*.Cu" "*.Mask")
+			(roundrect_rratio 0.15)
+			(uuid "795ccef5-2dad-4e18-bb2d-e3ffa12553b0")
 		)
 		(pad "1" thru_hole circle
 			(at -7.566 -3.858)
@@ -3930,7 +4207,28 @@
 				)
 			)
 		)
+		(property "Review" "Check backup-cell charging circuit before installing cell"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1eca5ba5-cdb3-4cbc-93fa-507065583885")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/d15d0f81-c558-5db6-8f9b-aec10ae7c26c")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4099,6 +4397,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/I2C_SDA")
+			(pinfunction "SDA_1")
+			(pintype "passive")
 			(uuid "72e4819f-ee41-4f46-8e95-fd3265bcc296")
 		)
 		(pad "2" thru_hole circle
@@ -4108,6 +4408,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/I2C_SCL")
+			(pinfunction "SCL_2")
+			(pintype "passive")
 			(uuid "c32f89af-a8c8-48a4-8c2d-dc2520704bcd")
 		)
 		(pad "3" thru_hole circle
@@ -4117,6 +4419,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ESP_3V3")
+			(pinfunction "VCC_3")
+			(pintype "passive")
 			(uuid "40887610-f97d-4e90-8c83-e2cde1890955")
 		)
 		(pad "4" thru_hole circle
@@ -4126,6 +4430,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "GND_4")
+			(pintype "passive")
 			(uuid "007e1418-3d23-4b1f-9280-b0248e86e8cf")
 		)
 		(pad "5" thru_hole circle
@@ -4135,6 +4441,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "unconnected-(U6-SQW-Pad5)")
+			(pinfunction "SQW_5")
+			(pintype "passive+no_connect")
 			(uuid "04d4d810-bd2b-4568-890b-19b31d0304c2")
 		)
 		(pad "6" thru_hole circle
@@ -4144,6 +4452,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "unconnected-(U6-32K-Pad6)")
+			(pinfunction "32K_6")
+			(pintype "passive+no_connect")
 			(uuid "cf454d61-e7f4-435f-b5f0-21d99d9f47e6")
 		)
 		(embedded_fonts no)
@@ -4222,6 +4532,14 @@
 			)
 		)
 		(path "/7df94589-3cac-4e42-9ba9-1a71cde9e036")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4363,6 +4681,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/UART_TX")
+			(pinfunction "ESP_1")
+			(pintype "passive")
 			(uuid "bca4c301-2b0e-483b-bded-aa0bfeb33082")
 		)
 		(pad "2" thru_hole circle
@@ -4372,6 +4692,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/TX_RADIO_MIC_N")
+			(pinfunction "RADIO_2")
+			(pintype "passive")
 			(uuid "3b96e77c-2ed8-417c-86b6-bb44b486bdbc")
 		)
 		(pad "3" thru_hole circle
@@ -4380,6 +4702,9 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
+			(net "unconnected-(JP1-PARK-Pad3)")
+			(pinfunction "PARK_3")
+			(pintype "passive+no_connect")
 			(uuid "725ef5db-1346-4d74-8c15-51b3f53d79ed")
 		)
 		(embedded_fonts no)
@@ -4450,7 +4775,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.65 -1.7)
@@ -4567,6 +4891,14 @@
 			)
 		)
 		(path "/f1196f47-034e-5fa0-acab-d7c2f66aa060")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -4653,6 +4985,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ENC_CLK")
+			(pinfunction "CLK_1")
+			(pintype "passive")
 			(uuid "eb4edae0-c18b-4792-b179-0a6d138e42db")
 		)
 		(pad "2" thru_hole circle
@@ -4662,6 +4996,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ENC_DT")
+			(pinfunction "DT_2")
+			(pintype "passive")
 			(uuid "4ef7e5e6-4bda-4aa2-8b5c-54c8401c873a")
 		)
 		(pad "3" thru_hole circle
@@ -4671,6 +5007,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ENC_SW")
+			(pinfunction "SW_3")
+			(pintype "passive")
 			(uuid "af8e9cc8-9e16-4be4-8473-1dee3e6a5b5b")
 		)
 		(pad "4" thru_hole circle
@@ -4680,6 +5018,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ESP_3V3")
+			(pinfunction "+_4")
+			(pintype "passive")
 			(uuid "50224f2e-ad66-4b68-b49f-f5755546de0b")
 		)
 		(pad "5" thru_hole circle
@@ -4689,6 +5029,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "GND_5")
+			(pintype "passive")
 			(uuid "0e33c177-d722-4e9c-90c3-40b13ec0c19a")
 		)
 		(embedded_fonts no)
@@ -4750,7 +5092,28 @@
 				)
 			)
 		)
+		(property "Review" "User-confirmed 1-2 and 3-4 are separate windings; trial MIC bias/level not approved"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c70ba1e5-db27-4045-b474-968eaf32b54a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/df3e7c34-19ba-5017-a846-8d887bf64898")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -4837,6 +5200,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "Net-(T2-A1)")
+			(pinfunction "A1_1")
+			(pintype "passive")
 			(uuid "9e571f95-21db-4fcd-afcd-5592ede9bbff")
 		)
 		(pad "2" thru_hole circle
@@ -4846,6 +5211,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/TX_SPK_N")
+			(pinfunction "A2_2")
+			(pintype "passive")
 			(uuid "833fc1da-4f89-4801-8565-ffe49853773b")
 		)
 		(pad "3" thru_hole circle
@@ -4855,6 +5222,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/TX_RADIO_MIC_P")
+			(pinfunction "B1_3")
+			(pintype "passive")
 			(uuid "18c2aac5-ac50-47be-99a8-20192b1a93b4")
 		)
 		(pad "4" thru_hole circle
@@ -4864,6 +5233,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/TX_RADIO_MIC_N")
+			(pinfunction "B2_4")
+			(pintype "passive")
 			(uuid "5362a0ae-9c5b-4902-b3f6-e3f93325cba9")
 		)
 		(embedded_fonts no)
@@ -4934,7 +5305,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.85 -2.25)
@@ -5039,6 +5409,19 @@
 				)
 			)
 		)
+		(property "Review" "THT pitch approx 12.70 mm, verify body"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "48f08a7a-57c2-40c1-939d-875014332dd0")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/f7ea69ba-c0ab-5ca5-9a7c-aa68a06e4404")
 		(sheetname "/")
 		(sheetfile "RadioRecorder.kicad_sch")
@@ -5048,7 +5431,6 @@
 				(pins "1" "2")
 			)
 		)
-		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.65 -1.7)
@@ -5166,7 +5548,28 @@
 				)
 			)
 		)
+		(property "Review" "Flipped header: top GND,VDD,SD; bottom L/R,WS,SCK; verify fit and acoustic path"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6da9ea6b-e3fa-49ad-a51b-9ecb2022e2ab")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/e4101c39-088b-5c18-adaa-36401ae7eaa5")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "6" "5" "3" "4" "2" "1")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5307,6 +5710,8 @@
 			(remove_unused_layers no)
 			(roundrect_rratio 0.15)
 			(net "/MIC_BCLK")
+			(pinfunction "SCK_1")
+			(pintype "passive")
 			(uuid "25e067da-d07a-4e00-9dad-f5c6c2d30c05")
 		)
 		(pad "2" thru_hole circle
@@ -5316,6 +5721,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/MIC_WS")
+			(pinfunction "WS_2")
+			(pintype "passive")
 			(uuid "96adf4b8-bdfe-471d-9bc1-c71da3984150")
 		)
 		(pad "3" thru_hole circle
@@ -5325,6 +5732,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/MIC_SD")
+			(pinfunction "SD_3")
+			(pintype "passive")
 			(uuid "d17777ac-2778-46cd-9bd8-32012a4c0fd8")
 		)
 		(pad "4" thru_hole circle
@@ -5334,6 +5743,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "L/R_4")
+			(pintype "passive")
 			(uuid "c3f1f397-b753-4021-9887-87eae31e2d78")
 		)
 		(pad "5" thru_hole circle
@@ -5343,6 +5754,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_3V3")
+			(pinfunction "VDD_5")
+			(pintype "passive")
 			(uuid "0bca4955-fa6b-4319-a925-f245db68546c")
 		)
 		(pad "6" thru_hole circle
@@ -5352,6 +5765,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/ESP_GND")
+			(pinfunction "GND_6")
+			(pintype "passive")
 			(uuid "9e7855d3-3f19-4bf6-b64f-940b90b856b6")
 		)
 		(embedded_fonts no)
@@ -5395,7 +5810,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "kicad-embed://MAX98357-M_EN_10045704.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5414,6 +5829,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fb22cbef-4983-4af5-821d-8ddd117cd368")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Review" "SPK- is not GND;"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d3571e9d-eb6d-4ff5-b9ff-d69f5146f5c5")
 			(effects
 				(font
 					(size 1 1)
@@ -5755,7 +6183,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/92ecfbd7-5234-4fa2-b911-ea4500000003")
+		(sheetname "/")
+		(sheetfile "RadioRecorder.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
