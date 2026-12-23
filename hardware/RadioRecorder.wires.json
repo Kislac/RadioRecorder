@@ -1,1 +1,242 @@
-[]
+[
+  {
+    "ref": "W02",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 83.32,
+    "effective_height_mm": 4.5
+  },
+  {
+    "ref": "W03",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 96.36,
+    "effective_height_mm": 4.5
+  },
+  {
+    "ref": "W17",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#0072B2",
+    "length_mm": 69.75,
+    "effective_height_mm": 5.9
+  },
+  {
+    "ref": "W24",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 70.6,
+    "effective_height_mm": 5.9
+  },
+  {
+    "ref": "W04",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 88.6,
+    "effective_height_mm": 5.9
+  },
+  {
+    "ref": "W19",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#0072B2",
+    "length_mm": 76.59,
+    "effective_height_mm": 7.3
+  },
+  {
+    "ref": "W09",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 81.95,
+    "effective_height_mm": 8.7
+  },
+  {
+    "ref": "W11",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 73.55,
+    "effective_height_mm": 8.7
+  },
+  {
+    "ref": "W12",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 85.77,
+    "effective_height_mm": 10.1
+  },
+  {
+    "ref": "W15",
+    "side": "back",
+    "diameter": 0.8,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#D62728",
+    "length_mm": 74.6,
+    "effective_height_mm": 11.6
+  },
+  {
+    "ref": "W08",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 56.09,
+    "effective_height_mm": 4.5
+  },
+  {
+    "ref": "W21",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 74.17,
+    "effective_height_mm": 4.5
+  },
+  {
+    "ref": "W05",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 76.4,
+    "effective_height_mm": 13.1
+  },
+  {
+    "ref": "W23",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 120.82,
+    "effective_height_mm": 11.5
+  },
+  {
+    "ref": "W06",
+    "side": "back",
+    "diameter": 0.8,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#313131",
+    "length_mm": 20.76,
+    "effective_height_mm": 6.0
+  },
+  {
+    "ref": "W01",
+    "side": "back",
+    "diameter": 0.8,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#D62728",
+    "length_mm": 37.56,
+    "effective_height_mm": 7.4
+  },
+  {
+    "ref": "W14",
+    "side": "back",
+    "diameter": 0.8,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#D62728",
+    "length_mm": 39.33,
+    "effective_height_mm": 4.5
+  },
+  {
+    "ref": "W13",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 76.75,
+    "effective_height_mm": 8.7
+  },
+  {
+    "ref": "W07",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 43.63,
+    "effective_height_mm": 5.9
+  },
+  {
+    "ref": "W10",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 82.0,
+    "effective_height_mm": 8.7
+  },
+  {
+    "ref": "W18",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#0072B2",
+    "length_mm": 86.38,
+    "effective_height_mm": 8.9
+  },
+  {
+    "ref": "W20",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#0072B2",
+    "length_mm": 91.08,
+    "effective_height_mm": 7.3
+  },
+  {
+    "ref": "W16",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 98.2,
+    "effective_height_mm": 14.5
+  },
+  {
+    "ref": "W22",
+    "side": "back",
+    "diameter": 0.6,
+    "height": 4.5,
+    "tail": 0,
+    "color": "#E69F00",
+    "length_mm": 90.89,
+    "effective_height_mm": 10.1
+  }
+]

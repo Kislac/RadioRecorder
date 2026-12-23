@@ -49,10 +49,14 @@ class KiCadSchematicTests(unittest.TestCase):
             for comp in cls.export.findall("./components/comp")
             if comp.find("./property[@name='exclude_from_board']") is None
         }
+        cls.bridge_refs = {
+            comp.get("ref") for comp in cls.export.findall("./components/comp")
+            if comp.find("libsource").get("part") == "WIRE_BRIDGE"
+        }
         cls.nets = {
             net.get("name").removeprefix("/"): {
                 (node.get("ref"), node.get("pin"))
-                for node in net.findall("node")
+                for node in net.findall("node") if node.get("ref") not in cls.bridge_refs
             }
             for net in cls.export.findall("./nets/net")
         }
@@ -65,7 +69,7 @@ class KiCadSchematicTests(unittest.TestCase):
         }
 
     def test_all_modules_and_audio_passives_are_in_schematic(self):
-        self.assertEqual(set(self.components), {
+        self.assertEqual(set(self.components) - self.bridge_refs, {
             "U1", "U2", "U3", "U4", "U6",
             "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7", "J8",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
@@ -543,7 +547,8 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(set(placement["locations"]), set(self.components))
         pads = placement["pads"]
         self.assertEqual({ref: len([number for number in items if number])
-                          for ref, items in pads.items() if items and not ref.startswith("H")}, {
+                          for ref, items in pads.items()
+                          if items and not ref.startswith("H") and ref not in self.bridge_refs}, {
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
             "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2, "J8": 5,
@@ -552,7 +557,7 @@ class KiCadSchematicTests(unittest.TestCase):
         })
         self.assertTrue(all(
             info[4] and info[2] == (0.95 if ref in ("J5", "J6", "J8") else 1)
-            for ref, part in pads.items()
+            for ref, part in pads.items() if ref not in self.bridge_refs
             for number, info in part.items() if number
         ))
         esp = pads["U1"]
@@ -599,6 +604,10 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertLess(places["T1"][0], places["U3"][0])
         self.assertLess(places["J6"][1], places["U2"][1])
         self.assertLess(places["U2"][1], places["J2"][1])
+        for pin, net in (("8", "/LOCAL_SPK_P"), ("9", "/LOCAL_SPK_N")):
+            self.assertEqual(pads["U2"][pin][3], net)
+            self.assertGreater(pads["U2"][pin][1], pads["U2"]["3"][1])
+            self.assertLess(95 - pads["U2"][pin][1], 5)
         self.assertIn("SINGLE-SIDED PROTOTYPE", BOARD.read_text(encoding="utf-8"))
         preview = BOARD.with_name("RadioRecorder-placement-preview.svg")
         self.assertTrue(preview.is_file())
@@ -616,6 +625,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "(rect.GetLeft(),rect.GetTop(),rect.GetRight(),rect.GetBottom())]\n"
             "parts={}\n"
             "for f in b.GetFootprints():\n"
+            " if f.GetDuplicatePadNumbersAreJumpers(): continue\n"
             " body=f.GetCourtyard(p.F_CrtYd).BBox()\n"
             " if f.GetReference() in ('U2','U3'):\n"
             "  body=next(x for x in f.GraphicalItems() if isinstance(x,p.PCB_SHAPE)"
@@ -670,16 +680,30 @@ class KiCadSchematicTests(unittest.TestCase):
                 drc = json.loads(report.read_text(encoding="utf-8"))
                 self.assertEqual([v for v in drc["violations"] if v["severity"] == "error"], [])
 
-    def test_single_sided_router_draft_has_no_vias_zones_or_wire_bridges(self):
+    def test_single_sided_board_has_filled_ground_and_octilinear_back_bridges(self):
         interpreter = kicad_python()
         if interpreter is None:
             self.skipTest("KiCad Python is required for copper layer validation")
         inspector = (
-            "import json,pcbnew as p,sys\n"
+            "import contextlib,json,pcbnew as p,sys\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0,sys.argv[2])\n"
+            "from generate_kicad_wires import discover,generate\n"
+            "path=Path(sys.argv[1])\n"
             "b=p.LoadBoard(sys.argv[1])\n"
-            "print(json.dumps({'zones':[z.GetNetname() "
+            "settings=json.loads(path.with_suffix('.wires.json').read_text())\n"
+            "with contextlib.redirect_stdout(sys.stderr):\n"
+            " results=generate(path,settings,False)\n"
+            "print(json.dumps({'zones':[(z.GetNetname(),z.GetLayerSet().Contains(p.B_Cu),"
+            "z.GetLayerSet().Contains(p.F_Cu),z.HasFilledPolysForLayer(p.B_Cu),"
+            "z.GetIslandRemovalMode()==p.ISLAND_REMOVAL_MODE_ALWAYS,"
+            "z.HitTestFilledArea(p.B_Cu,p.VECTOR2I(p.FromMM(77),p.FromMM(38)))) "
             "for z in b.Zones() if not z.GetIsRuleArea()],"
-            "'wire_drawings':sum(d.GetLayer() in (p.User_1,p.User_2) for d in b.GetDrawings()),"
+            "'wire_deltas':[[d.GetEnd().x-d.GetStart().x,d.GetEnd().y-d.GetStart().y] "
+            "for d in b.GetDrawings() if d.GetLayer()==p.User_2],"
+            "'settings':settings,'discovered':discover(b,settings),'calculated':results,"
+            "'models':{f.GetReference():[m.m_Filename for m in f.Models()] "
+            "for f in b.GetFootprints() if f.GetDuplicatePadNumbersAreJumpers()},"
             "'antenna_keepouts':[(z.GetZoneName(),"
             "[round(p.ToMM(v),1) for v in "
             "(z.GetBoundingBox().GetLeft(),z.GetBoundingBox().GetTop(),"
@@ -690,12 +714,31 @@ class KiCadSchematicTests(unittest.TestCase):
             "'tracks':[(t.GetLayerName(),p.ToMM(t.GetWidth()),"
             "isinstance(t,p.PCB_VIA)) for t in b.GetTracks()]}))\n"
         )
-        result = subprocess.run([interpreter, "-c", inspector, str(BOARD)],
-                                capture_output=True, text=True, check=True)
+        result = subprocess.run(
+            [interpreter, "-c", inspector, str(BOARD), str(ROOT / "scripts")],
+            capture_output=True, text=True, check=True,
+        )
         copper = json.loads(result.stdout)
-        self.assertEqual(copper["zones"], [])
-        self.assertEqual(copper["wire_drawings"], 0)
-        self.assertEqual(json.loads(BOARD.with_suffix(".wires.json").read_text(encoding="utf-8")), [])
+        self.assertEqual(copper["zones"], [["/ESP_GND", True, False, True, True, False]])
+        self.assertTrue(copper["wire_deltas"])
+        for dx, dy in copper["wire_deltas"]:
+            self.assertTrue(dx or dy)
+            self.assertTrue(not dx or not dy or abs(dx) == abs(dy), (dx, dy))
+        settings = copper["settings"]
+        self.assertGreater(len(settings), 0)
+        self.assertEqual({entry["ref"] for entry in settings}, self.bridge_refs)
+        self.assertEqual(set(copper["models"]), self.bridge_refs)
+        self.assertEqual(copper["discovered"], settings)
+        self.assertEqual(copper["calculated"], settings)
+        for entry in settings:
+            ref = entry["ref"]
+            with self.subTest(wire=ref):
+                self.assertEqual(entry["side"], "back")
+                self.assertEqual(entry["tail"], 0)
+                self.assertGreater(entry["length_mm"], 0)
+                model = f"3d_models/wire_bridges/{ref}.step"
+                self.assertEqual(copper["models"][ref], ["${KIPRJMOD}/" + model])
+                self.assertTrue((BOARD.parent / model).is_file())
         self.assertEqual(copper["antenna_keepouts"],
                          [["ESP ANTENNA - NO COPPER", [72.3, 23, 83.2, 53],
                            True, True, True]])
@@ -704,6 +747,22 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertEqual(layer, "B.Cu")
             self.assertAlmostEqual(width, 0.4)
             self.assertFalse(via)
+        with tempfile.TemporaryDirectory() as output:
+            report = Path(output) / "drc.json"
+            subprocess.run([kicad_cli(), "pcb", "drc", "--schematic-parity", "--severity-all",
+                            "--format", "json", "-o", str(report), str(BOARD)],
+                           check=True, capture_output=True, text=True)
+            drc = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(drc["unconnected_items"], [])
+        self.assertEqual([v for v in drc["schematic_parity"]
+                          if v["severity"] == "error" or any(
+                              re.search(r"\bW\d+\b", item["description"])
+                              for item in v["items"])], [])
+        for violation in drc["violations"]:
+            if violation["severity"] == "error":
+                self.assertTrue(violation.get("excluded"), violation)
+                self.assertEqual(violation["type"], "pth_inside_courtyard")
+                self.assertRegex(violation["items"][0]["description"], r"\bof W\d+$")
 
     def test_microphone_footprint_matches_module_and_schematic(self):
         footprint_id = "RadioRecorder_Modules:INMP441_M_Module"
@@ -1155,7 +1214,7 @@ class KiCadSchematicTests(unittest.TestCase):
                               for text, x, y, height in labels]
                 if ref == "U6":
                     labels = [[text, y, -x, height] for text, x, y, height in labels]
-                if ref in ("J2", "J3"):
+                if ref in ("J2", "J3", "U2"):
                     labels = [[text, -x, -y, height]
                               for text, x, y, height in labels]
                 self.assertEqual(sorted(board["labels"]), sorted(labels))
@@ -1170,7 +1229,7 @@ class KiCadSchematicTests(unittest.TestCase):
                         expected_position = [-expected_position[1], expected_position[0]]
                     if ref == "U6":
                         expected_position = [expected_position[1], -expected_position[0]]
-                    if ref in ("J2", "J3"):
+                    if ref in ("J2", "J3", "U2"):
                         expected_position = [-coord for coord in expected_position]
                     self.assertEqual(board["pads"][str(number)][:2], expected_position)
                     matches = [label for label in board["labels"] if label[0] == name]

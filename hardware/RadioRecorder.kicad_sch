@@ -9124,6 +9124,2366 @@
 			)
 		)
 	)
+	(rectangle
+		(start 35 111)
+		(end 134 152)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "13c641ea-96c3-5c3c-8f6f-3d9bb4a435f9")
+	)
+	(rectangle
+		(start 268 11)
+		(end 405 59)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "421c20fc-a099-5d63-85cc-cb1e7cb2190b")
+	)
+	(text "UNDERSIDE WIRE BRIDGES W19-W24"
+		(exclude_from_sim no)
+		(at 37 114 0)
+		(effects
+			(font
+				(size 1.3 1.3)
+			)
+			(justify left)
+		)
+		(uuid "1020fbee-13c5-5d00-8a1a-5df782c5438c")
+	)
+	(text "UNDERSIDE WIRE BRIDGES W01-W18"
+		(exclude_from_sim no)
+		(at 270 14 0)
+		(effects
+			(font
+				(size 1.3 1.3)
+			)
+			(justify left)
+		)
+		(uuid "28d63b55-8ad2-58af-a78a-9525d21820d4")
+	)
+	(wire
+		(pts
+			(xy 101.6 130.81) (xy 105.41 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "033a07b8-580d-5669-91c3-57e1f4958ad2")
+	)
+	(wire
+		(pts
+			(xy 332.74 46.99) (xy 336.55 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0afdb5dc-f6e6-55a4-9580-42f2390cfa61")
+	)
+	(wire
+		(pts
+			(xy 60.96 139.7) (xy 64.77 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0bfad6ae-eadb-551d-8c20-51bb9aacd051")
+	)
+	(wire
+		(pts
+			(xy 60.96 121.92) (xy 64.77 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "22a9422c-86eb-5d62-a533-86cf1b947df0")
+	)
+	(wire
+		(pts
+			(xy 374.65 46.99) (xy 378.46 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "31831935-c864-59bf-aaf3-4842acc4773a")
+	)
+	(wire
+		(pts
+			(xy 60.96 130.81) (xy 64.77 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3637029a-6980-572f-84ff-30bda0c1f5b5")
+	)
+	(wire
+		(pts
+			(xy 374.65 21.59) (xy 378.46 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42614790-1920-5b0a-876d-7b8747831f00")
+	)
+	(wire
+		(pts
+			(xy 290.83 46.99) (xy 294.64 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "44d155f9-ffb1-510c-ac73-722d55a0ace9")
+	)
+	(wire
+		(pts
+			(xy 332.74 40.64) (xy 336.55 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "480b049c-4807-5d91-8ef5-1165c5b1a239")
+	)
+	(wire
+		(pts
+			(xy 332.74 21.59) (xy 336.55 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5caba49c-ad25-5f10-8103-9696bf3f132d")
+	)
+	(wire
+		(pts
+			(xy 374.65 40.64) (xy 378.46 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ebf10b2-175f-527e-8598-f811e761a85f")
+	)
+	(wire
+		(pts
+			(xy 290.83 40.64) (xy 294.64 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64c4b665-ab71-5c06-a6bd-fb440e29af70")
+	)
+	(wire
+		(pts
+			(xy 374.65 27.94) (xy 378.46 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d107bdd-72a4-5a86-a68e-4f349dfd1a0e")
+	)
+	(wire
+		(pts
+			(xy 332.74 34.29) (xy 336.55 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e0f454f-6282-5f76-b730-ee41f6dbb6b1")
+	)
+	(wire
+		(pts
+			(xy 290.83 21.59) (xy 294.64 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86da9843-9fe2-5900-98a8-7854a1f6c163")
+	)
+	(wire
+		(pts
+			(xy 374.65 34.29) (xy 378.46 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88135660-511a-5312-acfb-3fd1a3b45e08")
+	)
+	(wire
+		(pts
+			(xy 332.74 53.34) (xy 336.55 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88243007-20a3-525f-af2f-9e4544c80e20")
+	)
+	(wire
+		(pts
+			(xy 290.83 34.29) (xy 294.64 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae436870-3508-582f-b0c5-ea4d6df7b7be")
+	)
+	(wire
+		(pts
+			(xy 290.83 27.94) (xy 294.64 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2984e92-dcbb-5df0-9808-494ab4e95231")
+	)
+	(wire
+		(pts
+			(xy 101.6 139.7) (xy 105.41 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4e3d676-bf15-564d-abca-7de234481874")
+	)
+	(wire
+		(pts
+			(xy 290.83 53.34) (xy 294.64 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6f5b2ed-d920-5b63-8ee2-989e85b0cfc4")
+	)
+	(wire
+		(pts
+			(xy 374.65 53.34) (xy 378.46 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6842bcf-ad19-5ee6-bc7b-3848f6d97cba")
+	)
+	(wire
+		(pts
+			(xy 332.74 27.94) (xy 336.55 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e11dae7e-c991-5dc6-8b02-d5e42e27c5af")
+	)
+	(wire
+		(pts
+			(xy 101.6 121.92) (xy 105.41 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6d2abdc-ac6b-55fd-a34d-dd749152a578")
+	)
+	(label "USB_5V"
+		(at 290.83 21.59 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "01ad600d-6a4e-5f95-ad50-51f85a0abb50")
+	)
+	(label "LOCAL_BCLK"
+		(at 101.6 139.7 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "190c1ebb-d6c8-5ccb-a4e8-b3645d6b2736")
+	)
+	(label "RADIO_BCLK"
+		(at 332.74 40.64 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "20131b84-6c3c-56f7-87e9-8d8b2708724d")
+	)
+	(label "UART_RX"
+		(at 60.96 130.81 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "3776e7a7-38e8-5344-8c6c-a42fbab0c1e7")
+	)
+	(label "PROGRAM_GND_IN2"
+		(at 290.83 53.34 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "39f8b600-3ae9-5d58-a101-853646b7167a")
+	)
+	(label "MIC_WS"
+		(at 374.65 34.29 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "3a0455f1-c2e7-525f-84e6-7cdd11be40e0")
+	)
+	(label "USB_5V"
+		(at 374.65 46.99 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "4fe286f0-3b10-5cb5-a9d8-1368c5c959b4")
+	)
+	(label "ENC_CLK"
+		(at 374.65 21.59 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "55849a34-9a34-5ced-9c26-56dd4b90b2ad")
+	)
+	(label "RADIO_DIN"
+		(at 332.74 27.94 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "610dec74-e05a-5383-97de-d3fbc5a35a5c")
+	)
+	(label "UART_TX"
+		(at 101.6 130.81 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "67ac7e87-418f-5c61-9e11-06e84acbbc56")
+	)
+	(label "RADIO_WS"
+		(at 290.83 46.99 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "6fd574fd-0507-57ce-b9c6-e2c10fe15316")
+	)
+	(label "I2C_SDA"
+		(at 332.74 53.34 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7db342fa-254a-5dc8-9554-671270dcb001")
+	)
+	(label "I2C_SDA"
+		(at 374.65 53.34 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "7e5a6712-41b2-5187-8ba1-7c5ec0c78633")
+	)
+	(label "PTT_IN"
+		(at 290.83 27.94 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "8c7ee903-2b55-5f72-9b0e-58f30cc5e1e1")
+	)
+	(label "USB_5V"
+		(at 332.74 46.99 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "8f008b30-8ef8-5650-b471-d253b0beb442")
+	)
+	(label "ESP_GND"
+		(at 374.65 27.94 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "993123bd-6774-545b-b67a-57af810b6b97")
+	)
+	(label "RX_DC_BLOCK"
+		(at 332.74 34.29 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "a603963d-e55a-59f0-a742-c3db57ebf334")
+	)
+	(label "MIC_SD"
+		(at 374.65 40.64 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "ab4e4ba6-fdcf-5c78-ba0f-e7656d28371e")
+	)
+	(label "I2C_SCL"
+		(at 60.96 121.92 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "afb51860-4193-5465-bfbc-af4d106543f0")
+	)
+	(label "ENC_DT"
+		(at 332.74 21.59 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "b3c188d4-484a-5fa2-bc0f-abd89c79f335")
+	)
+	(label "I2C_SCL"
+		(at 101.6 121.92 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "bc48c874-737a-5ce1-8c56-c6626c9a8b21")
+	)
+	(label "RX_RADIO_SPK_N"
+		(at 290.83 34.29 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "d66ae147-9ba9-514a-a7dc-6af3bfe98af8")
+	)
+	(label "LOCAL_DIN"
+		(at 60.96 139.7 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "d9328ee9-7e32-52d9-8b37-94d8bf670fc3")
+	)
+	(label "RX_DC_BLOCK"
+		(at 154.94 198.12 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "e5ddeb39-1d9c-5706-bc10-7305a22561e0")
+	)
+	(label "MIC_BCLK"
+		(at 290.83 40.64 180)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify right bottom)
+		)
+		(uuid "e9ebcc4e-0c72-5fce-bf07-7c23cf95b37a")
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "1ad69808-9cce-55e9-adde-6dfacb42453c")
+		(property "Reference" "W10"
+			(at 299.72 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W10"
+			(at 299.72 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b35ba16d-2480-5032-8368-f0d28ac16e9a")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 69.85 121.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "224906b3-d651-5fe2-96e7-119991b7b306")
+		(property "Reference" "W19"
+			(at 69.85 119.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 69.85 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W19"
+			(at 69.85 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 69.85 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 69.85 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0bdb8ee2-09e3-5cfc-be96-3d4418d30d6a")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 21.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "2511fbdb-2955-5595-bb15-65f53010c70f")
+		(property "Reference" "W02"
+			(at 341.63 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 24.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W02"
+			(at 341.63 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c8f99a51-2fb0-5fa1-aae9-76e3c7a04439")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 34.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "3993824f-b303-5e1e-86bf-639007d657f0")
+		(property "Reference" "W09"
+			(at 383.54 31.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 36.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W09"
+			(at 383.54 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9ab77a0a-e825-5741-9210-e1f3c6692571")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W09")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "3b4da396-4eb5-5257-8052-952c7129fbe0")
+		(property "Reference" "W13"
+			(at 299.72 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W13"
+			(at 299.72 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "06a4d74f-8086-54fb-9bea-ec2b27e656c9")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 27.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "3cf6f167-7d4e-5495-b36a-c53f15cfe8be")
+		(property "Reference" "W05"
+			(at 341.63 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W05"
+			(at 341.63 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ff150bd3-abc4-55bc-a20a-c21d000d343b")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "47ec1995-84b3-55b3-88dd-1e38a78deff5")
+		(property "Reference" "W18"
+			(at 383.54 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W18"
+			(at 383.54 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "49df0cd0-75a7-5ff3-a079-7d5a14603207")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 27.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "4aeaf80e-dab7-567b-8ed9-7c30ded38111")
+		(property "Reference" "W04"
+			(at 299.72 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W04"
+			(at 299.72 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3c473a50-d799-51a0-a0b8-354e8a3767eb")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 34.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "55e23714-2653-55d9-8b84-ca46997106d9")
+		(property "Reference" "W07"
+			(at 299.72 31.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 36.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W07"
+			(at 299.72 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2c958a6f-c7ec-51d5-b25a-a462a11535a8")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W07")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "5d9581a5-f042-5f77-80c3-436e5fab44df")
+		(property "Reference" "W11"
+			(at 341.63 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W11"
+			(at 341.63 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0aaaa1d2-50a1-52e2-a91c-c1e81a32f529")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 69.85 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "5f801f17-d518-5e09-b4c2-711d52fa22eb")
+		(property "Reference" "W23"
+			(at 69.85 137.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 69.85 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W23"
+			(at 69.85 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 69.85 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 69.85 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9b48517f-b149-5c14-894f-4e357e8b48df")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "69f36b91-639d-538b-bfb1-7f460c5d2f11")
+		(property "Reference" "W15"
+			(at 383.54 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W15"
+			(at 383.54 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5b2f5658-7131-58fd-bc31-cf22a725b23b")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7cc02fac-23b5-55d6-a373-135616d7c68f")
+		(property "Reference" "W16"
+			(at 299.72 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W16"
+			(at 299.72 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0e2b391b-c756-5641-8970-22c5ef432bc9")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 299.72 21.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7ed9eebb-c6e1-592c-b48e-b18def3cb9a0")
+		(property "Reference" "W01"
+			(at 299.72 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 299.72 24.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W01"
+			(at 299.72 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5ff4c443-e8ad-52cb-9c0c-a520f84b5a44")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "83efaf73-e970-58ab-9698-4f8bc3940a65")
+		(property "Reference" "W17"
+			(at 341.63 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W17"
+			(at 341.63 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9adb3c0-8981-5c63-809a-f17679713c7a")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 21.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "8e27e538-0887-5df4-ac57-362333ea5ce0")
+		(property "Reference" "W03"
+			(at 383.54 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 24.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W03"
+			(at 383.54 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1d4f7405-e551-5f2d-9ec1-dc04d8afda28")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "981557d1-4ddf-52c1-931b-76ac544c7ead")
+		(property "Reference" "W12"
+			(at 383.54 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W12"
+			(at 383.54 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e9b717a-150d-5e8d-b2a2-5a262808fdca")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 383.54 27.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "984ede06-9ef5-5408-a192-f83144c8b77b")
+		(property "Reference" "W06"
+			(at 383.54 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 383.54 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W06"
+			(at 383.54 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 383.54 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 383.54 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b2c22d69-bea3-56b6-b502-deb3d61ff0bc")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 69.85 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "aaef101a-b7dc-5598-aa70-98502975889d")
+		(property "Reference" "W21"
+			(at 69.85 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 69.85 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W21"
+			(at 69.85 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 69.85 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 69.85 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0d1b6817-a6a0-5084-bc01-65d01c0cd4f8")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "af2d32f4-598c-5aea-849a-28cf8bb7c1fd")
+		(property "Reference" "W14"
+			(at 341.63 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W14"
+			(at 341.63 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3ba01ec5-6524-54c2-aff3-895eb4b7e448")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 110.49 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "bdf68916-339d-528d-9584-431787168f42")
+		(property "Reference" "W24"
+			(at 110.49 137.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 110.49 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W24"
+			(at 110.49 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 110.49 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c2a10871-bd7f-516c-9e2a-be4d02ed23ee")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 110.49 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "e9731506-9246-58ec-ae52-c7d83b40a444")
+		(property "Reference" "W22"
+			(at 110.49 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 110.49 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W22"
+			(at 110.49 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 110.49 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fdd25b46-bf0e-53a7-9658-e374d98bf1b2")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 341.63 34.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "ea2365ec-64a8-56cb-b2d1-9fe67879a8c9")
+		(property "Reference" "W08"
+			(at 341.63 31.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 341.63 36.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W08"
+			(at 341.63 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 341.63 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 341.63 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d8d94e7d-7aff-53ec-b57a-ad80f65fdb9c")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "RadioRecorder:WIRE_BRIDGE")
+		(at 110.49 121.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "f8cafac4-07a9-5877-a549-d8e07e73fb2a")
+		(property "Reference" "W20"
+			(at 110.49 119.38 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Value" "WIRE BRIDGE"
+			(at 110.49 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" "RadioRecorder_Modules:Back_WireBridge_W20"
+			(at 110.49 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 110.49 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 110.49 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4ecb05f9-93f6-5a27-8a2b-1c02b473874c")
+		)
+		(instances
+			(project "RadioRecorder"
+				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
+					(reference "W20")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

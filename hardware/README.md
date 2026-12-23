@@ -75,13 +75,15 @@ megnyitható, nagyítható elhelyezési nézete.
 A mostani elhelyezésen az ESP két USB-portja ténylegesen kifelé, a bal
 nyákél felé néz (270°-os U1); a befelé fordult antenna alatt B.Cu
 réz- és sávtiltó terület van. A két 180°-kal elfordított
-TRRS jack az alsó nyákél felé néz. Az első FreeRouting-futam részleges,
-0,4 mm széles `B.Cu` huzalozást készített, felső sáv, via és
-rézkitöltés nélkül. W1 és W2 nincs beültetve ebben a tervben;
-az új huzalátkötések tervezése külön lépés. Lásd a
-[huzalátkötések munkamenetét](../docs/pcb-mechanical.md#3d-huzalátkötések).
-A többi átkötés és a fizikai illeszkedés még nincs igazolva, így ez nem
-kész, gyártható egyoldalas nyák.
+TRRS jack az alsó nyákél felé néz, ahogy az U2 MAX hangszórócsatlakozója is.
+A 0,4 mm-es vezetősávok és az `ESP_GND` földkitöltés kizárólag a `B.Cu`
+rétegen vannak; nincs via vagy felső sáv. A `Wire.Back` rétegen rajzolt
+szigetelt átkötések vízszintes, függőleges és 45°-os szakaszokból állnak,
+és a forrasztási oldalon kell beültetni őket.
+A [vágási lista](RadioRecorder.wires.json) és a PCB-hez rendelt STEP-ek
+a tényleges huzalhosszakat és magasságokat adják meg. A fizikai
+illeszkedés még nincs igazolva; lásd a
+[szerelési tudnivalókat](../docs/pcb-mechanical.md#3d-huzalátkötések).
 A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es
 furatsorú footprintöt és ideiglenes magasságú 3D-modellt kapott; a fotó
 18,4 × 12,6 mm-es és a STEP 17,75 × 12,75 mm-es panelje nem teljesen

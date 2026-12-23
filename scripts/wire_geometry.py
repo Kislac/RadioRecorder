@@ -113,8 +113,10 @@ class WireSpec:
 
     def __post_init__(self):
         if not all(isfinite(x) and x > 0 for x in
-                   (self.diameter, self.height, self.bend_radius, self.tail)):
-            raise ValueError("diameter, height, bend radius and tail must be positive")
+                   (self.diameter, self.height, self.bend_radius)):
+            raise ValueError("diameter, height and bend radius must be positive")
+        if not isfinite(self.tail) or self.tail < 0:
+            raise ValueError("solder tail must be non-negative")
         if not isfinite(self.insulation) or self.insulation < 0:
             raise ValueError("insulation thickness must be non-negative")
         if self.bend_radius <= self.outer_radius:

@@ -48,6 +48,16 @@ def create_wire_fixture(path):
 
 
 class WireGeometryTests(unittest.TestCase):
+    def test_underside_bridge_can_end_flush_on_the_component_side(self):
+        spec = WireSpec(tail=0)
+        wire = make_wire(((0, 0), (12, 0)), "back", 1.6, spec)
+        self.assertEqual(wire.centerline[0][2], 0)
+        self.assertEqual(wire.centerline[-1][2], 0)
+        copper, *_ = wire_solids(wire.centerline, spec)
+        self.assertAlmostEqual(max(z for _, _, z in copper[2]), 0)
+        with self.assertRaisesRegex(ValueError, "solder tail"):
+            WireSpec(tail=-0.1)
+
     def test_exact_cut_length_includes_round_bends_and_solder_tails(self):
         spec = WireSpec(height=3, bend_radius=1, tail=1)
         wire = make_wire(((0, 0), (10, 0), (10, 8)), "front", 1.6, spec)

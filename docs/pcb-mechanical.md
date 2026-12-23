@@ -47,11 +47,14 @@ fizikailag ellenőrizni kell;
 J2/J3 180°-kal elfordítva az **alsó** él felé néznek, a trafóik mellett.
 Az RTC fektetve, 90°-kal elfordítva a jobb oldalon `(105; 50)` mm-nél
 van; az XH enkódercsatlakozó `(86; 27)` mm-nél, az OLED csatlakozó a bal
-oldalon. A **100 × 75 mm-es** lapon az első helyi FreeRouting-futam
-0,4 mm széles sávokat készített kizárólag `B.Cu`-n, via és földkitöltés
-nélkül. W1 és W2 padjai és rajzi példányai lekerültek; új huzalátkötés
-még nincs. A KiCad DRC 29 nyitott táp-, föld- és jelkapcsolatot jelez, ezért a terv
-**nem gyártásra kész**. A felül is látható furatos padok ellenére az
+oldalon. A **100 × 75 mm-es** lapon az U2 MAX modul 180°-kal elfordult:
+az SPK+ és SPK− kapcsok az alsó nyákél felé állnak. A 0,4 mm széles sávok
+kizárólag a `B.Cu` rétegen futnak, via nélkül. Ugyanitt egy kitöltött
+`ESP_GND` zóna van, 0,5 mm-es hézaggal, eltávolított bekötetlen
+rézszigetekkel és az antenna alatti tiltással. A rádióoldali hanghálók
+és a MAX `SPK−` pontjai nincsenek a zónára kötve. A maradék kapcsolatokat
+a forrasztási oldalra tervezett szigetelt huzalok zárják.
+A felül is látható furatos padok ellenére az
 egyoldalas, házilag nem galvanizált panelnél a forraszthatóságot és a
 tényleges kapcsolatokat az alsó oldalon kell ellenőrizni.
 
@@ -73,8 +76,6 @@ A helyi MAX hangszóró-kimenete az LS1 csak rajzi hangszóróhoz tartozik;
 az LS1 fizikai vezetékei közvetlenül a MAX modul csavaros kimenetére kerülnek;
 a rádióoldali TRRS hangérintkezők a rajzon a leválasztott trafókra
 csatlakoznak; ez a MIC-bias és rádióoldali terhelés mérését nem helyettesíti.
-A nyákon csak részleges, B.Cu-oldali vezetősávok vannak; a maradék
-huzalozatlan kapcsolatok nem a kapcsolási rajz igazolását jelentik.
 Az ESP, MAX, mikrofon, RTC, trafó és a két TRRS modul padjai
 F.SilkS feliratot kaptak a saját nézet szerinti kiosztással. A külső OLED
 J6 kábele a valós modul VCC/GND sorrendjét követi a korábbi STEP hibás
@@ -82,6 +83,23 @@ felirata helyett; a trafón
 az A/B felirat csak a **nem ellenőrzött logikai** tekercskiosztás neve.
 
 ## 3D huzalátkötések
+
+A jelenlegi prototípus átkötéseit az alsó oldalon kell forrasztani.
+A KiCad csak a két furat közé valóban beépített huzallal egyező
+folytonosságot mutat. A huzalokat a modulok előtt szereld, alul forraszd,
+és az alkatrészoldalon vágd a nyák síkjába (`tail: 0`): egyes furatok
+szándékosan az alkatrész-kontúron belül vannak. Csak ezek a konkrét
+furat–alkatrész párok kaptak KiCad DRC-kivételt; a többi furat- és
+réztávolság-ellenőrzés aktív. A [vágási listából](../hardware/RadioRecorder.wires.json)
+huzalonként olvasható ki a vágási hossz és az alsó felülettől mért
+középvonal-magasság. A középvonal vízszintes, függőleges és 45°-os
+szakaszokból áll; a STEP ezek fordulóit lekerekíti. A legmélyebb huzal
+külső felülete 15,0 mm-re ér a panel alá; a házban kiindulásként legalább
+17 mm szabad helyet hagyj,
+majd ellenőrizd a ténylegesen beültetett huzalokkal. A geometriai
+ellenőrzés legfeljebb 2 mm-re kiálló alsó alkatrészlábakkal számolt.
+Ellenőrizd a forrasztások helyigényét, valamint mérd át a tápág
+folytonosságát és terhelés alatti feszültségesését.
 
 1. A kapcsolási rajzon helyezz el egy `WIRE_BRIDGE` szimbólumot. A nyákon
    rendelj hozzá egy elölnézetben álló, két azonos számú furatos padból álló
@@ -148,7 +166,8 @@ A `--apply` elhagyása csak ellenőriz és kiírja a méreteket. A CLI a
 konfiguráció `ref` és `side` (`front` vagy `back`) mezőit használja.
 Opcionális mezők: `diameter` (0,8 mm réz), `insulation` (0,2 mm fal;
 0 esetén csupasz), `height` (2,5 mm a panel felületétől a középvonalig),
-`bend_radius` (1,2 mm), `tail` (1,0 mm az ellenkező oldalra kilógó vég)
+`bend_radius` (1,2 mm), `tail` (1,0 mm az ellenkező oldalra kilógó vég,
+0 az ellenkező felülettel síkban végződő huzalhoz)
 és `color` (`#E69F00`). A STEP a `hardware/3d_models/wire_bridges`
 mappába kerül; külön CAD-program nem szükséges.
 

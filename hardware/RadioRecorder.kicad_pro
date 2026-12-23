@@ -70,7 +70,176 @@
         }
       },
       "diff_pair_dimensions": [],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "pth_inside_courtyard|103251000|69817000|fbc9527e-31cb-4949-8a7a-694b75fe4812|a437ba1e-61b5-4c1f-9dce-92a59689e24d",
+          "W18: underside bridge; fit before U6 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|105739000|70010000|19eabd38-cbca-4fe3-a826-c5cfe277dcf7|a437ba1e-61b5-4c1f-9dce-92a59689e24d",
+          "W20: underside bridge; fit before U6 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|23070000|27150000|baf057b9-ef16-423b-9150-738f4771a5e1|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W14: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|24000000|78150000|a35c2df1-aad1-4677-b068-1a558623a525|5f8d829b-ee50-4c2e-9a34-3fe7d12b1561",
+          "W21: underside bridge; fit before JP2 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|24692000|54692000|17009842-fabd-441f-96f8-766672d38fcc|3f5dfd8b-2430-49d2-960e-9c7d711cacc5",
+          "W14: underside bridge; fit before J7 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|25308000|64192000|c9f7e857-7b28-4320-a28c-aaba2b323d4f|113fcaef-0a44-468f-aa08-8d99845bd22a",
+          "W17: underside bridge; fit before J6 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|25850000|68000000|13fcbe04-c208-4935-85dc-a8d18707e748|113fcaef-0a44-468f-aa08-8d99845bd22a",
+          "W19: underside bridge; fit before J6 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|26000000|57850000|c0408302-39e0-4b24-b142-18fec1f772cd|3f5dfd8b-2430-49d2-960e-9c7d711cacc5",
+          "W15: underside bridge; fit before J7 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|28629000|27087000|e7a7d427-170b-4a90-bf04-e4d83bc450d9|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W13: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|31715000|27075000|c0bcf9db-4463-4ccf-861b-ed6720ab1303|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W16: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|31715000|52475000|9d4d1c96-665e-4b89-b478-47b7df4668fa|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W03: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|34255000|27075000|b8c4b0f2-e2f0-4750-a2ac-37a3c026c2dc|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W23: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|34255000|52475000|0b80a320-0942-4d5c-819b-8840968c3553|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W02: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|35002000|63525000|27e8f746-38ff-4fe2-b9cc-bf78b1179713|25124c1c-e656-4999-ae2e-fd5fdf7e2b7b",
+          "W08: underside bridge; fit before T1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|36795000|27075000|eb344556-a574-4152-af14-41f2fd656824|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W04: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|38859000|32371000|f7716ecc-4860-4e40-8793-3956d2eb6586|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W12: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|42580000|60620000|626e88f3-1a85-45f9-951b-272ff1f3ae31|25124c1c-e656-4999-ae2e-fd5fdf7e2b7b",
+          "W07: underside bridge; fit before T1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|45217000|28553000|65576b91-2606-49bb-8229-c6b1004f8e5f|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W11: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|48739000|87836000|049c4ea9-5d47-4851-9c2d-dfba2f8ecd1f|96ba168e-7722-4bcf-9931-ef658a4d0e2b",
+          "W07: underside bridge; fit before J2 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|48739000|87836000|049c4ea9-5d47-4851-9c2d-dfba2f8ecd1f|f809e256-23d6-48fa-9049-dcd2baf00a85",
+          "W07: underside bridge; fit before U4 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|50531000|27087000|50960bb3-f6d2-4e60-96d8-2a7efb615c78|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W22: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|51121000|82117000|7e941715-a050-4f43-abcb-bc3d71cb3d6a|f809e256-23d6-48fa-9049-dcd2baf00a85",
+          "W06: underside bridge; fit before U4 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|53071000|27087000|80b4fde9-c6ed-42bb-bd78-19a5ee6a3df3|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W21: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|56090000|27150000|773a9d21-7a04-43e9-b5d5-5d812ae082be|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W05: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|57000000|88960000|637fe216-3e1b-444a-b66a-6991f020425b|f809e256-23d6-48fa-9049-dcd2baf00a85",
+          "W09: underside bridge; fit before U4 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|58515000|84965000|efaef996-b9fb-41b1-b805-1932901c0541|f809e256-23d6-48fa-9049-dcd2baf00a85",
+          "W12: underside bridge; fit before U4 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|58630000|27150000|0f7a2469-2793-484c-9eb1-fad094e190db|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W09: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|59540000|88960000|1290fc65-5965-4757-ac70-703e5975423d|f809e256-23d6-48fa-9049-dcd2baf00a85",
+          "W10: underside bridge; fit before U4 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|61170000|27150000|62af4a76-b517-4cbc-b544-08744c29b32d|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W10: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|62195000|52475000|28eae2b1-b0cb-40c7-96c3-9e01c0a0ec06|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W24: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|63231000|23513000|a092d119-3a70-4c15-97aa-1d9e557150ef|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W19: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|63710000|30800000|b05ba4e5-2b76-4fa5-bfc1-3295d7cb5bd3|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W20: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|65771000|27087000|c3f588f3-541a-4ef7-89e8-36fd2006b41e|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W17: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|67650000|27725000|db0131b1-7885-48d1-9343-95d6952b7595|0b35ef99-c3dc-4d33-b7df-54640ab068f2",
+          "W18: underside bridge; fit before U1 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|69071000|89963000|e0fbaa32-ed16-46d6-aeec-f0d24c098687|4dd7a261-0651-4053-835d-d4caee76d2c4",
+          "W08: underside bridge; fit before C3 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|83091000|68754000|46f02ef2-ba4c-46a1-b082-e298028c8d89|cd248ab0-6a87-44a1-8c52-3b1d423c8fd5",
+          "W01: underside bridge; fit before T2 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|84150000|46000000|74fcd5fa-1a0f-4daa-b335-a6c3c0490ae2|050f7165-3446-468c-a23b-a100d697fd71",
+          "W04: underside bridge; fit before J5 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|84150000|48500000|fa2f4943-b87e-4663-95a0-c889feadb912|050f7165-3446-468c-a23b-a100d697fd71",
+          "W01: underside bridge; fit before J5 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|87308000|54808000|13833dc3-317e-4647-8912-9489d12437d8|050f7165-3446-468c-a23b-a100d697fd71",
+          "W16: underside bridge; fit before J5 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|87850000|27000000|ea01cbf1-14d5-4861-95d5-c95ba7a163fc|e6a6a794-733c-4592-93cf-347e8d4e0d90",
+          "W03: underside bridge; fit before J8 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|87850000|29500000|f1455a1b-4cbc-4850-a32a-37aa5bf7b143|e6a6a794-733c-4592-93cf-347e8d4e0d90",
+          "W02: underside bridge; fit before J8 and trim flush on component side."
+        ],
+        [
+          "pth_inside_courtyard|91492000|78692000|3bd68ec0-b647-496e-91ff-9113f1d613c4|aa28ad3d-8896-4905-9bd5-0190fb04ede5",
+          "W22: underside bridge; fit before JP1 and trim flush on component side."
+        ]
+      ],
       "meta": {
         "version": 2
       },
