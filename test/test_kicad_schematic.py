@@ -1062,7 +1062,7 @@ class KiCadSchematicTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         actual = json.loads(result.stdout)
-        holes = [[-11.6, -9, 2, ""], [-11.6, 9, 2, ""], [14.9, -9, 2, ""]]
+        holes = [[-11.6, -9, 2, ""], [-11.6, 9, 2, ""], [14.9, 9, 2, ""]]
         self.assertEqual(actual["lib"], holes)
         self.assertEqual(actual["board"], holes)
         self.assertEqual(actual["position"], [105, 50])
