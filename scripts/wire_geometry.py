@@ -1,0 +1,267 @@
+"""Geometry and STEP export for round, through-hole wire bridges (millimetres)."""
+
+from dataclasses import dataclass
+from math import acos, ceil, cos, dist, isfinite, pi, sin, sqrt, tan
+from operator import add, sub
+from pathlib import Path
+
+
+def plus(a, b):
+    return tuple(map(add, a, b))
+
+
+def minus(a, b):
+    return tuple(map(sub, a, b))
+
+
+def scale(a, k):
+    return tuple(x * k for x in a)
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def cross(a, b):
+    x, y, z = a
+    u, v, w = b
+    return y * w - z * v, z * u - x * w, x * v - y * u
+
+
+def unit(a):
+    return scale(a, 1 / sqrt(dot(a, a)))
+
+
+def segments(points):
+    return zip(points, points[1:])
+
+
+def segment_gap(a, b, c, d):
+    u, v, w = minus(b, a), minus(d, c), minus(a, c)
+    uu, vv, uv = dot(u, u), dot(v, v), dot(u, v)
+    uw, vw = dot(u, w), dot(v, w)
+    clamp = lambda x: max(0, min(1, x))
+    candidates = [(0, clamp(vw / vv)), (1, clamp((vw + uv) / vv)),
+                  (clamp(-uw / uu), 0), (clamp((uv - uw) / uu), 1)]
+    determinant = uu * vv - uv * uv
+    if determinant > 1e-12 * uu * vv:
+        s, t = (uv * vw - vv * uw) / determinant, (uu * vw - uv * uw) / determinant
+        if 0 <= s <= 1 and 0 <= t <= 1:
+            candidates.append((s, t))
+    return min(dist(plus(a, scale(u, s)), plus(c, scale(v, t))) for s, t in candidates)
+
+
+def paths_within(first, second, gap):
+    for a, b in segments(first):
+        for c, d in segments(second):
+            if all(max(x, y) + gap >= min(u, v) and max(u, v) + gap >= min(x, y)
+                   for x, y, u, v in zip(a, b, c, d)) and segment_gap(a, b, c, d) < gap:
+                return True
+    return False
+
+
+def rounded_path(points, radius):
+    """Return sampled circular fillets and the exact, pre-tessellation length."""
+    starts, ends, arcs = [points[0]], [], []
+    length = 0.0
+    for a, b, c in zip(points, points[1:], points[2:]):
+        incoming, outgoing = unit(minus(b, a)), unit(minus(c, b))
+        angle = acos(max(-1, min(1, dot(incoming, outgoing))))
+        if angle < 1e-7:
+            ends.append(b)
+            starts.append(b)
+            arcs.append(())
+            continue
+        if pi - angle < 1e-7:
+            raise ValueError("the wire reverses direction at a vertex")
+        inset = radius * tan(angle / 2)
+        start, end = minus(b, scale(incoming, inset)), plus(b, scale(outgoing, inset))
+        normal = unit(minus(outgoing, scale(incoming, cos(angle))))
+        center = plus(start, scale(normal, radius))
+        count = ceil(angle / min(pi / 18, sqrt(0.08 / radius)))
+        arc = []
+        for i in range(1, count):
+            t = angle * i / count
+            arc.append(plus(center, scale(minus(scale(incoming, sin(t)),
+                                                scale(normal, cos(t))), radius)))
+        ends.append(start)
+        starts.append(end)
+        arcs.append((*arc, end))
+        length += radius * angle
+    ends.append(points[-1])
+    arcs.append(())
+    result = [points[0]]
+    for (a, b), start, end, arc in zip(segments(points), starts, ends, arcs):
+        straight = dot(minus(end, start), unit(minus(b, a)))
+        if straight < -1e-7:
+            raise ValueError("not enough straight length for the requested bend radius")
+        if straight > 1e-7:
+            result.append(end)
+            length += straight
+        result.extend(arc)
+    return tuple(result), length
+
+
+@dataclass(frozen=True)
+class WireSpec:
+    diameter: float = 0.8
+    height: float = 2.5
+    bend_radius: float = 1.2
+    color: str = "#E69F00"
+    tail: float = 1.0
+
+    def __post_init__(self):
+        if not all(isfinite(x) and x > 0 for x in
+                   (self.diameter, self.height, self.bend_radius, self.tail)):
+            raise ValueError("diameter, height, bend radius and tail must be positive")
+        if self.bend_radius <= self.diameter / 2:
+            raise ValueError("bend radius must exceed half the wire diameter")
+        if self.height < self.bend_radius + self.diameter / 2:
+            raise ValueError("height must leave room for the bend above the board")
+        if len(self.color) != 7 or self.color[0] != "#" or any(
+                c not in "0123456789abcdefABCDEF" for c in self.color[1:]):
+            raise ValueError("color must be #RRGGBB")
+
+
+@dataclass(frozen=True)
+class Wire:
+    plan: tuple
+    centerline: tuple
+    length: float
+    height: float
+    side: str
+    spec: WireSpec
+
+
+def make_wire(plan, side, thickness, spec, earlier=()):
+    if side not in ("front", "back") or not isfinite(thickness) or thickness <= 0:
+        raise ValueError("expected front/back and a positive board thickness")
+    if len(plan) < 2 or len(set(plan)) != len(plan) or not all(
+            len(point) == 2 and all(isfinite(v) for v in point) for point in plan):
+        raise ValueError("expected a single open path with distinct finite XY vertices")
+    radius = spec.diameter / 2
+    plan_sides = list(segments(plan))
+    for i, (a, b) in enumerate(plan_sides):
+        for c, d in plan_sides[i + 2:]:
+            if segment_gap(a, b, c, d) < spec.diameter:
+                raise ValueError("the wire path crosses or overlaps itself")
+
+    # A height profile can replace the constant span without changing STEP export.
+    height = spec.height
+    for other in earlier:
+        gap = radius + other.spec.diameter / 2 + 0.4
+        if other.side == side and paths_within(
+                plan, other.plan, gap + spec.bend_radius + other.spec.bend_radius):
+            height = max(height, other.height + gap)
+    z = height if side == "front" else -thickness - height
+    end_z = -thickness - spec.tail if side == "front" else spec.tail
+    corners = ((*plan[0], end_z), *( (*p, z) for p in plan), (*plan[-1], end_z))
+    centerline, length = rounded_path(corners, spec.bend_radius)
+    for other in earlier:
+        if paths_within(centerline, other.centerline, radius + other.spec.diameter / 2 + 0.07):
+            raise ValueError("wires still collide near a terminal or on opposite faces")
+    return Wire(tuple(plan), centerline, length, height, side, spec)
+
+
+def tube_mesh(centerline, radius, sides=16):
+    vertices = []
+    normal = (1, 0, 0)
+    last = len(centerline) - 1
+    for i, p in enumerate(centerline):
+        directions = []
+        if i:
+            directions.append(unit(minus(p, centerline[i - 1])))
+        if i < last:
+            directions.append(unit(minus(centerline[i + 1], p)))
+        tangent = unit(plus(*directions) if len(directions) == 2 else directions[0])
+        if abs(dot(normal, tangent)) > 0.99:
+            normal = min(((1, 0, 0), (0, 1, 0), (0, 0, 1)), key=lambda a: abs(dot(a, tangent)))
+        normal = unit(minus(normal, scale(tangent, dot(normal, tangent))))
+        binormal = cross(tangent, normal)
+        for j in range(sides):
+            angle = 2 * pi * j / sides
+            vertices.append(plus(p, scale(plus(scale(normal, cos(angle)),
+                                                 scale(binormal, sin(angle))), radius)))
+    faces = [tuple(reversed(range(sides))), tuple(range(last * sides, (last + 1) * sides))]
+    for i in range(last):
+        for j in range(sides):
+            a, b = i * sides + j, i * sides + (j + 1) % sides
+            faces.extend(((a, b, b + sides), (a, b + sides, a + sides)))
+    return vertices, faces
+
+
+def write_step(path: Path, centerline, spec):
+    """Write a closed AP214 solid with planar faces and surface color."""
+    entities = []
+
+    def entity(record):
+        entities.append(record)
+        return f"#{len(entities)}"
+
+    def refs(items):
+        return "(" + ",".join(items) + ")"
+
+    def real(value):
+        return f"{value:.8f}".rstrip("0")
+
+    app = entity("APPLICATION_CONTEXT('core data for automotive mechanical design processes')")
+    entity(f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{app})")
+    product_context = entity(f"PRODUCT_CONTEXT('',{app},'mechanical')")
+    product = entity(f"PRODUCT('WIRE','Wire bridge','',({product_context}))")
+    formation = entity(f"PRODUCT_DEFINITION_FORMATION('','',{product})")
+    context = entity(f"PRODUCT_DEFINITION_CONTEXT('part definition',{app},'design')")
+    definition = entity(f"PRODUCT_DEFINITION('design','',{formation},{context})")
+    shape = entity(f"PRODUCT_DEFINITION_SHAPE('','',{definition})")
+    mm = entity("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))")
+    rad = entity("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))")
+    sr = entity("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())")
+    tol = entity(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-6),{mm},'distance_accuracy_value','')")
+    context = entity(f"(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({tol})) "
+                     f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({mm},{rad},{sr})) REPRESENTATION_CONTEXT('',''))")
+    vertices, faces = tube_mesh(centerline, spec.diameter / 2)
+    points = [entity(f"CARTESIAN_POINT('',{refs(map(real, p))})") for p in vertices]
+    topology = [entity(f"VERTEX_POINT('',{p})") for p in points]
+    edges = {}
+    face_refs = []
+
+    def direction(v):
+        return entity(f"DIRECTION('',{refs(map(real, unit(v)))})")
+
+    for face in faces:
+        oriented = []
+        for i, j in zip(face, (*face[1:], face[0])):
+            a, b = sorted((i, j))
+            if (a, b) not in edges:
+                v = minus(vertices[b], vertices[a])
+                vec = entity(f"VECTOR('',{direction(v)},{real(sqrt(dot(v, v)))})")
+                line = entity(f"LINE('',{points[a]},{vec})")
+                edges[a, b] = entity(f"EDGE_CURVE('',{topology[a]},{topology[b]},{line},.T.)")
+            oriented.append(entity(f"ORIENTED_EDGE('',*,*,{edges[a, b]},{'.T.' if i == a else '.F.'})"))
+        a, b, c = face[:3]
+        u, v = minus(vertices[b], vertices[a]), minus(vertices[c], vertices[a])
+        axis = entity(f"AXIS2_PLACEMENT_3D('',{points[a]},{direction(cross(u, v))},{direction(u)})")
+        plane = entity(f"PLANE('',{axis})")
+        loop = entity(f"EDGE_LOOP('',{refs(oriented)})")
+        bound = entity(f"FACE_OUTER_BOUND('',{loop},.T.)")
+        face_refs.append(entity(f"ADVANCED_FACE('',({bound}),{plane},.T.)"))
+    shell = entity(f"CLOSED_SHELL('',{refs(face_refs)})")
+    solid = entity(f"MANIFOLD_SOLID_BREP('Wire bridge',{shell})")
+    rep = entity(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',({solid}),{context})")
+    entity(f"SHAPE_DEFINITION_REPRESENTATION({shape},{rep})")
+    rgb = [real(int(spec.color[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+    color = entity(f"COLOUR_RGB('',{','.join(rgb)})")
+    fill_color = entity(f"FILL_AREA_STYLE_COLOUR('',{color})")
+    fill = entity(f"FILL_AREA_STYLE('',({fill_color}))")
+    surface_fill = entity(f"SURFACE_STYLE_FILL_AREA({fill})")
+    surface = entity(f"SURFACE_SIDE_STYLE('',({surface_fill}))")
+    usage = entity(f"SURFACE_STYLE_USAGE(.BOTH.,{surface})")
+    style = entity(f"PRESENTATION_STYLE_ASSIGNMENT(({usage}))")
+    styled = entity(f"STYLED_ITEM('',({style}),{solid})")
+    entity(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({styled}),{context})")
+    records = "".join(f"#{i}={record};\n" for i, record in enumerate(entities, 1))
+    path.write_text(
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Through-hole wire bridge'),'2;1');\n"
+        "FILE_NAME('wire.step','2000-01-01T00:00:00',(''),(''),'Wire bridge generator','','');\n"
+        "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n"
+        + records + "ENDSEC;\nEND-ISO-10303-21;\n", encoding="ascii",
+    )

@@ -62,9 +62,9 @@
           "hatch_thickness": 1.0,
           "min_clearance": 0.5,
           "min_island_area": 10.0,
-          "min_thickness": 0.25,
+          "min_thickness": 0.4,
           "pad_connection": 1,
-          "remove_islands": 0,
+          "remove_islands": 1,
           "thermal_relief_gap": 0.5,
           "thermal_relief_spoke_width": 0.5
         }
@@ -665,7 +665,7 @@
         "uuid": "b893f989-1336-5368-9458-032d65ccfe2d"
       }
     ],
-    "used_designators": "UT1",
+    "used_designators": "UT1,W2",
     "variants": []
   },
   "sheets": [

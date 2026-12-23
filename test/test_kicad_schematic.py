@@ -68,7 +68,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1", "U2", "U3", "U4", "U6",
             "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7", "J8",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
-            "H1", "H2", "H3", "H4",
+            "H1", "H2", "H3", "H4", "W1",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
                            ("C2", "4.7nF"), ("C3", "22uF")):
@@ -127,7 +127,7 @@ class KiCadSchematicTests(unittest.TestCase):
                           ("T2", "3"), ("T2", "4")):
             self.assertNotIn(forbidden, self.nets["ESP_GND"])
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
-        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1"), ("W1", "1")})
 
     def test_rx_and_tx_paths_are_separate_and_grouped(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
@@ -228,7 +228,7 @@ class KiCadSchematicTests(unittest.TestCase):
             ("U1", "9"), ("JP1", "1"),
         })
         self.assertEqual(self.nets["UART_RX"], {
-            ("U1", "8"), ("JP2", "1"),
+            ("U1", "8"), ("JP2", "1"), ("W1", "1"),
         })
         self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
         self.assertNotIn(("J2", "3"), self.open_pins)
@@ -247,7 +247,7 @@ class KiCadSchematicTests(unittest.TestCase):
             ("J3", "1"), ("J3", "2"), ("T2", "4"), ("SW1", "2"), ("JP1", "2"),
         })
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
-        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1"), ("W1", "1")})
         self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
         for ref in ("JP1", "JP2"):
             self.assertIn((ref, "3"), self.open_pins)
@@ -550,7 +550,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
             "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2, "J8": 5,
-            "JP1": 3, "JP2": 3,
+            "JP1": 3, "JP2": 3, "W1": 1,
             "U2": 9, "U3": 9, "U4": 6, "U6": 6,
         })
         self.assertTrue(all(
@@ -621,6 +621,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "(rect.GetLeft(),rect.GetTop(),rect.GetRight(),rect.GetBottom())]\n"
             "parts={}\n"
             "for f in b.GetFootprints():\n"
+            " if f.GetReference()=='W1': continue\n"
             " body=f.GetCourtyard(p.F_CrtYd).BBox()\n"
             " if f.GetReference() in ('U2','U3'):\n"
             "  body=next(x for x in f.GraphicalItems() if isinstance(x,p.PCB_SHAPE)"

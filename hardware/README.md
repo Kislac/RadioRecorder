@@ -80,10 +80,12 @@ csoportosítottuk; az RX alkatrészek egy részét a bal alsó sarokba
 helyeztük, a keretet és a szerelőfuratokat kompaktabbra vettük.
 Az alsó `B.Cu` rétegen részleges, 0,4 mm széles huzalozás és
 `/ESP_GND` földkitöltés van, felső rézvezeték és via nélkül. A KiCad DRC
-**18 nyitott kapcsolatot** mutat; a külön furatpáros huzalátkötések
-KiCad-modellezését próbalapon ellenőriztük, de a nyákra még egy sem került.
-Az átkötések száma és fizikai helye nem igazolt, így ez nem egy kész,
-gyártható egyoldalas nyák.
+**17 nyitott kapcsolatot** mutat. A W1 külön furatpáros huzalátkötés
+és két rövid `B.Cu` szakasz zárja a GPIO16–JP2/1 UART RX kapcsolatot.
+A W1 3D modellje szerkeszthető középvonalból regenerálható; lásd a
+[huzalátkötések munkamenetét](../docs/pcb-mechanical.md#3d-huzalátkötések).
+A többi átkötés és a fizikai illeszkedés még nincs igazolva, így ez nem
+kész, gyártható egyoldalas nyák.
 A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es
 furatsorú footprintöt és ideiglenes magasságú 3D-modellt kapott; a fotó
 18,4 × 12,6 mm-es és a STEP 17,75 × 12,75 mm-es panelje nem teljesen

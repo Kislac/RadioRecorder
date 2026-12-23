@@ -1,0 +1,14 @@
+[
+  {
+    "ref": "W1",
+    "side": "front",
+    "diameter": 0.8,
+    "color": "#E69F00"
+  },
+  {
+    "ref": "W2",
+    "side": "front",
+    "diameter": 0.8,
+    "color": "#E69F00"
+  }
+]

@@ -220,7 +220,7 @@
 		)
 	)
 	(fp_text user "GPIO16"
-		(at -18 -6.349999 0)
+		(at -19.2 -6.349999 0)
 		(layer "F.SilkS")
 		(uuid "3796b9ce-80f2-4dee-99d4-d663a671f0e6")
 		(effects

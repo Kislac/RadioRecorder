@@ -2,6 +2,27 @@
 	(version 20251024)
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
+	(symbol "WIRE_BRIDGE"
+		(pin_numbers (hide yes))
+		(pin_names (hide yes))
+		(in_bom yes)
+		(on_board yes)
+		(duplicate_pin_numbers_are_jumpers yes)
+		(property "Reference" "W" (at 0 3.81 0) (effects (font (size 1 1))))
+		(property "Value" "WIRE BRIDGE" (at 0 2.54 0) (effects (font (size 1 1))))
+		(property "Footprint" "" (at 0 0 0) (effects (font (size 1 1)) (hide yes)))
+		(symbol "WIRE_BRIDGE_0_1"
+			(polyline (pts (xy -2.54 0) (xy -1.27 1.27) (xy 1.27 1.27) (xy 2.54 0))
+				(stroke (width 0.254) (type default)) (fill (type none)))
+			(circle (center 2.54 0) (radius 0.381)
+				(stroke (width 0.254) (type default)) (fill (type background)))
+		)
+		(symbol "WIRE_BRIDGE_1_1"
+			(pin passive line (at -5.08 0 0) (length 2.54)
+				(name "Wire" (effects (font (size 1 1))))
+				(number "1" (effects (font (size 1 1)))))
+		)
+	)
 	(symbol "EXTERNAL_OPEN_LINK"
 		(pin_names (hide yes))
 		(exclude_from_sim no)

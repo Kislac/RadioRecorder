@@ -54,19 +54,17 @@ huzalátkötés. KiCadben a furatos padok a felső rézrétegen is látszanak;
 az egyoldalas, házilag nem galvanizált furatokhoz végül az alsó oldali
 forraszthatóságot és minden kapcsolatot a tényleges huzalozáson kell
 ellenőrizni. Az RX oldal T1, R1/R2, C1/C3 és J2 alkatrészeit a korábban
-üres bal alsó részbe rendeztük. A `B.Cu` oldalon 128 szakaszból álló,
-0,4 mm széles részleges
+üres bal alsó részbe rendeztük. A `B.Cu` oldalon 0,4 mm széles részleges
 huzalozás készült via nélkül; a 0,5 mm-es hézagú `/ESP_GND` kitöltés
 termikus küllőkkel, öt szűk helyen (J5/3, J6/2, U2/6, U3/6, U4/6) tömör
-padkapcsolattal csatlakozik. **18 kapcsolat továbbra is nyitott**,
+padkapcsolattal csatlakozik. **17 kapcsolat továbbra is nyitott**,
 többek között GPIO–I2S, I2C, táp- és rádióoldali útvonalak. Ezek lezárásához
 az elhelyezés további áttervezése vagy külön dokumentált felső oldali, furatos
-huzalátkötések szükségesek; átkötésszám még nincs igazolva. KiCad 10-ben
-egy próbalapon igazoltuk, hogy azonos számú, **belső huzalátkötésként
-beállított** furatos padpár és két B.Cu bekötés DRC-helyesen modellezi a
-felül beforrasztott vezetéket. A prototípusba azonban még **nem került
-átkötés**: az első próbabeültetés a meglévő nyomvonalakkal keresztezett,
-ezért további kézi elhelyezést és újrahuzalozást igényel. Rézrajzot vagy
+huzalátkötések szükségesek; az összes szükséges átkötés száma még nem ismert.
+A W1 azonos számú, **belső huzalátkötésként beállított** furatos padpárja
+és két rövid B.Cu bekötése zárja a GPIO16 (U1/8)–JP2/1 `/UART_RX`
+kapcsolatot. A KiCad a huzal jelenlétét feltételezi, a panelen azt be kell
+forrasztani. Rézrajzot vagy
 gyártási Gerbert ebből a részleges tervből nem szabad késznek tekinteni.
 
 A KiCad terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett ideiglenes
@@ -94,3 +92,39 @@ F.SilkS feliratot kaptak a saját nézet szerinti kiosztással. A külső OLED
 J6 kábele a valós modul VCC/GND sorrendjét követi a korábbi STEP hibás
 felirata helyett; a trafón
 az A/B felirat csak a **nem ellenőrzött logikai** tekercskiosztás neve.
+
+## 3D huzalátkötések
+
+1. A kapcsolási rajzon helyezz el egy `WIRE_BRIDGE` szimbólumot. A nyákon
+   rendelj hozzá egy elölnézetben álló, két azonos számú furatos padból álló
+   footprintet (KiCad 10: *Duplicate pad numbers are jumpers*). A két
+   rövid rézbekötést külön kell megrajzolni a megfelelő hálózaton.
+2. A PCB Editorban grafikus vonalszakaszokkal rajzolj folytonos, elágazás
+   nélküli középvonalat furatközéptől furatközépig. A `Wire.Front` (`User.1`)
+   az alkatrészoldal, a `Wire.Back` (`User.2`) az alsó oldal; a rétegek
+   átnevezhetők a *Board Editor Layers* alatt. Keresztezésnél az útvonalak
+   ne osztozzanak közös törésponton. Ezek a rétegek nem gyártandó rézrétegek.
+3. Vedd fel a footprint `ref` értékét és a `side` értéket (`front` vagy
+   `back`) a [huzalkonfigurációba](../hardware/RadioRecorder.wires.json).
+   Opcionális paraméterek (mm): `diameter` (0,8), `height` (2,5, a
+   kiválasztott panelfelülettől a huzal középvonaláig), `bend_radius` (1,2,
+   a középvonalra), `tail` (1,0, az ellenkező felületen kilógó forrasztási
+   vég), valamint `color` (`#E69F00`). Szigetelt huzalnál az ütközés
+   számításához a külső átmérőt add meg.
+4. Mentsd a lapot, zárd be a PCB Editort, és a tároló gyökeréből futtasd:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Programs\KiCad\10.0\bin\python.exe" scripts\generate_kicad_wires.py hardware\RadioRecorder.kicad_pcb --apply
+   ```
+
+   A `--apply` elhagyása csak ellenőriz és kiírja a méreteket. A szkript
+   külön CAD-program nélkül generál STEP-et a `hardware/3d_models/wire_bridges`
+   mappába, majd hozzárendeli a footprinthez. Újranyitás után a modell a
+   KiCad 3D nézetében látszik.
+
+Azonos oldali keresztezésnél a konfigurációban későbbi huzal teljes
+vízszintes szakasza emelkedik. Ha a furatoknál vagy a másik oldalra
+kilógó végeknél továbbra is ütközés lenne, a szkript hibát jelez.
+Alkatrész- és házütközést nem ellenőriz: azt külön kell ellenőrizni.
+A kiírt vágási hossz a kerekített hajlításokkal és a forrasztási végekkel
+együtt értendő, szerelési ráhagyás nélkül. A jelenlegi W1 hossza **151,14 mm**.
