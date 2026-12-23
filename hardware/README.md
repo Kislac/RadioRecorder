@@ -82,7 +82,9 @@ Az alsó `B.Cu` rétegen részleges, 0,4 mm széles huzalozás és
 `/ESP_GND` földkitöltés van, felső rézvezeték és via nélkül. A KiCad DRC
 **17 nyitott kapcsolatot** mutat. A W1 külön furatpáros huzalátkötés
 és két rövid `B.Cu` szakasz zárja a GPIO16–JP2/1 UART RX kapcsolatot.
-A W1 3D modellje szerkeszthető középvonalból regenerálható; lásd a
+A W1 3D modellje szerkeszthető középvonalból regenerálható. A helyi KiCad
+ablakban külön állítható a rézmag, a színes szigetelés és a huzal
+geometriája; a generátor menti a vágási hosszt. Lásd a
 [huzalátkötések munkamenetét](../docs/pcb-mechanical.md#3d-huzalátkötések).
 A többi átkötés és a fizikai illeszkedés még nincs igazolva, így ez nem
 kész, gyártható egyoldalas nyák.

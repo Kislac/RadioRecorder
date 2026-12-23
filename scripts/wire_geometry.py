@@ -105,6 +105,7 @@ def rounded_path(points, radius):
 @dataclass(frozen=True)
 class WireSpec:
     diameter: float = 0.8
+    insulation: float = 0.2
     height: float = 2.5
     bend_radius: float = 1.2
     color: str = "#E69F00"
@@ -114,13 +115,19 @@ class WireSpec:
         if not all(isfinite(x) and x > 0 for x in
                    (self.diameter, self.height, self.bend_radius, self.tail)):
             raise ValueError("diameter, height, bend radius and tail must be positive")
-        if self.bend_radius <= self.diameter / 2:
-            raise ValueError("bend radius must exceed half the wire diameter")
+        if not isfinite(self.insulation) or self.insulation < 0:
+            raise ValueError("insulation thickness must be non-negative")
+        if self.bend_radius <= self.outer_radius:
+            raise ValueError("bend radius must exceed the insulated wire radius")
         if self.height < self.bend_radius + self.diameter / 2:
             raise ValueError("height must leave room for the bend above the board")
         if len(self.color) != 7 or self.color[0] != "#" or any(
                 c not in "0123456789abcdefABCDEF" for c in self.color[1:]):
             raise ValueError("color must be #RRGGBB")
+
+    @property
+    def outer_radius(self):
+        return self.diameter / 2 + self.insulation
 
 
 @dataclass(frozen=True)
@@ -139,17 +146,17 @@ def make_wire(plan, side, thickness, spec, earlier=()):
     if len(plan) < 2 or len(set(plan)) != len(plan) or not all(
             len(point) == 2 and all(isfinite(v) for v in point) for point in plan):
         raise ValueError("expected a single open path with distinct finite XY vertices")
-    radius = spec.diameter / 2
+    radius = spec.outer_radius
     plan_sides = list(segments(plan))
     for i, (a, b) in enumerate(plan_sides):
         for c, d in plan_sides[i + 2:]:
-            if segment_gap(a, b, c, d) < spec.diameter:
+            if segment_gap(a, b, c, d) < 2 * radius:
                 raise ValueError("the wire path crosses or overlaps itself")
 
     # A height profile can replace the constant span without changing STEP export.
     height = spec.height
     for other in earlier:
-        gap = radius + other.spec.diameter / 2 + 0.4
+        gap = radius + other.spec.outer_radius + 0.4
         if other.side == side and paths_within(
                 plan, other.plan, gap + spec.bend_radius + other.spec.bend_radius):
             height = max(height, other.height + gap)
@@ -157,14 +164,15 @@ def make_wire(plan, side, thickness, spec, earlier=()):
     end_z = -thickness - spec.tail if side == "front" else spec.tail
     corners = ((*plan[0], end_z), *( (*p, z) for p in plan), (*plan[-1], end_z))
     centerline, length = rounded_path(corners, spec.bend_radius)
+    if spec.insulation and sum(abs(point[2] - z) < 1e-8 for point in centerline) < 2:
+        raise ValueError("no horizontal span remains for insulation")
     for other in earlier:
-        if paths_within(centerline, other.centerline, radius + other.spec.diameter / 2 + 0.07):
+        if paths_within(centerline, other.centerline, radius + other.spec.outer_radius + 0.07):
             raise ValueError("wires still collide near a terminal or on opposite faces")
     return Wire(tuple(plan), centerline, length, height, side, spec)
 
 
-def tube_mesh(centerline, radius, sides=16):
-    vertices = []
+def tube_frames(centerline):
     normal = (1, 0, 0)
     last = len(centerline) - 1
     for i, p in enumerate(centerline):
@@ -178,20 +186,55 @@ def tube_mesh(centerline, radius, sides=16):
             normal = min(((1, 0, 0), (0, 1, 0), (0, 0, 1)), key=lambda a: abs(dot(a, tangent)))
         normal = unit(minus(normal, scale(tangent, dot(normal, tangent))))
         binormal = cross(tangent, normal)
+        yield normal, binormal
+
+
+def tube_vertices(centerline, frames, radius, sides):
+    vertices = []
+    for p, (normal, binormal) in zip(centerline, frames):
         for j in range(sides):
             angle = 2 * pi * j / sides
             vertices.append(plus(p, scale(plus(scale(normal, cos(angle)),
                                                  scale(binormal, sin(angle))), radius)))
-    faces = [tuple(reversed(range(sides))), tuple(range(last * sides, (last + 1) * sides))]
-    for i in range(last):
-        for j in range(sides):
-            a, b = i * sides + j, i * sides + (j + 1) % sides
-            faces.extend(((a, b, b + sides), (a, b + sides, a + sides)))
-    return vertices, faces
+    return vertices
+
+
+def join_rings(first, second, sides):
+    for j in range(sides):
+        k = (j + 1) % sides
+        yield first + j, first + k, second + k
+        yield first + j, second + k, second + j
+
+
+def wire_solids(centerline, spec):
+    sides = 16
+    frames = tuple(tube_frames(centerline))
+    radius = spec.diameter / 2
+    core = tube_vertices(centerline, frames, radius, sides)
+    last = len(core) - sides
+    faces = [tuple(reversed(range(sides))), tuple(range(last, last + sides))]
+    for i in range(0, last, sides):
+        faces.extend(join_rings(i, i + sides, sides))
+    yield "Copper conductor", "#B87333", core, faces
+    if spec.insulation == 0:
+        return
+    ends_z = centerline[0][2]
+    span_z = max((p[2] for p in centerline), key=lambda z: abs(z - ends_z))
+    span = [i for i, p in enumerate(centerline) if abs(p[2] - span_z) < 1e-8]
+    start, end = span[0], span[-1] + 1
+    outer = tube_vertices(centerline[start:end], frames[start:end], spec.outer_radius, sides)
+    offset = len(outer)
+    inner = core[start * sides:end * sides]
+    faces = list(join_rings(offset, 0, sides))
+    faces.extend(join_rings(offset - sides, 2 * offset - sides, sides))
+    for i in range(0, offset - sides, sides):
+        faces.extend(join_rings(i, i + sides, sides))
+        faces.extend(join_rings(offset + i + sides, offset + i, sides))
+    yield "Insulation", spec.color, outer + inner, faces
 
 
 def write_step(path: Path, centerline, spec):
-    """Write a closed AP214 solid with planar faces and surface color."""
+    """Write closed AP214 solids for the copper core and the optional jacket."""
     entities = []
 
     def entity(record):
@@ -218,46 +261,46 @@ def write_step(path: Path, centerline, spec):
     tol = entity(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-6),{mm},'distance_accuracy_value','')")
     context = entity(f"(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({tol})) "
                      f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({mm},{rad},{sr})) REPRESENTATION_CONTEXT('',''))")
-    vertices, faces = tube_mesh(centerline, spec.diameter / 2)
-    points = [entity(f"CARTESIAN_POINT('',{refs(map(real, p))})") for p in vertices]
-    topology = [entity(f"VERTEX_POINT('',{p})") for p in points]
-    edges = {}
-    face_refs = []
-
     def direction(v):
         return entity(f"DIRECTION('',{refs(map(real, unit(v)))})")
 
-    for face in faces:
-        oriented = []
-        for i, j in zip(face, (*face[1:], face[0])):
-            a, b = sorted((i, j))
-            if (a, b) not in edges:
-                v = minus(vertices[b], vertices[a])
-                vec = entity(f"VECTOR('',{direction(v)},{real(sqrt(dot(v, v)))})")
-                line = entity(f"LINE('',{points[a]},{vec})")
-                edges[a, b] = entity(f"EDGE_CURVE('',{topology[a]},{topology[b]},{line},.T.)")
-            oriented.append(entity(f"ORIENTED_EDGE('',*,*,{edges[a, b]},{'.T.' if i == a else '.F.'})"))
-        a, b, c = face[:3]
-        u, v = minus(vertices[b], vertices[a]), minus(vertices[c], vertices[a])
-        axis = entity(f"AXIS2_PLACEMENT_3D('',{points[a]},{direction(cross(u, v))},{direction(u)})")
-        plane = entity(f"PLANE('',{axis})")
-        loop = entity(f"EDGE_LOOP('',{refs(oriented)})")
-        bound = entity(f"FACE_OUTER_BOUND('',{loop},.T.)")
-        face_refs.append(entity(f"ADVANCED_FACE('',({bound}),{plane},.T.)"))
-    shell = entity(f"CLOSED_SHELL('',{refs(face_refs)})")
-    solid = entity(f"MANIFOLD_SOLID_BREP('Wire bridge',{shell})")
-    rep = entity(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',({solid}),{context})")
+    solids, styles = [], []
+    for name, hex_color, vertices, faces in wire_solids(centerline, spec):
+        points = [entity(f"CARTESIAN_POINT('',{refs(map(real, p))})") for p in vertices]
+        topology = [entity(f"VERTEX_POINT('',{p})") for p in points]
+        edges, face_refs = {}, []
+        for face in faces:
+            oriented = []
+            for i, j in zip(face, (*face[1:], face[0])):
+                a, b = sorted((i, j))
+                if (a, b) not in edges:
+                    v = minus(vertices[b], vertices[a])
+                    vec = entity(f"VECTOR('',{direction(v)},{real(sqrt(dot(v, v)))})")
+                    line = entity(f"LINE('',{points[a]},{vec})")
+                    edges[a, b] = entity(f"EDGE_CURVE('',{topology[a]},{topology[b]},{line},.T.)")
+                oriented.append(entity(f"ORIENTED_EDGE('',*,*,{edges[a, b]},{'.T.' if i == a else '.F.'})"))
+            a, b, c = face[:3]
+            u, v = minus(vertices[b], vertices[a]), minus(vertices[c], vertices[a])
+            axis = entity(f"AXIS2_PLACEMENT_3D('',{points[a]},{direction(cross(u, v))},{direction(u)})")
+            plane = entity(f"PLANE('',{axis})")
+            loop = entity(f"EDGE_LOOP('',{refs(oriented)})")
+            bound = entity(f"FACE_OUTER_BOUND('',{loop},.T.)")
+            face_refs.append(entity(f"ADVANCED_FACE('',({bound}),{plane},.T.)"))
+        shell = entity(f"CLOSED_SHELL('',{refs(face_refs)})")
+        solid = entity(f"MANIFOLD_SOLID_BREP('{name}',{shell})")
+        solids.append(solid)
+        rgb = [real(int(hex_color[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+        color = entity(f"COLOUR_RGB('',{','.join(rgb)})")
+        fill_color = entity(f"FILL_AREA_STYLE_COLOUR('',{color})")
+        fill = entity(f"FILL_AREA_STYLE('',({fill_color}))")
+        surface_fill = entity(f"SURFACE_STYLE_FILL_AREA({fill})")
+        surface = entity(f"SURFACE_SIDE_STYLE('',({surface_fill}))")
+        usage = entity(f"SURFACE_STYLE_USAGE(.BOTH.,{surface})")
+        style = entity(f"PRESENTATION_STYLE_ASSIGNMENT(({usage}))")
+        styles.append(entity(f"STYLED_ITEM('',({style}),{solid})"))
+    rep = entity(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',{refs(solids)},{context})")
     entity(f"SHAPE_DEFINITION_REPRESENTATION({shape},{rep})")
-    rgb = [real(int(spec.color[i:i + 2], 16) / 255) for i in (1, 3, 5)]
-    color = entity(f"COLOUR_RGB('',{','.join(rgb)})")
-    fill_color = entity(f"FILL_AREA_STYLE_COLOUR('',{color})")
-    fill = entity(f"FILL_AREA_STYLE('',({fill_color}))")
-    surface_fill = entity(f"SURFACE_STYLE_FILL_AREA({fill})")
-    surface = entity(f"SURFACE_SIDE_STYLE('',({surface_fill}))")
-    usage = entity(f"SURFACE_STYLE_USAGE(.BOTH.,{surface})")
-    style = entity(f"PRESENTATION_STYLE_ASSIGNMENT(({usage}))")
-    styled = entity(f"STYLED_ITEM('',({style}),{solid})")
-    entity(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({styled}),{context})")
+    entity(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',{refs(styles)},{context})")
     records = "".join(f"#{i}={record};\n" for i, record in enumerate(entities, 1))
     path.write_text(
         "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Through-hole wire bridge'),'2;1');\n"

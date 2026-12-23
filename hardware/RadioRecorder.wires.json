@@ -3,12 +3,24 @@
     "ref": "W1",
     "side": "front",
     "diameter": 0.8,
-    "color": "#E69F00"
+    "color": "#E69F00",
+    "insulation": 0.2,
+    "height": 2.5,
+    "bend_radius": 1.2,
+    "tail": 1.0,
+    "length_mm": 159.67,
+    "effective_height_mm": 2.5
   },
   {
     "ref": "W2",
     "side": "front",
     "diameter": 0.8,
-    "color": "#E69F00"
+    "color": "#3317CE",
+    "insulation": 0.2,
+    "height": 2.5,
+    "bend_radius": 1.2,
+    "tail": 1.0,
+    "length_mm": 67.89,
+    "effective_height_mm": 4.1
   }
 ]

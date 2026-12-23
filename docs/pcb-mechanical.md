@@ -104,27 +104,69 @@ az A/B felirat csak a **nem ellenőrzött logikai** tekercskiosztás neve.
    az alkatrészoldal, a `Wire.Back` (`User.2`) az alsó oldal; a rétegek
    átnevezhetők a *Board Editor Layers* alatt. Keresztezésnél az útvonalak
    ne osztozzanak közös törésponton. Ezek a rétegek nem gyártandó rézrétegek.
-3. Vedd fel a footprint `ref` értékét és a `side` értéket (`front` vagy
-   `back`) a [huzalkonfigurációba](../hardware/RadioRecorder.wires.json).
-   Opcionális paraméterek (mm): `diameter` (0,8), `height` (2,5, a
-   kiválasztott panelfelülettől a huzal középvonaláig), `bend_radius` (1,2,
-   a középvonalra), `tail` (1,0, az ellenkező felületen kilógó forrasztási
-   vég), valamint `color` (`#E69F00`). Szigetelt huzalnál az ütközés
-   számításához a külső átmérőt add meg.
-4. Mentsd a lapot, zárd be a PCB Editort, és a tároló gyökeréből futtasd:
+3. Mentsd a lapot. Ha telepítve van a helyi bővítmény, válaszd a PCB Editor
+   **Tools → External Plugins → RadioRecorder Wire Bridges** menüpontját.
+   Másik gépen ehhez hozz létre egy `radiorecorder_wire_bridges.py` fájlt
+   a KiCad felhasználói `scripting/plugins` mappájában (Windows alatt
+   alapértelmezésben `Dokumentumok\KiCad\10.0\scripting\plugins`). A
+   tartalma legyen az alábbi, a saját tárolód útvonalával:
+
+   ```python
+   import sys
+
+   scripts = r"C:\03_Offwork\Projects\RadioRecorder\scripts"
+   if scripts not in sys.path:
+       sys.path.insert(0, scripts)
+
+   from kicad_wire_gui import WireBridgeAction
+
+   WireBridgeAction().register()
+   ```
+
+   A telepítés után indítsd újra a KiCadet. Bővítmény nélkül a PCB Editor
+   **Tools → Scripting Console** ablakából is indítható:
+
+   ```python
+   import sys; sys.path.insert(0, r"C:\03_Offwork\Projects\RadioRecorder\scripts"); import kicad_wire_gui; kicad_wire_gui.show()
+   ```
+
+   Ha a konzolban már betöltötted a modult, szkriptfrissítés után nem kell
+   újraindítani a KiCadet: `import importlib; importlib.reload(kicad_wire_gui); kicad_wire_gui.show()`.
+
+4. A GUI a két `Wire` rétegről felismeri a huzalokat. Állítsd be a
+   rézátmérőt, a szigetelés **egyoldali falvastagságát**, a magasságot,
+   a hajlítási sugarat és a forrasztási vég hosszát. A hajlítási
+   átmérő a sugár kétszerese. A szigeteléshez használhatod a színválasztót
+   vagy a **Presets** listát. Nyomj **Generate STEP**-et, majd a 3D
+   nézetben használd a **Reload Board** műveletet. Nem kell bezárni a
+   PCB Editort; ha vannak nem mentett változások, ments, és nyisd meg
+   újra a generátort.
+
+A rézmag mindig rézszínű. A színes köpeny a két lehajlás között fut;
+a lehajlások, furatok és a forrasztási végek csupaszok. A külső
+átmérő a rézátmérő és a falvastagság kétszeresének összege.
+A [huzalkonfiguráció](../hardware/RadioRecorder.wires.json) generáláskor
+menti a `length_mm` és `effective_height_mm` értékeket, amelyek a GUI
+következő megnyitásakor újragenerálás nélkül láthatók. Ha változik a rajz
+vagy a beállítás, generálj újra vágás előtt.
+
+Parancssorból, **bezárt** PCB Editor mellett:
 
    ```powershell
    & "$env:LOCALAPPDATA\Programs\KiCad\10.0\bin\python.exe" scripts\generate_kicad_wires.py hardware\RadioRecorder.kicad_pcb --apply
    ```
 
-   A `--apply` elhagyása csak ellenőriz és kiírja a méreteket. A szkript
-   külön CAD-program nélkül generál STEP-et a `hardware/3d_models/wire_bridges`
-   mappába, majd hozzárendeli a footprinthez. Újranyitás után a modell a
-   KiCad 3D nézetében látszik.
+A `--apply` elhagyása csak ellenőriz és kiírja a méreteket. A CLI a
+konfiguráció `ref` és `side` (`front` vagy `back`) mezőit használja.
+Opcionális mezők: `diameter` (0,8 mm réz), `insulation` (0,2 mm fal;
+0 esetén csupasz), `height` (2,5 mm a panel felületétől a középvonalig),
+`bend_radius` (1,2 mm), `tail` (1,0 mm az ellenkező oldalra kilógó vég)
+és `color` (`#E69F00`). A STEP a `hardware/3d_models/wire_bridges`
+mappába kerül; külön CAD-program nem szükséges.
 
 Azonos oldali keresztezésnél a konfigurációban későbbi huzal teljes
 vízszintes szakasza emelkedik. Ha a furatoknál vagy a másik oldalra
 kilógó végeknél továbbra is ütközés lenne, a szkript hibát jelez.
 Alkatrész- és házütközést nem ellenőriz: azt külön kell ellenőrizni.
 A kiírt vágási hossz a kerekített hajlításokkal és a forrasztási végekkel
-együtt értendő, szerelési ráhagyás nélkül. A jelenlegi W1 hossza **151,14 mm**.
+együtt értendő, szerelési ráhagyás nélkül.
