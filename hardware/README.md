@@ -60,11 +60,11 @@ az enkóder a kijelző mellé, kábelen kerül. Az RTC 6,5 mm-es modell-eltartá
 tervezési érték: a tényleges távtartót, csavarilleszkedést és lábhosszt
 beültetés előtt a megvett modullal ellenőrizni kell.
 
-A `RadioRecorder.kicad_pcb` **140 × 125 mm-es, kizárólag prototípus**
+A `RadioRecorder.kicad_pcb` **100 × 75 mm-es, kizárólag prototípus**
 lap: az alkatrészek és csatlakozók külön mozgatható kontúrokként szerepelnek; az LS1 hangszóró
 csak a kapcsolási rajzon látható, footprint és J4 nyáki csatlakozó nélkül.
-A négy sarokban H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es,
-nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/155 × 25/140 mm).
+Négy H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es, nem galvanizált
+szerelőfurat van; H1 az ESP miatt a felső él mentén beljebb került.
 H1–H4 a kapcsolási rajzon is `Mechanical:MountingHole` szimbólumként szerepelnek,
 és a már elhelyezett nyáki footprintökhöz vannak kapcsolva; a
 **Kapcsolási rajz frissítése a nyákon** művelet így nem törli őket.
@@ -75,16 +75,10 @@ megnyitható, nagyítható elhelyezési nézete.
 A mostani elhelyezésen az ESP két USB-portja ténylegesen kifelé, a bal
 nyákél felé néz (270°-os U1); a befelé fordult antenna alatt B.Cu
 réz- és sávtiltó terület van. A két 180°-kal elfordított
-TRRS jack az alsó nyákél felé néz. A RX/TX alkatrészeket funkcionálisan
-csoportosítottuk; az RX alkatrészek egy részét a bal alsó sarokba
-helyeztük, a keretet és a szerelőfuratokat kompaktabbra vettük.
-Az alsó `B.Cu` rétegen részleges, 0,4 mm széles huzalozás és
-`/ESP_GND` földkitöltés van, felső rézvezeték és via nélkül. A KiCad DRC
-**17 nyitott kapcsolatot** mutat. A W1 külön furatpáros huzalátkötés
-és két rövid `B.Cu` szakasz zárja a GPIO16–JP2/1 UART RX kapcsolatot.
-A W1 3D modellje szerkeszthető középvonalból regenerálható. A helyi KiCad
-ablakban külön állítható a rézmag, a színes szigetelés és a huzal
-geometriája; a generátor menti a vágási hosszt. Lásd a
+TRRS jack az alsó nyákél felé néz. Az első FreeRouting-futam részleges,
+0,4 mm széles `B.Cu` huzalozást készített, felső sáv, via és
+rézkitöltés nélkül. W1 és W2 nincs beültetve ebben a tervben;
+az új huzalátkötések tervezése külön lépés. Lásd a
 [huzalátkötések munkamenetét](../docs/pcb-mechanical.md#3d-huzalátkötések).
 A többi átkötés és a fizikai illeszkedés még nincs igazolva, így ez nem
 kész, gyártható egyoldalas nyák.

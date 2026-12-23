@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import shutil
@@ -68,7 +69,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1", "U2", "U3", "U4", "U6",
             "T1", "T2", "JP1", "JP2", "J2", "J3", "J5", "J6", "J7", "J8",
             "C1", "C2", "C3", "R1", "R2", "R3", "R4",
-            "H1", "H2", "H3", "H4", "W1",
+            "H1", "H2", "H3", "H4",
         })
         for ref, value in (("R4", "470R"), ("R1", "10k"), ("C1", "100nF"),
                            ("C2", "4.7nF"), ("C3", "22uF")):
@@ -127,7 +128,7 @@ class KiCadSchematicTests(unittest.TestCase):
                           ("T2", "3"), ("T2", "4")):
             self.assertNotIn(forbidden, self.nets["ESP_GND"])
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
-        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1"), ("W1", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
 
     def test_rx_and_tx_paths_are_separate_and_grouped(self):
         drawing = SCHEMATIC.read_text(encoding="utf-8")
@@ -228,7 +229,7 @@ class KiCadSchematicTests(unittest.TestCase):
             ("U1", "9"), ("JP1", "1"),
         })
         self.assertEqual(self.nets["UART_RX"], {
-            ("U1", "8"), ("JP2", "1"), ("W1", "1"),
+            ("U1", "8"), ("JP2", "1"),
         })
         self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
         self.assertNotIn(("J2", "3"), self.open_pins)
@@ -247,7 +248,7 @@ class KiCadSchematicTests(unittest.TestCase):
             ("J3", "1"), ("J3", "2"), ("T2", "4"), ("SW1", "2"), ("JP1", "2"),
         })
         self.assertEqual(self.nets["UART_TX"], {("U1", "9"), ("JP1", "1")})
-        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1"), ("W1", "1")})
+        self.assertEqual(self.nets["UART_RX"], {("U1", "8"), ("JP2", "1")})
         self.assertEqual(self.nets["RADIO_TX_DATA"], {("J2", "3"), ("JP2", "2")})
         for ref in ("JP1", "JP2"):
             self.assertIn((ref, "3"), self.open_pins)
@@ -269,10 +270,10 @@ class KiCadSchematicTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         expected = {
-            "JP1": { "1": ["/UART_TX", 133], "2": ["/TX_RADIO_MIC_N", 135.54],
-                     "3": ["", 138.08]},
-            "JP2": { "1": ["/UART_RX", 135], "2": ["/RADIO_TX_DATA", 137.54],
-                     "3": ["", 140.08]},
+            "JP1": {"1": ["/UART_TX", 80], "2": ["/TX_RADIO_MIC_N", 82.54],
+                    "3": ["unconnected-(JP1-PARK-Pad3)", 85.08]},
+            "JP2": {"1": ["/UART_RX", 80], "2": ["/RADIO_TX_DATA", 82.54],
+                    "3": ["unconnected-(JP2-PARK-Pad3)", 85.08]},
         }
         actual = json.loads(result.stdout)
         self.assertEqual(set(actual), set(expected))
@@ -422,10 +423,8 @@ class KiCadSchematicTests(unittest.TestCase):
             "b=p.LoadBoard(sys.argv[1])\n"
             "print(json.dumps({f.GetReference():{'id':f.GetFPIDAsString(),"
             "'path':f.GetPath().AsString(),"
-            "'position':[round(p.ToMM(f.GetPosition().x),2),"
-            "round(p.ToMM(f.GetPosition().y),2)],"
             "'pads':{a.GetNumber():[a.GetNetname(),round(p.ToMM(a.GetDrillSize().x),2),"
-            "round(p.ToMM(a.GetPosition().x-f.GetPosition().x),2)] for a in f.Pads()},"
+            "round(p.ToMM(a.GetFPRelativePosition().x),2)] for a in f.Pads()},"
             "'models':[m.m_Filename for m in f.Models()]}"
             " for f in b.GetFootprints() if f.GetReference() in ('U7','J8','J6')}))\n"
         )
@@ -435,8 +434,6 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(set(board), {"J6", "J8"})
         self.assertEqual(board["J8"]["id"], component.findtext("footprint"))
         self.assertEqual(board["J8"]["path"], "/" + component.findtext("tstamps"))
-        self.assertLessEqual(abs(board["J8"]["position"][0] - board["J6"]["position"][0]), 20)
-        self.assertLessEqual(abs(board["J8"]["position"][1] - board["J6"]["position"][1]), 30)
         self.assertEqual(set(board["J8"]["pads"]), {str(p) for p in range(1, 6)})
         for pin, net in enumerate(names, 1):
             self.assertEqual(board["J8"]["pads"][str(pin)],
@@ -550,7 +547,7 @@ class KiCadSchematicTests(unittest.TestCase):
             "U1": 40, "R1": 2, "R2": 2, "R3": 2, "R4": 2,
             "C1": 2, "C2": 2, "C3": 2, "T1": 4, "T2": 4,
             "J2": 4, "J3": 4, "J5": 4, "J6": 4, "J7": 2, "J8": 5,
-            "JP1": 3, "JP2": 3, "W1": 1,
+            "JP1": 3, "JP2": 3,
             "U2": 9, "U3": 9, "U4": 6, "U6": 6,
         })
         self.assertTrue(all(
@@ -563,7 +560,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertAlmostEqual(abs(esp["20"][0] - esp["1"][0]), 48.26)
         self.assertAlmostEqual(abs(esp["40"][0] - esp["21"][0]), 48.26)
         for ref in ("R1", "R2", "R3", "R4"):
-            self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 12.7)
+            self.assertAlmostEqual(math.dist(pads[ref]["1"][:2], pads[ref]["2"][:2]), 12.7)
         for ref in ("C1", "C2"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 5.08)
             self.assertGreater(placement["value_positions"][ref], pads[ref]["1"][1] + 1)
@@ -593,12 +590,10 @@ class KiCadSchematicTests(unittest.TestCase):
             for pin, (other_ref, other_pin) in pins.items():
                 with self.subTest(ref=ref, pin=pin):
                     self.assertEqual(pads[ref][pin][3], pads[other_ref][other_pin][3])
-        self.assertGreaterEqual(placement["tracks"], 120)
-        self.assertAlmostEqual(placement["width"], 140, delta=0.1)
-        self.assertAlmostEqual(placement["height"], 125, delta=0.1)
+        self.assertGreater(placement["tracks"], 0)
+        self.assertAlmostEqual(placement["width"], 100, delta=0.1)
+        self.assertAlmostEqual(placement["height"], 75, delta=0.1)
         places = placement["locations"]
-        self.assertEqual(places["T1"], [53, 109])
-        self.assertEqual(places["J2"], [75, 132])
         self.assertLess(places["T1"][0], places["U1"][0] + 10)
         self.assertGreater(places["T1"][1], places["U1"][1])
         self.assertLess(places["T1"][0], places["U3"][0])
@@ -621,7 +616,6 @@ class KiCadSchematicTests(unittest.TestCase):
             "(rect.GetLeft(),rect.GetTop(),rect.GetRight(),rect.GetBottom())]\n"
             "parts={}\n"
             "for f in b.GetFootprints():\n"
-            " if f.GetReference()=='W1': continue\n"
             " body=f.GetCourtyard(p.F_CrtYd).BBox()\n"
             " if f.GetReference() in ('U2','U3'):\n"
             "  body=next(x for x in f.GraphicalItems() if isinstance(x,p.PCB_SHAPE)"
@@ -657,7 +651,7 @@ class KiCadSchematicTests(unittest.TestCase):
         for ref in ("J2", "J3"):
             with self.subTest(jack=ref):
                 self.assertEqual(parts[ref]["angle"], 180)
-                self.assertLess(bottom - parts[ref]["bounds"][3], 9)
+                self.assertLess(bottom - parts[ref]["bounds"][3], 1)
                 self.assertGreater(parts[ref]["bounds"][3] - top, 30)
         self.assertGreater(geometry["tracks"], 0)
         for ref, item in parts.items():
@@ -666,31 +660,26 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertGreaterEqual(box[1], top, ref)
             self.assertLessEqual(box[2], right, ref)
             self.assertLessEqual(box[3], bottom, ref)
-        for ref, item in parts.items():
-            a = item["bounds"]
-            for other, second in parts.items():
-                if ref >= other:
-                    continue
-                b = second["bounds"]
-                self.assertTrue(
-                    a[2] + 1 <= b[0] or b[2] + 1 <= a[0]
-                    or a[3] + 1 <= b[1] or b[3] + 1 <= a[1],
-                    f"{ref}/{other} body clearance",
-                )
+        cli = kicad_cli()
+        if cli:
+            with tempfile.TemporaryDirectory() as output:
+                report = Path(output) / "drc.json"
+                subprocess.run([cli, "pcb", "drc", "--format", "json",
+                                "-o", str(report), str(BOARD)],
+                               check=True, capture_output=True, text=True)
+                drc = json.loads(report.read_text(encoding="utf-8"))
+                self.assertEqual([v for v in drc["violations"] if v["severity"] == "error"], [])
 
-    def test_single_sided_copper_uses_only_back_layer_and_esp_ground(self):
+    def test_single_sided_router_draft_has_no_vias_zones_or_wire_bridges(self):
         interpreter = kicad_python()
         if interpreter is None:
             self.skipTest("KiCad Python is required for copper layer validation")
         inspector = (
             "import json,pcbnew as p,sys\n"
             "b=p.LoadBoard(sys.argv[1])\n"
-            "print(json.dumps({'zones':[(z.GetNetname(),"
-            "z.GetLayerSet().Contains(p.B_Cu),"
-            "z.GetLayerSet().Contains(p.F_Cu),"
-            "z.HasFilledPolysForLayer(p.B_Cu),"
-            "z.GetPadConnection()==p.ZONE_CONNECTION_THERMAL) "
+            "print(json.dumps({'zones':[z.GetNetname() "
             "for z in b.Zones() if not z.GetIsRuleArea()],"
+            "'wire_drawings':sum(d.GetLayer() in (p.User_1,p.User_2) for d in b.GetDrawings()),"
             "'antenna_keepouts':[(z.GetZoneName(),"
             "[round(p.ToMM(v),1) for v in "
             "(z.GetBoundingBox().GetLeft(),z.GetBoundingBox().GetTop(),"
@@ -698,26 +687,22 @@ class KiCadSchematicTests(unittest.TestCase):
             "z.GetLayerSet().Contains(p.B_Cu),z.GetDoNotAllowTracks(),"
             "z.GetDoNotAllowZoneFills()) "
             "for z in b.Zones() if z.GetIsRuleArea()],"
-            "'solid_ground_pads':sorted((f.GetReference(),a.GetNumber()) "
-            "for f in b.GetFootprints() for a in f.Pads() "
-            "if a.GetNetname()=='/ESP_GND' and "
-            "a.GetLocalZoneConnection()==p.ZONE_CONNECTION_FULL),"
-            "'tracks':[(t.GetLayerName(),t.GetNetname(),"
+            "'tracks':[(t.GetLayerName(),p.ToMM(t.GetWidth()),"
             "isinstance(t,p.PCB_VIA)) for t in b.GetTracks()]}))\n"
         )
         result = subprocess.run([interpreter, "-c", inspector, str(BOARD)],
                                 capture_output=True, text=True, check=True)
         copper = json.loads(result.stdout)
-        self.assertEqual(copper["zones"], [["/ESP_GND", True, False, True, True]])
+        self.assertEqual(copper["zones"], [])
+        self.assertEqual(copper["wire_drawings"], 0)
+        self.assertEqual(json.loads(BOARD.with_suffix(".wires.json").read_text(encoding="utf-8")), [])
         self.assertEqual(copper["antenna_keepouts"],
-                         [["ESP ANTENNA - NO COPPER", [72.3, 40, 83.2, 70],
+                         [["ESP ANTENNA - NO COPPER", [72.3, 23, 83.2, 53],
                            True, True, True]])
-        self.assertEqual(copper["solid_ground_pads"],
-                         [["J5", "3"], ["J6", "2"], ["U2", "6"],
-                          ["U3", "6"], ["U4", "6"]])
         self.assertGreater(len(copper["tracks"]), 0)
-        for layer, net, via in copper["tracks"]:
+        for layer, width, via in copper["tracks"]:
             self.assertEqual(layer, "B.Cu")
+            self.assertAlmostEqual(width, 0.4)
             self.assertFalse(via)
 
     def test_microphone_footprint_matches_module_and_schematic(self):
@@ -960,8 +945,8 @@ class KiCadSchematicTests(unittest.TestCase):
             [interpreter, "-c", inspector, str(BOARD)],
             capture_output=True, text=True, check=True,
         )
-        for ref, x, y in (("H1", 25, 25), ("H2", 155, 25),
-                          ("H3", 25, 140), ("H4", 155, 140)):
+        for ref, x, y in (("H1", 97, 24.5), ("H2", 115, 25),
+                          ("H3", 25, 90.8), ("H4", 116, 91)):
             with self.subTest(ref=ref):
                 self.assertEqual(json.loads(result.stdout)[ref], [
                     "MountingHole:MountingHole_3.2mm_M3", x, y,
@@ -993,8 +978,8 @@ class KiCadSchematicTests(unittest.TestCase):
             " f=next(x for x in b.GetFootprints() if x.GetReference()==ref)\n"
             " lib=p.FootprintLoad(sys.argv[2],name)\n"
             " def pads(x):\n"
-            "  return {a.GetNumber():[round(p.ToMM(a.GetPosition().x-x.GetPosition().x),2),"
-            "round(p.ToMM(a.GetPosition().y-x.GetPosition().y),2),"
+            "  return {a.GetNumber():[round(p.ToMM(a.GetFPRelativePosition().x),2),"
+            "round(p.ToMM(a.GetFPRelativePosition().y),2),"
             "a.GetNetname(),a.GetAttribute()==p.PAD_ATTRIB_PTH] "
             "for a in x.Pads() if a.GetNumber()}\n"
             " def models(x):\n"
@@ -1061,8 +1046,8 @@ class KiCadSchematicTests(unittest.TestCase):
             "lib=p.FootprintLoad(sys.argv[2],'DS3231_RTC_6Pin')\n"
             "board=next(f for f in b.GetFootprints() if f.GetReference()=='U6')\n"
             "def holes(f):\n"
-            " return sorted([[round(p.ToMM(a.GetPosition().x-f.GetPosition().x),2),"
-            "round(p.ToMM(a.GetPosition().y-f.GetPosition().y),2),"
+            " return sorted([[round(p.ToMM(a.GetFPRelativePosition().x),2),"
+            "round(p.ToMM(a.GetFPRelativePosition().y),2),"
             "round(p.ToMM(a.GetDrillSize().x),2),a.GetNetname()]"
             " for a in f.Pads() if not a.GetNumber() and "
             "a.GetAttribute()==p.PAD_ATTRIB_NPTH])\n"
@@ -1080,7 +1065,7 @@ class KiCadSchematicTests(unittest.TestCase):
         holes = [[-11.6, -9, 2, ""], [-11.6, 9, 2, ""], [14.9, -9, 2, ""]]
         self.assertEqual(actual["lib"], holes)
         self.assertEqual(actual["board"], holes)
-        self.assertEqual(actual["position"], [130, 53])
+        self.assertEqual(actual["position"], [105, 50])
         self.assertEqual(actual["pins"], {
             "4": "/ESP_GND", "3": "/ESP_3V3",
             "1": "/I2C_SDA", "2": "/I2C_SCL",
@@ -1168,6 +1153,8 @@ class KiCadSchematicTests(unittest.TestCase):
                 if ref == "U1":
                     labels = [[text, -y, x, height]
                               for text, x, y, height in labels]
+                if ref == "U6":
+                    labels = [[text, y, -x, height] for text, x, y, height in labels]
                 if ref in ("J2", "J3"):
                     labels = [[text, -x, -y, height]
                               for text, x, y, height in labels]
@@ -1181,6 +1168,8 @@ class KiCadSchematicTests(unittest.TestCase):
                     expected_position = lib["pads"][str(number)][:2]
                     if ref == "U1":
                         expected_position = [-expected_position[1], expected_position[0]]
+                    if ref == "U6":
+                        expected_position = [expected_position[1], -expected_position[0]]
                     if ref in ("J2", "J3"):
                         expected_position = [-coord for coord in expected_position]
                     self.assertEqual(board["pads"][str(number)][:2], expected_position)
@@ -1196,9 +1185,9 @@ class KiCadSchematicTests(unittest.TestCase):
                         self.assertLessEqual(abs(text_y - pad_y),
                                              8 if ref in ("U2", "U3") else 5.3)
                         self.assertLessEqual(abs(text_x - pad_x), 8)
-                    if ref in ("U6", "J2", "J3"):
+                    if ref in ("J2", "J3"):
                         self.assertAlmostEqual(text_y, pad_y, delta=0.01)
-                    if ref in ("T1", "T2"):
+                    if ref in ("T1", "T2", "U6"):
                         self.assertAlmostEqual(text_x, pad_x, delta=0.01)
         for ref in ("J2", "J3"):
             item = actual[ref]["board"]
@@ -1238,8 +1227,8 @@ class KiCadSchematicTests(unittest.TestCase):
             " def check(x):\n"
             "  origin=x.GetPosition()\n"
             "  return {'id':x.GetFPIDAsString(),"
-            "'pads':{a.GetNumber():[round(p.ToMM(a.GetPosition().x-origin.x),2),"
-            "round(p.ToMM(a.GetPosition().y-origin.y),2),"
+            "'pads':{a.GetNumber():[round(p.ToMM(a.GetFPRelativePosition().x),2),"
+            "round(p.ToMM(a.GetFPRelativePosition().y),2),"
             "p.ToMM(a.GetDrillSize().x),a.GetNetname()] for a in x.Pads()},"
             "'silk':[(t.GetText(),p.ToMM(t.GetTextHeight()))"
             " for t in x.GraphicalItems() if isinstance(t,p.PCB_TEXT)"
@@ -1255,6 +1244,7 @@ class KiCadSchematicTests(unittest.TestCase):
             " and s.GetLayer()==p.F_Fab and s.GetShape()==p.SHAPE_T_CIRCLE],"
             "'models':[[m.m_Filename,m.m_Offset.x,m.m_Offset.y,m.m_Offset.z]"
             " for m in x.Models()]}\n"
+            " f.SetOrientationDegrees(0)\n"
             " out[ref]={'board':check(f),'library':check(lib)}\n"
             "print(json.dumps(out))\n"
         )

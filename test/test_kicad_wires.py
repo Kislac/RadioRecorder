@@ -1,7 +1,6 @@
 import json
 import math
 from pathlib import Path
-import shutil
 import struct
 import subprocess
 import tempfile
@@ -9,6 +8,43 @@ import unittest
 
 from scripts.wire_geometry import WireSpec, make_wire, paths_within, wire_solids
 from test_kicad_schematic import BOARD, ROOT, kicad_cli, kicad_python
+
+
+CREATE_WIRE_FIXTURE = """
+import pcbnew as p
+from pathlib import Path
+
+def create_wire_fixture(path):
+    b = p.BOARD()
+    b.GetDesignSettings().SetBoardThickness(p.FromMM(1.6))
+    b.SetCopperLayerCount(2)
+    edge = p.PCB_SHAPE(b)
+    edge.SetShape(p.SHAPE_T_RECT)
+    edge.SetLayer(p.Edge_Cuts)
+    edge.SetStart(p.VECTOR2I(p.FromMM(20), p.FromMM(20)))
+    edge.SetEnd(p.VECTOR2I(p.FromMM(60), p.FromMM(50)))
+    b.Add(edge)
+    net = p.NETINFO_ITEM(b, '/WIRE_TEST')
+    b.Add(net)
+    for ref, y in (('W1', 30), ('W2', 40)):
+        f = p.FootprintLoad(str(Path(path).parent / 'RadioRecorder_Modules.pretty'),
+                            'UART_RX_WireBridge')
+        f.SetReference(ref)
+        pads = list(f.Pads())
+        f.SetPosition(p.VECTOR2I(p.FromMM(25), p.FromMM(y)))
+        pads[0].SetPosition(p.VECTOR2I(p.FromMM(25), p.FromMM(y)))
+        pads[1].SetPosition(p.VECTOR2I(p.FromMM(45), p.FromMM(y)))
+        b.Add(f)
+        for pad in pads:
+            pad.SetNet(net)
+        d = p.PCB_SHAPE(b)
+        d.SetShape(p.SHAPE_T_SEGMENT)
+        d.SetLayer(p.User_1)
+        d.SetStart(pads[0].GetPosition())
+        d.SetEnd(pads[1].GetPosition())
+        b.Add(d)
+    return b
+"""
 
 
 class WireGeometryTests(unittest.TestCase):
@@ -74,15 +110,18 @@ class KiCadWireIntegrationTests(unittest.TestCase):
         if python is None:
             self.skipTest("KiCad 10 Python is required")
         completed = subprocess.run(
-            [python, "-c",
-             "import sys, wx\n"
+            [python, "-c", CREATE_WIRE_FIXTURE +
+             "import sys, tempfile, wx\n"
              "from types import SimpleNamespace\n"
              "from unittest.mock import patch\n"
              "sys.path.insert(0, sys.argv[2])\n"
              "import kicad_wire_gui as gui\n"
              "app = wx.App(False)\n"
              "frame = wx.Frame(None, name='PcbFrame')\n"
-             "board = gui.pcbnew.LoadBoard(sys.argv[1])\n"
+             "temp = tempfile.TemporaryDirectory()\n"
+             "path = str(Path(temp.name) / 'fixture.kicad_pcb')\n"
+             "assert p.SaveBoard(path, create_wire_fixture(sys.argv[1]))\n"
+             "board = p.LoadBoard(path)\n"
              "opened = []\n"
              "def inspect_dialog():\n"
              "    dialog = next(window for window in frame.GetChildren() "
@@ -94,7 +133,7 @@ class KiCadWireIntegrationTests(unittest.TestCase):
              "    with patch.object(wx, 'GetApp', return_value=SimpleNamespace()), "
              "patch.object(gui.pcbnew, 'GetBoard', return_value=board):\n"
              "        gui.WireBridgeAction().Run()\n"
-             "    assert 'W1' in opened, opened\n"
+             "    assert opened == ['W1', 'W2'], opened\n"
              "finally:\n"
              "    frame.Destroy()\n",
              str(BOARD), str(ROOT / "scripts")],
@@ -102,7 +141,7 @@ class KiCadWireIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
 
-    def test_project_bridge_is_closed_and_step_imports_on_both_faces(self):
+    def test_wire_fixture_step_imports_on_both_faces(self):
         cli, python = kicad_cli(), kicad_python()
         if cli is None or python is None:
             self.skipTest("KiCad 10 CLI and Python are required")
@@ -135,16 +174,11 @@ class KiCadWireIntegrationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as output:
             output = Path(output)
-            drc = output / "drc.json"
-            run(cli, "pcb", "drc", "--schematic-parity", "--format", "json",
-                "-o", str(drc), str(BOARD))
-            findings = json.loads(drc.read_text(encoding="utf-8"))
-            self.assertEqual([finding for finding in findings["violations"]
-                              if finding["type"] != "isolated_copper"], [])
-            for entry in findings["unconnected_items"] + findings["schematic_parity"]:
-                self.assertNotRegex(json.dumps(entry), r"/UART_RX|\bW1\b")
             copy = output / "model.kicad_pcb"
-            shutil.copyfile(BOARD, copy)
+            run(python, "-c", CREATE_WIRE_FIXTURE +
+                "import sys\n"
+                "assert p.SaveBoard(sys.argv[2], create_wire_fixture(sys.argv[1]))\n",
+                str(BOARD), str(copy))
             run(python, "-c",
                 "import pcbnew as p,sys,json\n"
                 "from pathlib import Path\n"
@@ -152,7 +186,7 @@ class KiCadWireIntegrationTests(unittest.TestCase):
                 "from generate_kicad_wires import discover,generate\n"
                 "path=Path(sys.argv[1]); config=path.with_suffix('.wires.json')\n"
                 "live=p.LoadBoard(str(path)); settings=discover(live,[])\n"
-                "assert {item['ref'] for item in settings} >= {'W1'}\n"
+                "assert {item['ref'] for item in settings} == {'W1','W2'}\n"
                 "for item in settings: item['color']='#1976D2'\n"
                 "path.with_name(f'~{path.name}.lck').touch()\n"
                 "generate(path,settings,True,config_path=config,live=live)\n"

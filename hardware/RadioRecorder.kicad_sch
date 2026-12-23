@@ -4782,16 +4782,6 @@
 	)
 	(wire
 		(pts
-			(xy 54.61 261.62) (xy 58.42 261.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6219357e-6ee9-4525-9fa3-e24b6a82193c")
-	)
-	(wire
-		(pts
 			(xy 142.24 200.66) (xy 142.24 203.2)
 		)
 		(stroke
@@ -5700,16 +5690,6 @@
 		)
 		(uuid "57859f86-fb88-5ebb-9b2d-0c41738cc547")
 	)
-	(label "USB_5V"
-		(at 58.42 271.78 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5873a6fb-f743-4a2d-a48a-3d5702ffc181")
-	)
 	(label "LOCAL_SPK_P"
 		(at 182.88 35.56 0)
 		(effects
@@ -5789,16 +5769,6 @@
 			(justify right bottom)
 		)
 		(uuid "740ba73e-f3bc-568b-b0c8-51309b9ec7cc")
-	)
-	(label "UART_RX"
-		(at 54.61 261.62 180)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify right bottom)
-		)
-		(uuid "7d3e2d03-c497-4217-a9c0-15a1a1e1122b")
 	)
 	(label "RADIO_TX_DATA"
 		(at 93.98 198.12 0)
@@ -6919,80 +6889,6 @@
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
 					(reference "J7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "RadioRecorder:WIRE_BRIDGE")
-		(at 63.5 261.62 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "24bc7197-8fa9-4c87-852b-5448d94fa621")
-		(property "Reference" "W1"
-			(at 63.5 257.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Value" "WIRE BRIDGE"
-			(at 63.5 264.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" "RadioRecorder_Modules:UART_RX_WireBridge"
-			(at 63.5 261.62 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 261.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 261.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c865722e-cb34-4ae3-8739-f5f39400e3f0")
-		)
-		(instances
-			(project "RadioRecorder"
-				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "W1")
 					(unit 1)
 				)
 			)
@@ -8612,85 +8508,6 @@
 			(project "RadioRecorder"
 				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
 					(reference "U6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "RadioRecorder:WIRE_BRIDGE")
-		(at 63.5 271.78 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d6f5fb2b-640d-4150-b6bc-f00cc89b5138")
-		(property "Reference" "W2"
-			(at 67.31 270.0655 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "WIRE BRIDGE"
-			(at 67.31 272.6055 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 63.5 271.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 271.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 271.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1a15f566-3dd6-460e-9402-2e07bf74e34d")
-		)
-		(instances
-			(project "RadioRecorder"
-				(path "/b893f989-1336-5368-9458-032d65ccfe2d"
-					(reference "W2")
 					(unit 1)
 				)
 			)

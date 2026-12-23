@@ -8,7 +8,7 @@ hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
 
 | Alkatrész | Fizikai adat / raszter | Forrás és ellenőrzendő részlet |
 | --- | --- | --- |
-| H1–H4 sarokfuratok | A 140 × 125 mm-es PCB-n nem galvanizált **Ø3,2 mm** M3-furatok; középpontok (25,25), (155,25), (25,140), (155,140) mm | Mindegyik 5 mm-re van a megfelelő két laptól; a `Mechanical:MountingHole` rajzi szimbólumok a meglévő `MountingHole_3.2mm_M3` nyáki footprintökhöz kapcsolódnak, így a rajz–nyák frissítés megtartja a helyüket. Az NPTH padoknak nincs elektromos hálójuk. Csavarfej, alátét, távtartó és ház tényleges helyigényét beültetés előtt ellenőrizni kell. |
+| H1–H4 szerelőfuratok | A 100 × 75 mm-es PCB-n nem galvanizált **Ø3,2 mm** M3-furatok; középpontok (97; 24,5), (115; 25), (25; 90,8), (116; 91) mm | A bal felső sarokban az ESP foglal helyet, ezért H1 a felső él mentén beljebb került. A `Mechanical:MountingHole` szimbólumok a meglévő `MountingHole_3.2mm_M3` footprintökhöz kapcsolódnak. Az NPTH padoknak nincs elektromos hálójuk. A csavarfej, alátét, távtartó és ház tényleges helyigényét ellenőrizni kell. |
 | ESP32-S3 CAM fejlesztőpanel | 2 x 20 láb, soronként 2,54 mm; a két sor távolsága a felhasználó szerint és a STEP-ben is **10 raszter = 25,4 mm**. A STEP paneltestének kontúrja **28,2 x 51,26 mm**; az antenna a felső végén kb. 6 mm-rel túlnyúlik. | A [panel rajza](ESP32-S3-N16R8%20CAM%20%E2%80%93%20Pinout%20Documentation.md) a feliratok sorrendjét adja, nem a tényleges lábak folytonossági megfeleltetését. A Freenove STEP OV2640-es kamerát tartalmaz, a saját panel OV5640-es: a kamera és a 4 mm-es, ideiglenes beültetési magasság eltérhet. Beültetés előtt mérni kell a tényleges panelt, a tüskék átmérőjét, az USB és az antenna helyét, és az antenna alatti rézmentes területet meg kell tervezni. |
 | R1–R4, köztük a TX 470 ohm és az ADC 10 kohm-ok | Lyukon keresztüli (THT), felhasználói becslés szerint **12,70 mm** lábtávolság (5 raszter) | Projekt-footprint, szemléltető KiCad DIN0309 STEP-modellel (9 × 3,2 mm test, 12,70 mm lábtávolság); a testkontúr ehhez igazodik. Az ellenállások tényleges testhosszát, lábátmérőjét, hajlítási ráhagyását és szükséges furatát meg kell mérni. |
 | C1 100 nF, C2 4,7 nF kerámia | A felhasználó által megadott **5,08 mm** lábtávolság (2 raszter) | Projekt-footprint; szemléltető, Ø5 mm-es KiCad kerámia STEP 5,00 mm-es modell-osztással. A pontos kerámiatest-méret és lábátmérő még ellenőrizendő. Nem polarizált. |
@@ -17,7 +17,7 @@ hogy a megvett modult mechanikailag és elektromosan be lehet ültetni.
 | INMP441-M helyi mikrofon | Hat láb **2x3** elrendezésben; a két sor **7,62 mm**, soron belül **2,54 mm**. A STEP modell kerek panelje 14,3 mm átmérőjű, a két füllel kb. 15,07 mm széles. | A felhasználó a saját modulján 7,62 mm-es sorközt mért; a megadott STEP modell furatközéppontjai is ezt és a 2,54 mm-es osztást adják. A saját, mikrofonlapkával kifelé szerelt modul alkatrészoldali nézetében a felső sor balról GND, VDD, SD, az alsó L/R, WS, SCK; a footprint ezt a tényleges bekötést követi. A megadott PDF a MEMS lapka, nem a hordozómodul adatlapja. A 3D modell tűmagasságát, furatok tűrését és az akusztikus nyílás szabad útját beültetés előtt ellenőrizni kell. |
 | Két darab TRRS breakout (RX és TX) | A [fotón](wiring/2026-12-19_09h12_10.png) feliratozott panel **18,4 x 12,6 mm**; egy oldalán négy érintkező felülről: `SLEEVE`, `RING2`, `RING1`, `TIP`. A megadott STEP paneljének határa **17,75 x 12,75 mm**, a négy furatközéppont 2,54 mm-es osztású; a STEP eredeti koordinátáiban `x=+7,566 mm`, elforgatva a bal oldalra kerülnek. | A KiCad J2/J3 padjai a STEP szerinti, elforgatott `x=-7,566 mm`, `y=-3,858/-1,318/1,222/3,762 mm` helyen vannak; a modell 2 mm-es ideiglenes magasságban áll. A jack nyílása a nyákkal párhuzamos; a mostani 180°-os elforgatással az alsó nyákél felé néz. A fotó és a STEP panelmérete eltér, a modell nem feliratozott: a tényleges panel pin-sorának szélhez viszonyított helye, tüskéje, dugóhelyigénye és a kábel rádióérintkező-kiosztása **nem igazolt**. A breakout sleeve-je nem ESP GND. |
 | Két MAX98357A modul | Helyi és rádiós I2S vezérlés külön; a hét bemeneti felirat sorrendje a [GPIO-térképen](device-gpio-map.md) | Pontos modulméret, furatkiosztás, SPK+/- kimeneti hely és hangszóró/trafo csatlakozás még mérendő. Az eddigi egy 1x7 foglalat csak a bemeneteket ábrázolja, nem a teljes modult. `SPK-` nem GND. |
-| Külső OLED, DS3231 RTC, ROT-1AB enkóder | Az OLED U5 és az enkóder U7 nem a PCB része: J6 XH-4 és J8 XH-5 kábelen csatlakoznak. J6 kijelzőoldali sorrendje VCC/GND/SCK/SDA; J8 sorrendje 1 CLK, 2 DT, 3 SW, 4 ESP 3V3, 5 ESP GND. Az RTC 1×6 tüskesora 2,54 mm-es; J8 gyári KiCad JST-XH footprintje **2,50 mm** osztású, Ø0,95 mm furatokkal. Funkcionális bekötés a [GPIO-térképen](device-gpio-map.md). | A korábbi OLED STEP GND/VCC felirata nem használható a kábelhez. Az RTC **elemtartó felől, tűsor balra, felülről: GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű nem kap hálózati funkciót. U6 most **fektetve**, az elemtartóval a hordozónyáktól kifelé kerül be; az eredeti, hajlított lábú STEP megmarad, mellette külön egyenes lábú modell van. A modell helyi koordinátáiban a hat láb `x=-18,03`, `y=-6,35…+6,35 mm`, a három távtartófurat `(-11,6; -9)`, `(-11,6; +9) mm`, `(14,9; -9) mm`, a modell szerinti Ø2,0 mm-es NPTH furattal; U6 a hordozónyákon `(130; 53) mm`-re került. A 6,5 mm-es modellmagasság és a hozzá illő távtartó, csavarátmérő, tűhossz és az elemtartó helyigénye **csak tervezési kiindulás**: a saját modullal mérni kell. Az Ø2,0 mm-es modulfurat nem garantálja az M2-es csavar szerelési hézagát. J8 most a J6 közelében, `(109; 34) mm`-nél van; a végleges kábelkivezetést a házzal és a kijelző melletti enkóderrel együtt kell megtervezni. A JST-XH STEP nem igazolja a megvett dugó illeszkedését: a két kábelvég 1-es lábának helyét és a 2,50/2,54 mm-es különbséget mérni kell. |
+| Külső OLED, DS3231 RTC, ROT-1AB enkóder | Az OLED U5 és az enkóder U7 nem a PCB része: J6 XH-4 és J8 XH-5 kábelen csatlakoznak. J6 kijelzőoldali sorrendje VCC/GND/SCK/SDA; J8 sorrendje 1 CLK, 2 DT, 3 SW, 4 ESP 3V3, 5 ESP GND. Az RTC 1×6 tüskesora 2,54 mm-es; J8 gyári KiCad JST-XH footprintje **2,50 mm** osztású, Ø0,95 mm furatokkal. Funkcionális bekötés a [GPIO-térképen](device-gpio-map.md). | A korábbi OLED STEP GND/VCC felirata nem használható a kábelhez. Az RTC **elemtartó felől, tűsor balra, felülről: GND/VCC/SDA/SCL/SQW/32K**, az utolsó két tű nem kap hálózati funkciót. U6 most **fektetve**, az elemtartóval a hordozónyáktól kifelé kerül be; az eredeti, hajlított lábú STEP megmarad, mellette külön egyenes lábú modell van. A modell helyi koordinátáiban a hat láb `x=-18,03`, `y=-6,35…+6,35 mm`, a három távtartófurat `(-11,6; -9)`, `(-11,6; +9) mm`, `(14,9; -9) mm`, a modell szerinti Ø2,0 mm-es NPTH furattal; U6 a hordozónyákon `(105; 50) mm`-re került. A 6,5 mm-es modellmagasság és a hozzá illő távtartó, csavarátmérő, tűhossz és az elemtartó helyigénye **csak tervezési kiindulás**: a saját modullal mérni kell. Az Ø2,0 mm-es modulfurat nem garantálja az M2-es csavar szerelési hézagát. J8 a `(86; 27) mm`-es helyre került; a végleges kábelkivezetést a házzal és a kijelző melletti enkóderrel együtt kell megtervezni. A JST-XH STEP nem igazolja a megvett dugó illeszkedését: a két kábelvég 1-es lábának helyét és a 2,50/2,54 mm-es különbséget mérni kell. |
 | Külső 4 ohm / 3 W hangszóró | LS1 csak rajzi szimbólum; közvetlen bekötés a helyi U2 MAX `SPK+` és `SPK-` csavaros kimenetére | J4 fejléc és hangszóró-footprint nincs a hordozónyákon. Egyik kivezetés sem GND; a kábel terhelhetőségét és a csavaros bekötés rögzítését ellenőrizni kell. |
 | [RELC-2CH-5V](https://www.hestore.hu/prod_10035501.html) külső relémodul | J5 XH 4 pólusú, 2,50 mm osztás: 1 IN1 → GPIO10, 2 5V → USB_5V, 3 GND → ESP GND, 4 IN2 → GPIO12 | A modul maga és a COM/NO/NC érintkezők **nincsenek a hordozónyákon**. Az aktív LOW relé 5 V-os tápja fizikai vizsgálatot igényel. Az IN2-t a firmware még nem kezeli. GPIO12 kamera-láb is lehet; az ESP 3,3 V-os HIGH szintjének kikapcsoló hatása, a bekapcsolás/reset alatti mindkét csatorna és a táp visszatáplálásának hiánya rádiótól leválasztott fizikai mérést igényel. A relét csak felügyelt, rádiótól lecsatlakoztatott méréshez helyezd feszültség alá. |
 | J6 OLED-kábel, J7 alternatív 5 V bemenet és J8 enkóderkábel | J6 XH-4: 1 VCC/3V3, 2 GND, 3 SCK/SCL, 4 SDA. J7 [XH-2A](https://www.hestore.hu/prod_10041646.html), 2 pólusú: 1 szabályozott +5 V (`USB_5V`), 2 ESP GND. J8 XH-5: 1 CLK, 2 DT, 3 SW, 4 3V3, 5 GND. | A belinkelt XH-2A 2,50 mm-es, 3 A-es; a KiCad `Connector_JST` 2/4/5 pólusú **JST-XH** footprintje és STEP-modellje rendelkezésre áll, a furatok Ø1,00/0,95 mm-esek. A Hestore XH fizikai illeszkedése és reteszelése a JST modellhez nem igazolt. USB és külső 5 V **nem** csatlakozhat egyszerre (nincs tápválasztás, polaritásvédelem vagy visszatáplálás-gátlás). A csúcsáramot ellenőrizni kell. |
@@ -41,31 +41,19 @@ az ESP U1 270°-kal elfordítva a **bal** nyákél felé néző két USB-aljzatt
 szerepel: a csatlakozók rajzi kontúrja kb. 1,5 mm-re van a laptól. A korábbi
 90°-os állásban valójában az antenna nézett kifelé, az USB befelé. Az antenna
 most a panel belsejében van; alatta a `B.Cu` rézkitöltés és a sávok számára
-tiltott, `(72,3; 40)`–`(83,2; 70)` mm-es terület van. A tényleges modul
+tiltott, `(72,3; 23)`–`(83,2; 53)` mm-es terület van. A tényleges modul
 antennája körüli szükséges szabad teret és az USB-dugók behelyezhetőségét
 fizikailag ellenőrizni kell;
-J2/J3 180°-kal elfordítva az **alsó** él felé néznek. Az RX alkatrészek
-J2/T1, a TX alkatrészek J3/T2/U3 köré kerültek, J5–J8 a felső részen vannak.
-A négy sarokfurat az új, 140 × 125 mm-es kerethez igazodik. Az
-elrendezés ütközésmentes prototípus, **nem teljes huzalozási vagy gyártási igazolás**:
-az egyoldalas terv célja felül beültetett alkatrészek, kizárólag alsó
-`B.Cu` rézvezetékek és minél kevesebb felül átívelő, alul forrasztott
-huzalátkötés. KiCadben a furatos padok a felső rézrétegen is látszanak;
-az egyoldalas, házilag nem galvanizált furatokhoz végül az alsó oldali
-forraszthatóságot és minden kapcsolatot a tényleges huzalozáson kell
-ellenőrizni. Az RX oldal T1, R1/R2, C1/C3 és J2 alkatrészeit a korábban
-üres bal alsó részbe rendeztük. A `B.Cu` oldalon 0,4 mm széles részleges
-huzalozás készült via nélkül; a 0,5 mm-es hézagú `/ESP_GND` kitöltés
-termikus küllőkkel, öt szűk helyen (J5/3, J6/2, U2/6, U3/6, U4/6) tömör
-padkapcsolattal csatlakozik. **17 kapcsolat továbbra is nyitott**,
-többek között GPIO–I2S, I2C, táp- és rádióoldali útvonalak. Ezek lezárásához
-az elhelyezés további áttervezése vagy külön dokumentált felső oldali, furatos
-huzalátkötések szükségesek; az összes szükséges átkötés száma még nem ismert.
-A W1 azonos számú, **belső huzalátkötésként beállított** furatos padpárja
-és két rövid B.Cu bekötése zárja a GPIO16 (U1/8)–JP2/1 `/UART_RX`
-kapcsolatot. A KiCad a huzal jelenlétét feltételezi, a panelen azt be kell
-forrasztani. Rézrajzot vagy
-gyártási Gerbert ebből a részleges tervből nem szabad késznek tekinteni.
+J2/J3 180°-kal elfordítva az **alsó** él felé néznek, a trafóik mellett.
+Az RTC fektetve, 90°-kal elfordítva a jobb oldalon `(105; 50)` mm-nél
+van; az XH enkódercsatlakozó `(86; 27)` mm-nél, az OLED csatlakozó a bal
+oldalon. A **100 × 75 mm-es** lapon az első helyi FreeRouting-futam
+0,4 mm széles sávokat készített kizárólag `B.Cu`-n, via és földkitöltés
+nélkül. W1 és W2 padjai és rajzi példányai lekerültek; új huzalátkötés
+még nincs. A KiCad DRC 29 nyitott táp-, föld- és jelkapcsolatot jelez, ezért a terv
+**nem gyártásra kész**. A felül is látható furatos padok ellenére az
+egyoldalas, házilag nem galvanizált panelnél a forraszthatóságot és a
+tényleges kapcsolatokat az alsó oldalon kell ellenőrizni.
 
 A KiCad terv jelenlegi állapota: a korábbi 0805 passzív alkatrészek helyett ideiglenes
 12,70 mm-es THT ellenállás-, 5,08 mm-es THT kerámia- és 2,50 mm-es bipoláris kondenzátor-footprintek vannak;
