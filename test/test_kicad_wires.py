@@ -37,6 +37,15 @@ class WireGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "still collide"):
             make_wire(((0, 0), (0, 20)), "front", 1.6, spec, [first])
 
+    def test_nearby_but_clear_wires_keep_the_requested_height(self):
+        spec = WireSpec()
+        first = make_wire(((0, 0), (20, 0)), "front", 1.6, spec)
+        path = ((23.2, -10), (23.2, 10))
+        alone = make_wire(path, "front", 1.6, spec)
+        nearby = make_wire(path, "front", 1.6, spec, [first])
+        self.assertEqual(nearby.height, spec.height)
+        self.assertEqual(nearby.length, alone.length)
+
     def test_jacket_ends_before_both_bends_on_either_face(self):
         spec = WireSpec(color="#1976D2", insulation=0.3)
         for side in ("front", "back"):

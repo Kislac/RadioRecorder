@@ -164,8 +164,11 @@ Opcionális mezők: `diameter` (0,8 mm réz), `insulation` (0,2 mm fal;
 és `color` (`#E69F00`). A STEP a `hardware/3d_models/wire_bridges`
 mappába kerül; külön CAD-program nem szükséges.
 
-Azonos oldali keresztezésnél a konfigurációban későbbi huzal teljes
-vízszintes szakasza emelkedik. Ha a furatoknál vagy a másik oldalra
+Azonos oldalon a generátor először a kért magasságon, a lekerekített
+3D nyomvonalak és a külső huzalátmérők alapján ellenőrzi a távolságot.
+Ha nincs meg a 0,4 mm-es ráhagyás, szükség szerint megemeli a
+konfigurációban későbbi huzal teljes vízszintes szakaszát.
+Ha a furatoknál vagy a másik oldalra
 kilógó végeknél továbbra is ütközés lenne, a szkript hibát jelez.
 Alkatrész- és házütközést nem ellenőriz: azt külön kell ellenőrizni.
 A kiírt vágási hossz a kerekített hajlításokkal és a forrasztási végekkel

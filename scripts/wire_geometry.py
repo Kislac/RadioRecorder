@@ -153,17 +153,22 @@ def make_wire(plan, side, thickness, spec, earlier=()):
             if segment_gap(a, b, c, d) < 2 * radius:
                 raise ValueError("the wire path crosses or overlaps itself")
 
-    # A height profile can replace the constant span without changing STEP export.
     height = spec.height
-    for other in earlier:
-        gap = radius + other.spec.outer_radius + 0.4
-        if other.side == side and paths_within(
-                plan, other.plan, gap + spec.bend_radius + other.spec.bend_radius):
-            height = max(height, other.height + gap)
-    z = height if side == "front" else -thickness - height
     end_z = -thickness - spec.tail if side == "front" else spec.tail
-    corners = ((*plan[0], end_z), *( (*p, z) for p in plan), (*plan[-1], end_z))
-    centerline, length = rounded_path(corners, spec.bend_radius)
+    while True:
+        z = height if side == "front" else -thickness - height
+        corners = ((*plan[0], end_z), *((*p, z) for p in plan), (*plan[-1], end_z))
+        centerline, length = rounded_path(corners, spec.bend_radius)
+        next_height = height
+        for other in earlier:
+            gap = radius + other.spec.outer_radius + 0.4
+            clear_height = other.height + gap
+            if (other.side == side and clear_height > next_height
+                    and paths_within(centerline, other.centerline, gap - 1e-9)):
+                next_height = clear_height
+        if next_height == height:
+            break
+        height = next_height
     if spec.insulation and sum(abs(point[2] - z) < 1e-8 for point in centerline) < 2:
         raise ValueError("no horizontal span remains for insulation")
     for other in earlier:

@@ -7,8 +7,8 @@
     "insulation": 0.2,
     "height": 2.5,
     "bend_radius": 1.2,
-    "tail": 1.0,
-    "length_mm": 159.67,
+    "tail": 0.5,
+    "length_mm": 158.67,
     "effective_height_mm": 2.5
   },
   {
@@ -19,8 +19,8 @@
     "insulation": 0.2,
     "height": 2.5,
     "bend_radius": 1.2,
-    "tail": 1.0,
-    "length_mm": 67.89,
-    "effective_height_mm": 4.1
+    "tail": 0.5,
+    "length_mm": 63.69,
+    "effective_height_mm": 2.5
   }
 ]
