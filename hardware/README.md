@@ -60,11 +60,11 @@ az enkóder a kijelző mellé, kábelen kerül. Az RTC 6,5 mm-es modell-eltartá
 tervezési érték: a tényleges távtartót, csavarilleszkedést és lábhosszt
 beültetés előtt a megvett modullal ellenőrizni kell.
 
-A `RadioRecorder.kicad_pcb` **200 × 140 mm-es, kizárólag prototípus**
+A `RadioRecorder.kicad_pcb` **140 × 125 mm-es, kizárólag prototípus**
 lap: az alkatrészek és csatlakozók külön mozgatható kontúrokként szerepelnek; az LS1 hangszóró
 csak a kapcsolási rajzon látható, footprint és J4 nyáki csatlakozó nélkül.
 A négy sarokban H1–H4 jelű, M3-as csavarhoz való Ø3,2 mm-es,
-nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/215 × 25/155 mm).
+nem galvanizált szerelőfurat van, 5 mm-re a lap szélétől (25/155 × 25/140 mm).
 H1–H4 a kapcsolási rajzon is `Mechanical:MountingHole` szimbólumként szerepelnek,
 és a már elhelyezett nyáki footprintökhöz vannak kapcsolva; a
 **Kapcsolási rajz frissítése a nyákon** művelet így nem törli őket.
@@ -72,6 +72,18 @@ Ezek nem elektromos alkatrészek és nem csatlakoznak hálózathoz; a végleges
 csavarfej/távtartó helyigényét és a házzal való illeszkedést még ellenőrizni kell.
 A `RadioRecorder-placement-preview.svg` a nyák szerkesztő nélkül is
 megnyitható, nagyítható elhelyezési nézete.
+A mostani elhelyezésen az ESP két USB-portja ténylegesen kifelé, a bal
+nyákél felé néz (270°-os U1); a befelé fordult antenna alatt B.Cu
+réz- és sávtiltó terület van. A két 180°-kal elfordított
+TRRS jack az alsó nyákél felé néz. A RX/TX alkatrészeket funkcionálisan
+csoportosítottuk; az RX alkatrészek egy részét a bal alsó sarokba
+helyeztük, a keretet és a szerelőfuratokat kompaktabbra vettük.
+Az alsó `B.Cu` rétegen részleges, 0,4 mm széles huzalozás és
+`/ESP_GND` földkitöltés van, felső rézvezeték és via nélkül. A KiCad DRC
+**18 nyitott kapcsolatot** mutat; a külön furatpáros huzalátkötések
+KiCad-modellezését próbalapon ellenőriztük, de a nyákra még egy sem került.
+Az átkötések száma és fizikai helye nem igazolt, így ez nem egy kész,
+gyártható egyoldalas nyák.
 A két TRRS breakout saját, a megadott STEP-hez igazított, 2,54 mm-es
 furatsorú footprintöt és ideiglenes magasságú 3D-modellt kapott; a fotó
 18,4 × 12,6 mm-es és a STEP 17,75 × 12,75 mm-es panelje nem teljesen

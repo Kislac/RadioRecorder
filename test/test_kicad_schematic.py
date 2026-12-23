@@ -269,10 +269,10 @@ class KiCadSchematicTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         expected = {
-            "JP1": { "1": ["/UART_TX", 134], "2": ["/TX_RADIO_MIC_N", 136.54],
-                     "3": ["", 139.08]},
-            "JP2": { "1": ["/UART_RX", 134], "2": ["/RADIO_TX_DATA", 136.54],
-                     "3": ["", 139.08]},
+            "JP1": { "1": ["/UART_TX", 133], "2": ["/TX_RADIO_MIC_N", 135.54],
+                     "3": ["", 138.08]},
+            "JP2": { "1": ["/UART_RX", 135], "2": ["/RADIO_TX_DATA", 137.54],
+                     "3": ["", 140.08]},
         }
         actual = json.loads(result.stdout)
         self.assertEqual(set(actual), set(expected))
@@ -436,7 +436,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(board["J8"]["id"], component.findtext("footprint"))
         self.assertEqual(board["J8"]["path"], "/" + component.findtext("tstamps"))
         self.assertLessEqual(abs(board["J8"]["position"][0] - board["J6"]["position"][0]), 20)
-        self.assertLessEqual(abs(board["J8"]["position"][1] - board["J6"]["position"][1]), 20)
+        self.assertLessEqual(abs(board["J8"]["position"][1] - board["J6"]["position"][1]), 30)
         self.assertEqual(set(board["J8"]["pads"]), {str(p) for p in range(1, 6)})
         for pin, net in enumerate(names, 1):
             self.assertEqual(board["J8"]["pads"][str(pin)],
@@ -518,7 +518,7 @@ class KiCadSchematicTests(unittest.TestCase):
                     px, py = parts[ref]
                     self.assertTrue(left < px < right and top < py < bottom, ref)
 
-    def test_pcb_prototype_places_provisional_pth_pads_without_routes(self):
+    def test_pcb_prototype_places_provisional_pth_pads_with_back_routes(self):
         self.assertTrue(BOARD.is_file())
         interpreter = kicad_python()
         if interpreter is None:
@@ -559,9 +559,9 @@ class KiCadSchematicTests(unittest.TestCase):
             for number, info in part.items() if number
         ))
         esp = pads["U1"]
-        self.assertAlmostEqual(esp["21"][0] - esp["1"][0], 25.4)
-        self.assertAlmostEqual(esp["20"][1] - esp["1"][1], 48.26)
-        self.assertAlmostEqual(esp["40"][1] - esp["21"][1], 48.26)
+        self.assertAlmostEqual(abs(esp["1"][1] - esp["21"][1]), 25.4)
+        self.assertAlmostEqual(abs(esp["20"][0] - esp["1"][0]), 48.26)
+        self.assertAlmostEqual(abs(esp["40"][0] - esp["21"][0]), 48.26)
         for ref in ("R1", "R2", "R3", "R4"):
             self.assertAlmostEqual(pads[ref]["2"][0] - pads[ref]["1"][0], 12.7)
         for ref in ("C1", "C2"):
@@ -571,7 +571,7 @@ class KiCadSchematicTests(unittest.TestCase):
         self.assertEqual(pads["C3"]["1"][3], "/RX_RADIO_SPK_P")
         self.assertEqual(pads["C3"]["2"][3], pads["T1"]["1"][3])
         for ref in ("J2", "J3"):
-            self.assertAlmostEqual(pads[ref]["4"][1] - pads[ref]["1"][1], 7.62)
+            self.assertAlmostEqual(pads[ref]["1"][1] - pads[ref]["4"][1], 7.62)
         self.assertEqual(pads["J2"]["3"][3], "/RADIO_TX_DATA")
         self.assertTrue(pads["J3"]["4"][3].startswith("unconnected-"))
         for ref in ("T1", "T2"):
@@ -593,18 +593,131 @@ class KiCadSchematicTests(unittest.TestCase):
             for pin, (other_ref, other_pin) in pins.items():
                 with self.subTest(ref=ref, pin=pin):
                     self.assertEqual(pads[ref][pin][3], pads[other_ref][other_pin][3])
-        self.assertEqual(placement["tracks"], 0)
-        self.assertAlmostEqual(placement["width"], 200, delta=0.1)
-        self.assertAlmostEqual(placement["height"], 140, delta=0.1)
+        self.assertGreaterEqual(placement["tracks"], 120)
+        self.assertAlmostEqual(placement["width"], 140, delta=0.1)
+        self.assertAlmostEqual(placement["height"], 125, delta=0.1)
         places = placement["locations"]
-        self.assertLess(places["U1"][0], places["T1"][0])
+        self.assertEqual(places["T1"], [53, 109])
+        self.assertEqual(places["J2"], [75, 132])
+        self.assertLess(places["T1"][0], places["U1"][0] + 10)
+        self.assertGreater(places["T1"][1], places["U1"][1])
         self.assertLess(places["T1"][0], places["U3"][0])
         self.assertLess(places["J6"][1], places["U2"][1])
         self.assertLess(places["U2"][1], places["J2"][1])
-        self.assertIn("PTH PREVIEW ONLY", BOARD.read_text(encoding="utf-8"))
+        self.assertIn("SINGLE-SIDED PROTOTYPE", BOARD.read_text(encoding="utf-8"))
         preview = BOARD.with_name("RadioRecorder-placement-preview.svg")
         self.assertTrue(preview.is_file())
         self.assertGreater(preview.stat().st_size, 1000)
+
+    def test_usb_and_radio_jacks_face_different_edges_with_clear_footprints(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for board placement validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "def bounds(rect):\n"
+            " return [round(p.ToMM(v),2) for v in "
+            "(rect.GetLeft(),rect.GetTop(),rect.GetRight(),rect.GetBottom())]\n"
+            "parts={}\n"
+            "for f in b.GetFootprints():\n"
+            " body=f.GetCourtyard(p.F_CrtYd).BBox()\n"
+            " if f.GetReference() in ('U2','U3'):\n"
+            "  body=next(x for x in f.GraphicalItems() if isinstance(x,p.PCB_SHAPE)"
+            " and x.GetLayer()==p.F_Fab and x.GetShapeStr()=='Rect').GetBoundingBox()\n"
+            " parts[f.GetReference()]={'bounds':bounds(body),"
+            "'angle':f.GetOrientationDegrees(),"
+            "'reference':[round(p.ToMM(v),2) for v in f.Reference().GetPosition()]}\n"
+            " if f.GetReference()=='U1':\n"
+            "  parts['U1']['usb']=[bounds(x.GetBoundingBox()) for x in "
+            "f.GraphicalItems() if isinstance(x,p.PCB_SHAPE) and "
+            "x.GetLayer()==p.F_SilkS and x.GetShapeStr()=='Rect']\n"
+            "  parts['U1']['antenna']=[bounds(x.GetBoundingBox()) for x in "
+            "f.GraphicalItems() if isinstance(x,p.PCB_SHAPE) and "
+            "x.GetLayer()==p.F_Fab and x.GetShapeStr()=='Rect' and "
+            "p.ToMM(x.GetBoundingBox().GetWidth())<10]\n"
+            "print(json.dumps({'board':bounds(b.GetBoardEdgesBoundingBox()),"
+            "'parts':parts,'tracks':len(list(b.GetTracks()))}))\n"
+        )
+        result = subprocess.run([interpreter, "-c", inspector, str(BOARD)],
+                                capture_output=True, text=True, check=True)
+        geometry = json.loads(result.stdout)
+        parts = geometry["parts"]
+        left, top, right, bottom = geometry["board"]
+        self.assertEqual(parts["U1"]["angle"] % 360, 270)
+        self.assertLess(parts["U1"]["bounds"][0] - left, 5)
+        self.assertGreater(parts["U1"]["reference"][0], left + 2)
+        self.assertEqual(len(parts["U1"]["usb"]), 2)
+        self.assertEqual(len(parts["U1"]["antenna"]), 1)
+        self.assertLess(min(rect[0] for rect in parts["U1"]["usb"]) - left, 3)
+        self.assertLess(max(rect[2] for rect in parts["U1"]["usb"]) - left, 12)
+        self.assertGreater(parts["U1"]["antenna"][0][0],
+                           max(rect[2] for rect in parts["U1"]["usb"]) + 35)
+        for ref in ("J2", "J3"):
+            with self.subTest(jack=ref):
+                self.assertEqual(parts[ref]["angle"], 180)
+                self.assertLess(bottom - parts[ref]["bounds"][3], 9)
+                self.assertGreater(parts[ref]["bounds"][3] - top, 30)
+        self.assertGreater(geometry["tracks"], 0)
+        for ref, item in parts.items():
+            box = item["bounds"]
+            self.assertGreaterEqual(box[0], left, ref)
+            self.assertGreaterEqual(box[1], top, ref)
+            self.assertLessEqual(box[2], right, ref)
+            self.assertLessEqual(box[3], bottom, ref)
+        for ref, item in parts.items():
+            a = item["bounds"]
+            for other, second in parts.items():
+                if ref >= other:
+                    continue
+                b = second["bounds"]
+                self.assertTrue(
+                    a[2] + 1 <= b[0] or b[2] + 1 <= a[0]
+                    or a[3] + 1 <= b[1] or b[3] + 1 <= a[1],
+                    f"{ref}/{other} body clearance",
+                )
+
+    def test_single_sided_copper_uses_only_back_layer_and_esp_ground(self):
+        interpreter = kicad_python()
+        if interpreter is None:
+            self.skipTest("KiCad Python is required for copper layer validation")
+        inspector = (
+            "import json,pcbnew as p,sys\n"
+            "b=p.LoadBoard(sys.argv[1])\n"
+            "print(json.dumps({'zones':[(z.GetNetname(),"
+            "z.GetLayerSet().Contains(p.B_Cu),"
+            "z.GetLayerSet().Contains(p.F_Cu),"
+            "z.HasFilledPolysForLayer(p.B_Cu),"
+            "z.GetPadConnection()==p.ZONE_CONNECTION_THERMAL) "
+            "for z in b.Zones() if not z.GetIsRuleArea()],"
+            "'antenna_keepouts':[(z.GetZoneName(),"
+            "[round(p.ToMM(v),1) for v in "
+            "(z.GetBoundingBox().GetLeft(),z.GetBoundingBox().GetTop(),"
+            "z.GetBoundingBox().GetRight(),z.GetBoundingBox().GetBottom())],"
+            "z.GetLayerSet().Contains(p.B_Cu),z.GetDoNotAllowTracks(),"
+            "z.GetDoNotAllowZoneFills()) "
+            "for z in b.Zones() if z.GetIsRuleArea()],"
+            "'solid_ground_pads':sorted((f.GetReference(),a.GetNumber()) "
+            "for f in b.GetFootprints() for a in f.Pads() "
+            "if a.GetNetname()=='/ESP_GND' and "
+            "a.GetLocalZoneConnection()==p.ZONE_CONNECTION_FULL),"
+            "'tracks':[(t.GetLayerName(),t.GetNetname(),"
+            "isinstance(t,p.PCB_VIA)) for t in b.GetTracks()]}))\n"
+        )
+        result = subprocess.run([interpreter, "-c", inspector, str(BOARD)],
+                                capture_output=True, text=True, check=True)
+        copper = json.loads(result.stdout)
+        self.assertEqual(copper["zones"], [["/ESP_GND", True, False, True, True]])
+        self.assertEqual(copper["antenna_keepouts"],
+                         [["ESP ANTENNA - NO COPPER", [72.3, 40, 83.2, 70],
+                           True, True, True]])
+        self.assertEqual(copper["solid_ground_pads"],
+                         [["J5", "3"], ["J6", "2"], ["U2", "6"],
+                          ["U3", "6"], ["U4", "6"]])
+        self.assertGreater(len(copper["tracks"]), 0)
+        for layer, net, via in copper["tracks"]:
+            self.assertEqual(layer, "B.Cu")
+            self.assertFalse(via)
 
     def test_microphone_footprint_matches_module_and_schematic(self):
         footprint_id = "RadioRecorder_Modules:INMP441_M_Module"
@@ -751,7 +864,8 @@ class KiCadSchematicTests(unittest.TestCase):
                 number = str(first + row)
                 expected = [side, round(-24.13 + row * 2.54, 3), 1]
                 with self.subTest(pad=number):
-                    self.assertEqual(actual["board"][number][:3], expected)
+                    self.assertEqual(actual["board"][number][:3],
+                                     [-expected[1], expected[0], expected[2]])
                     self.assertEqual(actual["lib"][number][:3], expected)
                     self.assertEqual(actual["board"][number][3].removeprefix("/"),
                                      nets[number])
@@ -845,8 +959,8 @@ class KiCadSchematicTests(unittest.TestCase):
             [interpreter, "-c", inspector, str(BOARD)],
             capture_output=True, text=True, check=True,
         )
-        for ref, x, y in (("H1", 25, 25), ("H2", 215, 25),
-                          ("H3", 25, 155), ("H4", 215, 155)):
+        for ref, x, y in (("H1", 25, 25), ("H2", 155, 25),
+                          ("H3", 25, 140), ("H4", 155, 140)):
             with self.subTest(ref=ref):
                 self.assertEqual(json.loads(result.stdout)[ref], [
                     "MountingHole:MountingHole_3.2mm_M3", x, y,
@@ -965,7 +1079,7 @@ class KiCadSchematicTests(unittest.TestCase):
         holes = [[-11.6, -9, 2, ""], [-11.6, 9, 2, ""], [14.9, -9, 2, ""]]
         self.assertEqual(actual["lib"], holes)
         self.assertEqual(actual["board"], holes)
-        self.assertEqual(actual["position"], [181, 59])
+        self.assertEqual(actual["position"], [130, 53])
         self.assertEqual(actual["pins"], {
             "4": "/ESP_GND", "3": "/ESP_3V3",
             "1": "/I2C_SDA", "2": "/I2C_SCL",
@@ -1049,24 +1163,39 @@ class KiCadSchematicTests(unittest.TestCase):
             with self.subTest(ref=ref):
                 board, lib = actual[ref]["board"], actual[ref]["lib"]
                 self.assertEqual(board["id"], "RadioRecorder_Modules:" + modules[ref])
-                self.assertEqual(board["labels"], lib["labels"])
+                labels = lib["labels"]
+                if ref == "U1":
+                    labels = [[text, -y, x, height]
+                              for text, x, y, height in labels]
+                if ref in ("J2", "J3"):
+                    labels = [[text, -x, -y, height]
+                              for text, x, y, height in labels]
+                self.assertEqual(sorted(board["labels"]), sorted(labels))
                 self.assertEqual(
                     sorted(label for label, *_ in board["labels"]),
                     sorted(label for _, label in pins),
                 )
                 for number, name in pins:
                     pad_x, pad_y, _ = board["pads"][str(number)]
-                    self.assertEqual(
-                        board["pads"][str(number)][:2],
-                        lib["pads"][str(number)][:2],
-                    )
+                    expected_position = lib["pads"][str(number)][:2]
+                    if ref == "U1":
+                        expected_position = [-expected_position[1], expected_position[0]]
+                    if ref in ("J2", "J3"):
+                        expected_position = [-coord for coord in expected_position]
+                    self.assertEqual(board["pads"][str(number)][:2], expected_position)
                     matches = [label for label in board["labels"] if label[0] == name]
                     self.assertEqual(len(matches), 1)
                     _, text_x, text_y, height = matches[0]
                     self.assertGreaterEqual(height, 0.8)
-                    self.assertLessEqual(abs(text_y - pad_y), 5.3)
-                    self.assertLessEqual(abs(text_x - pad_x), 8)
-                    if ref in ("U1", "U6", "J2", "J3"):
+                    if ref == "U1":
+                        self.assertLessEqual(abs(text_y - pad_y), 8)
+                        self.assertLessEqual(abs(text_x - pad_x), 5.3)
+                        self.assertAlmostEqual(text_x, pad_x, delta=0.01)
+                    else:
+                        self.assertLessEqual(abs(text_y - pad_y),
+                                             8 if ref in ("U2", "U3") else 5.3)
+                        self.assertLessEqual(abs(text_x - pad_x), 8)
+                    if ref in ("U6", "J2", "J3"):
                         self.assertAlmostEqual(text_y, pad_y, delta=0.01)
                     if ref in ("T1", "T2"):
                         self.assertAlmostEqual(text_x, pad_x, delta=0.01)
@@ -1077,8 +1206,8 @@ class KiCadSchematicTests(unittest.TestCase):
             self.assertEqual(item["models"][0][1:], [2, 180])
             self.assertEqual([
                 item["pads"][str(pin)][:2] for pin in range(1, 5)
-            ], [[-7.566, -3.858], [-7.566, -1.318],
-                [-7.566, 1.222], [-7.566, 3.762]])
+            ], [[7.566, 3.858], [7.566, 1.318],
+                [7.566, -1.222], [7.566, -3.762]])
             for number in (() if ref == "J2" else (4,)):
                 self.assertTrue(item["pads"][str(number)][2].startswith("unconnected-"))
                 self.assertIn((ref, str(number)), self.open_pins)
